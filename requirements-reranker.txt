@@ -1,0 +1,59 @@
+# Reranker-only extras for the local BGE / CrossEncoder path (Stage 7.5-C).
+#
+# Scope
+#   * Declares ONLY what `rag/reranker.py` needs on top of `requirements.txt`.
+#     Anything already declared there (numpy, faiss-cpu, pydantic, anyio, PyYAML,
+#     pypdf, fastapi, uvicorn, cryptography) is deliberately NOT repeated here,
+#     and nothing from `requirements-dev.txt` (pytest, reportlab, httpx) either.
+#   * Target interpreter: CPython 3.11 — the version pinned by `Dockerfile`
+#     (`python:3.11-slim`). The Windows dev box currently runs 3.13.5; see
+#     `docs/environment.md`. Every range below is compatible with 3.11.
+#   * Nothing in this file has been installed or validated in this round. The
+#     ranges are declarative lower bounds derived from the API surface actually
+#     used (CrossEncoder, predict(batch_size=..., show_progress_bar=...),
+#     local_files_only=...), not from a recorded successful install. After the
+#     first successful run on the lab host, re-pin to the exact versions the
+#     manifest reported and record them in `docs/reranker_experiment.md`.
+#
+# What is intentionally NOT declared
+#   * The reranker weights themselves (e.g. bge-reranker-v2-m3). `rag/reranker.py`
+#     only accepts an existing local directory and constructs the model with
+#     `local_files_only=True`; neither pip nor the code downloads weights.
+#   * The torch wheel channel. A plain requirements file cannot express
+#     "CPU wheel here, CUDA wheel there" without pinning one platform, so torch
+#     is installed first with the command matching the target, then this file
+#     is applied (the pinned range is already satisfied and left untouched).
+#
+# CPU-only install
+#   pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.1,<3"
+#   pip install -r requirements-reranker.txt
+#
+# CUDA install (pick the channel matching the driver; cu124 is only an example)
+#   pip install --index-url https://download.pytorch.org/whl/cu124 "torch>=2.1,<3"
+#   pip install -r requirements-reranker.txt
+#
+# CPU vs GPU differences
+#   * Package set: identical. The CPU and CUDA builds pull the same Python
+#     distributions; a CPU wheel ships Intel-MKL/OpenMP runtimes, a CUDA wheel
+#     additionally links libcudart/cuBLAS/cuDNN through bundled nvidia-* wheels.
+#   * Download/disk: the CUDA wheel is roughly an order of magnitude larger than
+#     the CPU wheel because of the bundled CUDA runtime libraries.
+#   * Runtime requirement: CPU works anywhere; CUDA additionally needs a driver
+#     new enough for the wheel's build (a 12.9 build needs a >= 12.x capable
+#     driver). `evaluation.preflight` reports `CUDA_UNAVAILABLE` when
+#     `torch.cuda.is_available()` is false, and that blocks only the reranker
+#     group, never the Vector baseline.
+#   * Scoring numerics: reranker scores are compared with each other, not across
+#     devices, so CPU and GPU runs are not bit-identical. Do not compare a CPU
+#     A/B against a GPU A/B; keep one device per experiment and record it in
+#     manifest.json (`config.device`).
+#   * Memory: a CrossEncoder over a Top-20 pool is small enough for CPU at
+#     batch_size=8, but the 88-case A/B is far faster on GPU. CUDA OOM is
+#     classified as `RERANKER_CUDA_OOM` rather than an untyped failure.
+#
+# See `docs/reranker_experiment.md` for the experiment protocol and the fixed
+# fallback codes.
+
+sentence-transformers>=3.0,<6.0
+transformers>=4.40,<5.0
+torch>=2.1,<3.0

@@ -1,0 +1,6 @@
+{
+  "min_chunk_chars": 400,
+  "target_chunk_chars": 800,
+  "max_chunk_chars": 1200,
+  "quality_threshold": 0.45
+}

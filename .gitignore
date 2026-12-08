@@ -1,0 +1,108 @@
+# ============================================================
+# 数据与模型权重
+# ------------------------------------------------------------
+# data/      约 3.0 GB（huatuo 语料、FAISS 索引、embedding 缓存）
+# checkpoints/ 约 2.0 GB（24 个 LoRA 适配器）
+# 两者均涉及第三方许可与语料再分发条款，不纳入版本控制。
+# 例外：data/icd10/ 是自建的 ICD-10 子集（开源数据转换，约 115 KB），
+#       附构建脚本与来源说明，保留以便复现。
+# ============================================================
+data/*
+!data/icd10/
+checkpoints/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
+
+# ============================================================
+# 实验快照
+# ------------------------------------------------------------
+# 22 个阶段的完整记录（含 backup_pre_fix 旧代码副本，171 MB），
+# 仅保留 stage17c 的评估脚本，因为 tests/test_stage17c_eval_tool.py
+# 直接加载它做确定性计算验证。
+# ============================================================
+experiments/*
+!experiments/medical_agent_stage17c_reliability_20261112/
+experiments/medical_agent_stage17c_reliability_20261112/*
+!experiments/medical_agent_stage17c_reliability_20261112/scripts/
+experiments/medical_agent_stage17c_reliability_20261112/scripts/*
+!experiments/medical_agent_stage17c_reliability_20261112/scripts/evaluate_grounding.py
+!experiments/medical_agent_stage17c_reliability_20261112/scripts/selftest_fixture.json
+
+# ============================================================
+# 运行时产物
+# ============================================================
+*.log
+*.db
+*.sqlite3
+*.zip
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.pytest-cache-files-*/
+.coverage
+coverage.xml
+htmlcov/
+
+# ============================================================
+# 环境与密钥
+# ============================================================
+.env
+.venv/
+venv/
+ENV/
+
+# ============================================================
+# 编辑器与系统文件
+# ============================================================
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============================================================
+# 内部材料（不对外公开）
+# ------------------------------------------------------------
+# docs/handoff/        实验室交接文档（含主机账号、内部路径）
+# serve_smoke/         运行时快照（PID、模型列表、显存记录）
+# lab_sync_verify*.sh  实验室同步校验脚本
+# ============================================================
+docs/handoff/
+docs/superpowers/
+serve_smoke/
+lab_sync_verify_*.sh
+
+# ============================================================
+# 本地分析产物（不属于项目源码）
+# ============================================================
+analysis/
+codebase-report.md
+sync_manifest_20261105.md
+README_STUDY_GUIDE_20261115.md
+
+# ============================================================
+# 一次性实验产物与临时比对脚本
+# ------------------------------------------------------------
+# 这些文件是一次性实验的输入输出，不构成项目源码。
+# 注意：config/semantic_chunking.json 属于正式配置，不在此列。
+# ============================================================
+candidate_checkpoint_*
+checkpoint_comparison*
+comparison_*_full.*
+batch_compare_full.py
+compare_3_candidates_50.py
+compare_checkpoints.py
+train_glm4_full_lora.yaml
+
+# ============================================================
+# 内部文档（不对外公开）
+# ------------------------------------------------------------
+docs/lab/
+docs/environment.md
+docs/实验室*.md
+docs/医疗Agent源码审计报告.md
+docs/第一阶段最小改动实施计划.md

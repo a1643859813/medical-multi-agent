@@ -1,0 +1,20 @@
+{
+  "base_url": "https://YOUR_OPENAI_COMPATIBLE_API/v1",
+  "model": "YOUR_MODEL_NAME",
+  "api_key_env": "SEMANTIC_CHUNK_API_KEY",
+  "require_api_key": true,
+  "timeout_seconds": 60.0,
+  "max_retries": 1,
+  "temperature": 0.0,
+  "max_output_tokens": 32,
+  "use_json_response_format": true,
+  "min_chunk_chars": 400,
+  "target_chunk_chars": 800,
+  "max_chunk_chars": 1200,
+  "coarse_block_chars": 3200,
+  "max_candidates": 12,
+  "fallback_to_baseline": true,
+  "baseline_max_chars": 600,
+  "baseline_overlap_chars": 80,
+  "baseline_min_chunk_chars": 80
+}

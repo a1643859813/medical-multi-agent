@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "decision": "select_semantic_for_next_rag_index",
+  "selected_corpus": "data/rag/chunks/semantic/embedding_v4_core39/semantic_chunks.jsonl",
+  "selected_chunk_count": 2605,
+  "baseline_chunk_count": 4630,
+  "formal_evaluation": {
+    "report": "evaluation/results/chunking_core39_embedding_v4_formal88.json",
+    "dataset": "evaluation/datasets/chunking_core39_cases.jsonl",
+    "status": "completed",
+    "case_count": 88,
+    "document_count": 39,
+    "embedding_model": "text-embedding-v4",
+    "baseline_document_hit_at_1": 0.931818,
+    "semantic_document_hit_at_1": 0.931818,
+    "baseline_document_hit_at_5": 0.988636,
+    "semantic_document_hit_at_5": 0.977273,
+    "baseline_evidence_hit_at_1": 0.420455,
+    "semantic_evidence_hit_at_1": 0.420455,
+    "baseline_evidence_hit_at_3": 0.670455,
+    "semantic_evidence_hit_at_3": 0.772727,
+    "baseline_evidence_hit_at_5": 0.727273,
+    "semantic_evidence_hit_at_5": 0.909091,
+    "baseline_evidence_mrr": 0.537879,
+    "semantic_evidence_mrr": 0.605682,
+    "baseline_fragment_rate": 0.012527,
+    "semantic_fragment_rate": 0.005758
+  },
+  "manual_subset": {
+    "case_count": 30,
+    "baseline_evidence_hit_at_1": 0.566667,
+    "semantic_evidence_hit_at_1": 0.766667,
+    "baseline_evidence_hit_at_5": 0.866667,
+    "semantic_evidence_hit_at_5": 0.933333,
+    "baseline_evidence_mrr": 0.7,
+    "semantic_evidence_mrr": 0.831667
+  },
+  "medical_quality_claim": false,
+  "limitations": [
+    "This decision concerns retrieval engineering only and is not clinical validation.",
+    "The 58 generated coverage cases are deterministic corpus-coverage checks rather than medical-expert annotations.",
+    "Semantic chunking improved overall evidence Hit@3, Hit@5, MRR and fragment rate, but did not improve every metric.",
+    "On the generated coverage subset, semantic evidence Hit@1 was lower while Hit@3 and Hit@5 were higher.",
+    "The selection should be re-evaluated after adding a larger expert-authored query and relevance set."
+  ]
+}

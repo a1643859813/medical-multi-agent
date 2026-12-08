@@ -1,0 +1,21 @@
+{
+  "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "model": "text-embedding-v4",
+  "selector_type": "embedding",
+  "embedding_dimensions": 1024,
+  "embedding_batch_size": 10,
+  "embedding_length_weight": 0.15,
+  "api_key_env": "SEMANTIC_CHUNK_API_KEY",
+  "require_api_key": true,
+  "timeout_seconds": 60.0,
+  "max_retries": 1,
+  "min_chunk_chars": 400,
+  "target_chunk_chars": 800,
+  "max_chunk_chars": 1200,
+  "coarse_block_chars": 3200,
+  "max_candidates": 12,
+  "fallback_to_baseline": true,
+  "baseline_max_chars": 600,
+  "baseline_overlap_chars": 80,
+  "baseline_min_chunk_chars": 80
+}

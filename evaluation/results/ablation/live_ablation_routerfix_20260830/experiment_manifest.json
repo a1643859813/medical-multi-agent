@@ -1,0 +1,63 @@
+{
+  "experiment_id": "live_ablation_routerfix_20260830",
+  "fingerprint": "e927e6690b803fb36d2bfd2e82b0ef4609dfc55072567c9ae2316aa5913aa27a",
+  "matrix": [
+    {
+      "model_variant": "base",
+      "model_name": "glm4-base",
+      "rag_enabled": false,
+      "multi_agent_enabled": false,
+      "configuration_id": "base__rag_off__single"
+    },
+    {
+      "model_variant": "base",
+      "model_name": "glm4-base",
+      "rag_enabled": false,
+      "multi_agent_enabled": true,
+      "configuration_id": "base__rag_off__multi"
+    },
+    {
+      "model_variant": "base",
+      "model_name": "glm4-base",
+      "rag_enabled": true,
+      "multi_agent_enabled": false,
+      "configuration_id": "base__rag_on__single"
+    },
+    {
+      "model_variant": "base",
+      "model_name": "glm4-base",
+      "rag_enabled": true,
+      "multi_agent_enabled": true,
+      "configuration_id": "base__rag_on__multi"
+    },
+    {
+      "model_variant": "lora",
+      "model_name": "glm4-med-30000",
+      "rag_enabled": false,
+      "multi_agent_enabled": false,
+      "configuration_id": "lora__rag_off__single"
+    },
+    {
+      "model_variant": "lora",
+      "model_name": "glm4-med-30000",
+      "rag_enabled": false,
+      "multi_agent_enabled": true,
+      "configuration_id": "lora__rag_off__multi"
+    },
+    {
+      "model_variant": "lora",
+      "model_name": "glm4-med-30000",
+      "rag_enabled": true,
+      "multi_agent_enabled": false,
+      "configuration_id": "lora__rag_on__single"
+    },
+    {
+      "model_variant": "lora",
+      "model_name": "glm4-med-30000",
+      "rag_enabled": true,
+      "multi_agent_enabled": true,
+      "configuration_id": "lora__rag_on__multi"
+    }
+  ],
+  "case_count": 100
+}

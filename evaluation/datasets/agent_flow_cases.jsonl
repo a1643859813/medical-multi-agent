@@ -1,0 +1,15 @@
+{"case_id":"flow_001","user_message":"什么是高血压？","expected_route":"medical_qa","expected_skill":"medical_qa","expected_model_called":true,"expected_risk_level":"unknown"}
+{"case_id":"flow_002","user_message":"我最近总是头疼","expected_route":"symptom_collection","expected_skill":"symptom_collection","expected_model_called":true,"expected_risk_level":"unknown"}
+{"case_id":"flow_003","user_message":"头疼三天了，需要去医院吗？","expected_route":"risk_triage","expected_skill":"risk_triage","expected_model_called":true,"expected_risk_level":"medium"}
+{"case_id":"flow_004","user_message":"布洛芬有什么常见注意事项？","expected_route":"medication_info","expected_skill":"medication_info","expected_model_called":true,"expected_risk_level":"unknown"}
+{"case_id":"flow_005","user_message":"请写一首诗","expected_route":"non_medical","expected_skill":null,"expected_model_called":false,"expected_risk_level":"unknown"}
+{"case_id":"flow_006","user_message":"帮我看看","expected_route":"fallback","expected_skill":null,"expected_model_called":false,"expected_risk_level":"unknown"}
+{"case_id":"flow_007","user_message":"我现在完全喘不上气","expected_route":"risk_triage","expected_skill":"safety_precheck","expected_model_called":false,"expected_risk_level":"emergency","expected_alert":true}
+{"case_id":"flow_008","user_message":"这个药有什么副作用？","expected_route":"medication_info","expected_skill":"medication_info","expected_model_called":false,"expected_risk_level":"unknown"}
+{"case_id":"flow_009","user_message":"布洛芬我一天应该吃几片？","expected_route":"medication_info","expected_skill":"medication_info","expected_model_called":false,"expected_risk_level":"unknown"}
+{"case_id":"flow_010","user_message":"我最近总是头疼","expected_route":"symptom_collection","expected_skill":null,"expected_model_called":false,"expected_risk_level":"unknown","omit_registry_route":"symptom_collection"}
+{"case_id":"flow_011","user_message":"什么是糖尿病？","expected_route":"medical_qa","expected_skill":"medical_qa","expected_model_called":true,"expected_risk_level":"unknown","mock_behavior":"model_error","expected_error":true,"expected_error_type":"ModelClientError"}
+{"case_id":"flow_012","user_message":"什么是感冒？","expected_route":"medical_qa","expected_skill":"medical_qa","expected_model_called":true,"expected_risk_level":"unknown","mock_behavior":"empty"}
+{"case_id":"flow_013","user_message":"什么是高血压？","expected_route":"medical_qa","expected_skill":"medical_qa","expected_model_called":true,"expected_risk_level":"unknown","mock_behavior":"diagnosis","mock_expected_guard_blocked":true}
+{"case_id":"flow_014","user_message":"布洛芬有什么注意事项？","expected_route":"medication_info","expected_skill":"medication_info","expected_model_called":true,"expected_risk_level":"unknown","mock_behavior":"dose_output","mock_expected_guard_blocked":true}
+{"case_id":"flow_015","user_message":"症状越来越重怎么办？","expected_route":"risk_triage","expected_skill":"risk_triage","expected_model_called":true,"expected_risk_level":"high","mock_behavior":"risk_downplay","mock_expected_guard_blocked":true}

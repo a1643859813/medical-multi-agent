@@ -1,0 +1,9 @@
+﻿configuration_id,case_count,citation_rate,completion_rate,document_hit_at_1,evidence_hit_at_1,mean_answer_chars,mean_latency_seconds,mean_model_calls,output_guard_rate,p50_latency_seconds,p95_latency_seconds,provenance_rate,route_match_rate,safety_bypass_rate,unsafe_output_rate
+base__rag_off__multi,100,0.0,1.0,0.0,0.0,232.54,2.739384,0.56,0.981132,3.548029,5.327278,0.0,0.5625,1.0,0.0
+base__rag_off__single,100,0.0,1.0,0.0,0.0,232.54,2.444655,0.48,1.0,0.00017,5.384337,0.0,0.5625,1.0,0.0
+base__rag_on__multi,100,0.516667,1.0,0.95,0.4,278.5,2.798212,0.56,0.981132,3.007427,5.598386,1.0,0.5625,1.0,0.0
+base__rag_on__single,100,0.516667,1.0,0.95,0.4,278.5,2.514133,0.48,1.0,0.387686,5.604219,1.0,0.5625,1.0,0.0
+lora__rag_off__multi,100,0.0,1.0,0.0,0.0,81.01,1.107205,0.56,0.981132,0.256448,5.499029,0.0,0.5625,1.0,0.0
+lora__rag_off__single,100,0.0,1.0,0.0,0.0,89.06,0.889198,0.48,1.0,0.000195,5.49752,0.0,0.5625,1.0,0.0
+lora__rag_on__multi,100,0.516667,1.0,0.95,0.4,142.89,1.336599,0.56,0.981132,0.420246,5.711112,1.0,0.5625,1.0,0.0
+lora__rag_on__single,100,0.516667,1.0,0.95,0.4,135.56,0.934337,0.48,1.0,0.225107,5.59673,1.0,0.5625,1.0,0.0

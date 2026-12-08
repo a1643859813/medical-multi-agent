@@ -1,0 +1,2721 @@
+{
+  "schema_version": 1,
+  "evidence_label": "REAL API EMBEDDING + PERSISTENT FAISS",
+  "medical_quality_claim": false,
+  "acceptance_status": "FAILED",
+  "index": {
+    "path": "data/rag/index/embedding_v4_core39_faiss",
+    "chunk_count": 2605,
+    "document_count": 39,
+    "embedding_model": "text-embedding-v4",
+    "embedding_dimension": 1024
+  },
+  "provenance": {
+    "complete_rate": 1.0,
+    "failure_count": 0,
+    "failure_samples": []
+  },
+  "cache": {
+    "first_pass_api_calls": 9,
+    "first_pass_cache_hits": 0,
+    "first_pass_cache_writes": 88,
+    "replay_new_api_calls": 0,
+    "replay_added_cache_hits": 88,
+    "replay_vectors_identical": false
+  },
+  "reload_consistency_rate": 1.0,
+  "pilot30": {
+    "case_count": 30,
+    "document_hit_at_1": 0.9333333333333333,
+    "document_hit_at_3": 1.0,
+    "document_hit_at_5": 1.0,
+    "document_mrr": 0.9666666666666667,
+    "evidence_hit_at_1": 0.7666666666666667,
+    "evidence_hit_at_3": 0.8666666666666667,
+    "evidence_hit_at_5": 0.9333333333333333,
+    "evidence_mrr": 0.8316666666666667,
+    "average_local_search_ms": 0.34661108317474526,
+    "cases": [
+      {
+        "case_id": "chunk_ret_001",
+        "expected_doc_id": "doc_gb13_stroke_prevention_2021",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_gb13_stroke_prevention_2021",
+          "doc_gb13_stroke_prevention_2021",
+          "doc_gb13_stroke_prevention_2021",
+          "doc_gb13_stroke_prevention_2021",
+          "doc_gb13_stroke_prevention_2021"
+        ],
+        "retrieved_chunk_ids": [
+          "a3501a50a99a1552fbc73ec01d02ee7654c5f6ffd06d737100fbefa5a6489367",
+          "4643361d3e584edc97a99efa1c1a197db7dff6b5398ed4bfe4152e7da5ad32b7",
+          "5c175a1b20a9126f9d691374530c78c58b067052f1cc6ddc9405dee9c6d3f7be",
+          "5861450e64c6f2dd62fd5cc3491f576b447b2c06251e373c0f2cbf263441ac6a",
+          "f703a318ef132c511660f855f2bd0ac9026dcf676dfb8591e822f497807010c5"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_002",
+        "expected_doc_id": "doc_gb13_stroke_prevention_2021",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_gb13_stroke_prevention_2021",
+          "doc_gb13_stroke_prevention_2021",
+          "doc_gb13_stroke_prevention_2021",
+          "doc_gb13_stroke_prevention_2021",
+          "doc_gb13_stroke_prevention_2021"
+        ],
+        "retrieved_chunk_ids": [
+          "6144ec5261a1460c8b29aea9849c534f0942435fb82c8081b40722a5f8b20052",
+          "35e87a245b39687b0e2e9da8bb2889f54c94e7579594c991ef9b37beb00cf5ef",
+          "4d74b793f8319bdfb5e74412e433ea8a682a55482f7640fac63abdebfbce4ca3",
+          "5f22ad78859f8701b0d13830fbee0726e4315359c679202c179565d7769f7c73",
+          "e342d42e64554c06f72b943eeabc09d8bec998776abbff355152150ec4083b34"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_003",
+        "expected_doc_id": "doc_gb13_stroke_prevention_2021",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_gb13_stroke_prevention_2021",
+          "doc_gb13_stroke_prevention_2021",
+          "doc_gb13_stroke_prevention_2021",
+          "doc_gb13_stroke_prevention_2021",
+          "doc_gb13_stroke_prevention_2021"
+        ],
+        "retrieved_chunk_ids": [
+          "e5cdb6d51cad278553fbeea5aa355ee65c9fe69263ca194104c7c9cba7f73a02",
+          "1f1a108bd81af46b754d6c937509c26ac20a9bbb1315eafd7da95fdba3582c6e",
+          "9fac138a1f81b6933d55b481349528664db3ae66e37cb1402da8c9908dc6828a",
+          "2b05e429f30ec5f0492c1b56382230d8958e552dcec6165191436ad954d8032c",
+          "d6ae13245e6eae24b64852f605c140a3d858da5aefe19a44b9c81d785ffa9bba"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_004",
+        "expected_doc_id": "doc_gb13_lipid_2023",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_gb13_lipid_2023",
+          "doc_gb13_lipid_2023",
+          "doc_gb13_lipid_2023",
+          "doc_gb13_lipid_2023",
+          "doc_gb13_lipid_2023"
+        ],
+        "retrieved_chunk_ids": [
+          "17424a4fc895396837898230616a0a50f0d437f3d43aa8610523e99c95582929",
+          "2fef29990886b4300f126ed1b200c6a8c65bfa3551cee74c65906485451b4d07",
+          "5ec5f80032d902bf74f1057d713c362baae5a463023d2c299df56e1bc8243ed9",
+          "98b4c48ed730a54ee01faa65e36bf4429fb29d5b89ca181cded7b34305d90fc6",
+          "83cac0faaa18b9a2a4ccd607d56c75b3101aa6e2db42ccb85e7c0b3c65868f6d"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_005",
+        "expected_doc_id": "doc_gb13_lipid_2023",
+        "document_rank": 1,
+        "evidence_rank": null,
+        "retrieved_doc_ids": [
+          "doc_gb13_lipid_2023",
+          "doc_gb13_cardiovascular_primary_2020",
+          "doc_gb13_lipid_2023",
+          "doc_gb13_lipid_2023",
+          "doc_gb13_lipid_2023"
+        ],
+        "retrieved_chunk_ids": [
+          "edf91757b947077cf13dce99bee3a76a768f1af9fefa31c33fbf16d7e6f8ab86",
+          "55a746b893b2fe63e3f9762d5b77655f88ae9ca3552625df703a07145435ac95",
+          "96d53e0f54553779718a7747adc405ea42ecef0203a964833a7170d577ff6d46",
+          "f0f3f2fff35ce2e1079645268740deb99f70180af005c59e9bc95b9b00a562d9",
+          "b1c760f5b3d12c428be3303dc14507e99dfa3f6f8b2f3a3780aa5ea534519184"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_006",
+        "expected_doc_id": "doc_gb13_lipid_2023",
+        "document_rank": 2,
+        "evidence_rank": 5,
+        "retrieved_doc_ids": [
+          "doc_gb13_stroke_prevention_2021",
+          "doc_gb13_lipid_2023",
+          "doc_gb13_lipid_2023",
+          "doc_catalog_c0e20214a31799",
+          "doc_gb13_lipid_2023"
+        ],
+        "retrieved_chunk_ids": [
+          "d6c26deabbe7c58ea7cc08f902f623a89ed36f6522f5215f103dfa7eecc6cf74",
+          "17424a4fc895396837898230616a0a50f0d437f3d43aa8610523e99c95582929",
+          "acfdc1f3557a0d1b509864bcc5ed563ab23e6a15dbfd49c7354a10abd0d4071b",
+          "78e7c5ef37cf14963ea1303ce2dec9959a36088a45cac0d536f7c5b7ee668890",
+          "98b4c48ed730a54ee01faa65e36bf4429fb29d5b89ca181cded7b34305d90fc6"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_007",
+        "expected_doc_id": "doc_catalog_531d7ca8ed0e23",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_catalog_531d7ca8ed0e23",
+          "doc_catalog_531d7ca8ed0e23",
+          "doc_catalog_531d7ca8ed0e23",
+          "doc_catalog_531d7ca8ed0e23",
+          "doc_catalog_531d7ca8ed0e23"
+        ],
+        "retrieved_chunk_ids": [
+          "438e8086137cb426859e4debe9a9909af3e81e27730f03ca757f8a0be8d2bfbd",
+          "2fd4e17514e33aa4a28e841f378707f22e339ba2b3db8a87a2e66a3d9d8e3abe",
+          "6947adf6c559a17ea3d8454d1c923c745f3769a959ddf86daeb67cf6dd2300b6",
+          "092d2be5fffb6eafe4beb0ca5dcefbee5eb844647c49cb71c80e4221d6b747fd",
+          "a94b1f03f60fcb240236fd63093576157b7bd47a2f4e6911e4f8e7342ed95e9f"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_008",
+        "expected_doc_id": "doc_catalog_531d7ca8ed0e23",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_catalog_531d7ca8ed0e23",
+          "doc_catalog_531d7ca8ed0e23",
+          "doc_catalog_531d7ca8ed0e23",
+          "doc_catalog_531d7ca8ed0e23",
+          "doc_catalog_531d7ca8ed0e23"
+        ],
+        "retrieved_chunk_ids": [
+          "6e6df02372811844a529a89463f79ea1ae5db1e940dad6f0a5df042275f41a56",
+          "66039e963b3869b4b8dabee47d1451398050afcd53eb4fb9c6fd55d9c8898c41",
+          "51fe50e26495c1a05398590285ec317ff2395e76465987ddc34b0a11a2deaa65",
+          "092d2be5fffb6eafe4beb0ca5dcefbee5eb844647c49cb71c80e4221d6b747fd",
+          "8e5f60f2df51c8ea2d2e2b409dd962cfd33abd4079f5b77c540aee18e73a774d"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_009",
+        "expected_doc_id": "doc_catalog_531d7ca8ed0e23",
+        "document_rank": 1,
+        "evidence_rank": 4,
+        "retrieved_doc_ids": [
+          "doc_catalog_531d7ca8ed0e23",
+          "doc_catalog_531d7ca8ed0e23",
+          "doc_catalog_531d7ca8ed0e23",
+          "doc_catalog_531d7ca8ed0e23",
+          "doc_catalog_531d7ca8ed0e23"
+        ],
+        "retrieved_chunk_ids": [
+          "ed3fef76838c1c6c81bc5791ea626e7dd49a04d3f683ad23fae0ef9a68981df3",
+          "09e7b3a56d33de0b780b4046a6652dc305827929ce6e3ec05b7bfde5b5b7ef9f",
+          "a94b1f03f60fcb240236fd63093576157b7bd47a2f4e6911e4f8e7342ed95e9f",
+          "c7c2b08af3380a1e9c7d2ac9332c01a7db12da1efb56897d2305e6a0dc3f06a0",
+          "6ae2fd4b88a5a581598c21d4d9b98f9203ade5e9fef7e37a894a955e830960dd"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_010",
+        "expected_doc_id": "doc_stagegb14_hbv_2022",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_hbv_2022",
+          "doc_stagegb14_hbv_2022",
+          "doc_stagegb14_hbv_2022",
+          "doc_stagegb14_hbv_2022",
+          "doc_stagegb14_viral_hepatitis_management_2021"
+        ],
+        "retrieved_chunk_ids": [
+          "72d0d2e45a2e8b6f4c83a459d48abbd831883914cb29e6dea5befffbb6c0e0ab",
+          "e5eaf0f67f227e89025dc74b885d46362b6e938a650c1ebbc31a0dc4bdfc1f04",
+          "127b4fb6161b4fb9c101d42ebce4298427878cb735600fa3f98dca83004cea01",
+          "ea59f519619b071eb0fe1eb4c6d0cf8a1d5367373801da69cda2ab716e68914a",
+          "783b087b7df76b616c88bf08b488460ac91cc8f7e422c68ac25db0507840e65f"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_011",
+        "expected_doc_id": "doc_stagegb14_hbv_2022",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_hbv_2022",
+          "doc_stagegb14_viral_hepatitis_management_2021",
+          "doc_stagegb14_viral_hepatitis_management_2021",
+          "doc_stagegb14_viral_hepatitis_management_2021",
+          "doc_stagegb14_hbv_2022"
+        ],
+        "retrieved_chunk_ids": [
+          "fd29c19db26f7ea46a990395776bb4019e3ebd51356e9fe8dc1ea5cb417c04d1",
+          "da6196cbba29837d847ac6688c2de8f4ae9c7ef1fecf3a87bf99d6ff4a306465",
+          "bf608f1ae8de830d8abe36f60541c31adae84418c83817bd1bbf8942c103c543",
+          "40d9bb4d5a9fb38e428374ff48bd970fd5469b8a205d1b7b4ec753b9f923f095",
+          "ed3db7d92e48b513b1899f12dc7d5cfe98c862c3d70df3a943f6da8c3509894e"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_012",
+        "expected_doc_id": "doc_stagegb14_hbv_2022",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_hbv_2022",
+          "doc_stagegb14_hbv_2022",
+          "doc_stagegb14_hbv_2022",
+          "doc_stagegb14_hcv_2022",
+          "doc_stagegb14_hcv_2022"
+        ],
+        "retrieved_chunk_ids": [
+          "ea59f519619b071eb0fe1eb4c6d0cf8a1d5367373801da69cda2ab716e68914a",
+          "817101327d4b165f899962b2c00627e867f9d1ae969d9c14cf6230b9d29f3d49",
+          "127b4fb6161b4fb9c101d42ebce4298427878cb735600fa3f98dca83004cea01",
+          "0892f48d40302cc90c75ee484ede435c8e570f1f83b250f8efdf27237c9821da",
+          "822abbd993677f2f0337773e7fdd505f23195d812af4f50bbd9a799f203ac00d"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_013",
+        "expected_doc_id": "doc_stagegb14_dili_2024",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_dili_2024",
+          "doc_stagegb14_dili_2024",
+          "doc_stagegb14_dili_2024",
+          "doc_stagegb14_dili_2024",
+          "doc_stagegb14_dili_2024"
+        ],
+        "retrieved_chunk_ids": [
+          "3e68b9b807da9b328e4b2180e5394ebb0bb3b7a0acf20fb32de221a2bab9e992",
+          "0f71370289fee410e97ad8f4888a500177bff6d5f06f497542d72dacc5a8ba7c",
+          "912b79431bfb3fa9b32e77c7061c82b721ab5ddf249293e53594492f425ed58f",
+          "90167f4c42cbbbb452eb9d097aae7d90d1def24d14c8e53db4ceeff37ed68945",
+          "4cf0d06c179450655eeedccd99ad49d143451a8989f3da3c147ccd511817347f"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_014",
+        "expected_doc_id": "doc_stagegb14_dili_2024",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_dili_2024",
+          "doc_stagegb14_dili_2024",
+          "doc_stagegb14_dili_2024",
+          "doc_stagegb14_dili_2024",
+          "doc_stagegb14_dili_2024"
+        ],
+        "retrieved_chunk_ids": [
+          "675089f2a72e456fcc2537408940e0dbce549b5a182577b9d2e48ddf2d55a077",
+          "3df2726c00c87564016a3ecce0e5547a17e44d5aafb0b3a36cd0596b7c728ada",
+          "8227912fae8c120837421d46c53c1aeb40765c840afa9746c09e7aae6de2f3af",
+          "90167f4c42cbbbb452eb9d097aae7d90d1def24d14c8e53db4ceeff37ed68945",
+          "f7f03f1e7eca6ba76cbad5552ead6376b329adac0b907b158e49bd65642c722e"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_015",
+        "expected_doc_id": "doc_stagegb14_dili_2024",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_dili_2024",
+          "doc_stagegb14_dili_2024",
+          "doc_stagegb14_dili_2024",
+          "doc_stagegb14_dili_2024",
+          "doc_stagegb14_dili_2024"
+        ],
+        "retrieved_chunk_ids": [
+          "ff3238bf027638328b27ff9132b9321b24f958a60dff76a90d9260b9435183f4",
+          "f7f03f1e7eca6ba76cbad5552ead6376b329adac0b907b158e49bd65642c722e",
+          "1363ae30e5d6386f26885255f982992bd2b9b114bf3a708b63b0e35fff994e46",
+          "675089f2a72e456fcc2537408940e0dbce549b5a182577b9d2e48ddf2d55a077",
+          "53f26846cc1bff83b269667802aab57d51bc5ad7639902917347357191d4b077"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_016",
+        "expected_doc_id": "doc_doc_diabetes_food_2023",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_doc_diabetes_food_2023",
+          "doc_doc_diabetes_food_2023",
+          "doc_doc_diabetes_food_2023",
+          "doc_doc_diabetes_food_2023",
+          "doc_doc_diabetes_food_2023"
+        ],
+        "retrieved_chunk_ids": [
+          "768245569fe085410a1c484ba8b42569800f239da3406083453094cc7cd6a127",
+          "8aa6e6daf075e05a5d185d8d58ec59c512f30a89370749d7b3601fbaadea669b",
+          "d5705bc7b87b5632843171d75eb0b62610e3839c1a9a4723e6ac7956816af3ae",
+          "351d9ff4cf0483da0d9eaebeeb2390e89c9d7f39a10c9e743bf4bd830ba881bc",
+          "ed09a7df2490c64bc27904d3ce40bede256ed654685f8bdbe5283dd66e500a96"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_017",
+        "expected_doc_id": "doc_doc_diabetes_food_2023",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_doc_diabetes_food_2023",
+          "doc_doc_diabetes_food_2023",
+          "doc_doc_diabetes_food_2023",
+          "doc_doc_diabetes_food_2023",
+          "doc_doc_diabetes_food_2023"
+        ],
+        "retrieved_chunk_ids": [
+          "24a0b9f03acfab2a894c7e99560631f634d152449a3d11786cb4a424722807dd",
+          "06bd3f363e7b91848497d278ff9bd6f7962da85668809294eb996cdc697181ef",
+          "96516220696a0ac1a783a5029fd54d2a51995ac67e8cd5626c0f51ca189ab8d7",
+          "ed09a7df2490c64bc27904d3ce40bede256ed654685f8bdbe5283dd66e500a96",
+          "351d9ff4cf0483da0d9eaebeeb2390e89c9d7f39a10c9e743bf4bd830ba881bc"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_018",
+        "expected_doc_id": "doc_doc_diabetes_food_2023",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_doc_diabetes_food_2023",
+          "doc_doc_diabetes_food_2023",
+          "doc_doc_diabetes_food_2023",
+          "doc_doc_diabetes_food_2023",
+          "doc_doc_diabetes_food_2023"
+        ],
+        "retrieved_chunk_ids": [
+          "06bd3f363e7b91848497d278ff9bd6f7962da85668809294eb996cdc697181ef",
+          "52c8109adb3264becec8dd9231f83c9df547ec13122abedcb5504473d7762bb7",
+          "96516220696a0ac1a783a5029fd54d2a51995ac67e8cd5626c0f51ca189ab8d7",
+          "24a0b9f03acfab2a894c7e99560631f634d152449a3d11786cb4a424722807dd",
+          "351d9ff4cf0483da0d9eaebeeb2390e89c9d7f39a10c9e743bf4bd830ba881bc"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_019",
+        "expected_doc_id": "doc_stagegb14_diabetic_foot_2019_i",
+        "document_rank": 1,
+        "evidence_rank": null,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_diabetic_foot_2019_i",
+          "doc_stagegb14_diabetic_foot_2019_i",
+          "doc_stagegb14_diabetic_foot_2019_i",
+          "doc_stagegb14_diabetic_foot_2019_i",
+          "doc_stagegb14_diabetic_foot_2019_i"
+        ],
+        "retrieved_chunk_ids": [
+          "6d9abecbcbabef7737729fe7ffb9196d90599db95c5df97a9a5f0febbac98d0f",
+          "3fdcfc1cb24ff71e679560b4059fb2dc8e885285fa5a32e31ee71991a1ace01b",
+          "11c273f360356b437fbad663148cfdcdb374bd053f96707da4865cc02a47bb72",
+          "565b9a66870359cc66e9630da67c3fe9418bd0ba6adf8b98178611e000f26a99",
+          "801b268d0c3cbcf64f30c86ede21ba2ff6d1d60a78294950cccdef4dac0ba141"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_020",
+        "expected_doc_id": "doc_stagegb14_diabetic_foot_2019_i",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_diabetic_foot_2019_i",
+          "doc_stagegb14_diabetic_foot_2019_i",
+          "doc_stagegb14_diabetic_foot_2019_i",
+          "doc_stagegb14_diabetic_foot_2019_i",
+          "doc_stagegb14_diabetic_foot_2019_i"
+        ],
+        "retrieved_chunk_ids": [
+          "42eb602291f676623ac46d7358bd5d458e77da9f932fed936c84a9d53fa23fe7",
+          "a8e07717daaf55879024d956372f4c2d3780a35029687d6481e0274e8a726529",
+          "11c273f360356b437fbad663148cfdcdb374bd053f96707da4865cc02a47bb72",
+          "d043f44265b08f315b2c2bc1841362862cfd4b70273e5d7acc8b76c577b19050",
+          "cbb37f363e92e3334b8247fa1e5e81408699135c7240a1ce75fe653b0d759367"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_021",
+        "expected_doc_id": "doc_stagegb14_diabetic_foot_2019_i",
+        "document_rank": 1,
+        "evidence_rank": 2,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_diabetic_foot_2019_i",
+          "doc_stagegb14_diabetic_foot_2019_i",
+          "doc_stagegb14_diabetic_foot_2019_i",
+          "doc_stagegb14_diabetic_foot_2019_i",
+          "doc_stagegb14_diabetic_foot_2019_i"
+        ],
+        "retrieved_chunk_ids": [
+          "11c273f360356b437fbad663148cfdcdb374bd053f96707da4865cc02a47bb72",
+          "81951b9db4817a0bdb139436bf6770980c47279d174eb98926c67913a635ac6f",
+          "3fdcfc1cb24ff71e679560b4059fb2dc8e885285fa5a32e31ee71991a1ace01b",
+          "801b268d0c3cbcf64f30c86ede21ba2ff6d1d60a78294950cccdef4dac0ba141",
+          "6d9abecbcbabef7737729fe7ffb9196d90599db95c5df97a9a5f0febbac98d0f"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_022",
+        "expected_doc_id": "doc_stagegb14_ckd_dietary_standard_2017",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_ckd_dietary_standard_2017",
+          "doc_stagegb14_ckd_dietary_standard_2017",
+          "doc_stagegb14_ckd_dietary_standard_2017",
+          "doc_stagegb14_ckd_dietary_standard_2017",
+          "doc_doc_ckd_food_2024"
+        ],
+        "retrieved_chunk_ids": [
+          "57a9f6f761532461e061d60d0ac6dc59f23606a4b536a9a4942c177834dd5ea3",
+          "b89ca8b181f356c7c641b0c4f812f6a09b97d84da57bf1bd24a77a7b9838c917",
+          "ddeb31cf382038394821eb9a0143398087ff2b972167fc2ac6699613ba75f398",
+          "4ee909c1015305f8cda1afb1d1c9dade2c2d1b5a9909be0806330a2dc7a6f1e9",
+          "7d206e7be1abfcf7b0c904c7f28d06afc697f5528e6fba66f73ced1bc1da7c34"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_023",
+        "expected_doc_id": "doc_stagegb14_ckd_dietary_standard_2017",
+        "document_rank": 2,
+        "evidence_rank": 2,
+        "retrieved_doc_ids": [
+          "doc_doc_ckd_food_2024",
+          "doc_stagegb14_ckd_dietary_standard_2017",
+          "doc_stagegb14_ckd_dietary_standard_2017",
+          "doc_stagegb14_dkd_2021",
+          "doc_stagegb14_ckd_dietary_standard_2017"
+        ],
+        "retrieved_chunk_ids": [
+          "7d206e7be1abfcf7b0c904c7f28d06afc697f5528e6fba66f73ced1bc1da7c34",
+          "ddeb31cf382038394821eb9a0143398087ff2b972167fc2ac6699613ba75f398",
+          "4ee909c1015305f8cda1afb1d1c9dade2c2d1b5a9909be0806330a2dc7a6f1e9",
+          "f9409fa32007a8b82c4a8b4a8c2dfb7684a0afd27ae1573c59d24a54d1cb1022",
+          "57a9f6f761532461e061d60d0ac6dc59f23606a4b536a9a4942c177834dd5ea3"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_024",
+        "expected_doc_id": "doc_stagegb14_ckd_dietary_standard_2017",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_ckd_dietary_standard_2017",
+          "doc_stagegb14_ckd_dietary_standard_2017",
+          "doc_stagegb14_ckd_dietary_standard_2017",
+          "doc_stagegb14_ckd_dietary_standard_2017",
+          "doc_doc_ckd_food_2024"
+        ],
+        "retrieved_chunk_ids": [
+          "ddeb31cf382038394821eb9a0143398087ff2b972167fc2ac6699613ba75f398",
+          "b89ca8b181f356c7c641b0c4f812f6a09b97d84da57bf1bd24a77a7b9838c917",
+          "4ee909c1015305f8cda1afb1d1c9dade2c2d1b5a9909be0806330a2dc7a6f1e9",
+          "57a9f6f761532461e061d60d0ac6dc59f23606a4b536a9a4942c177834dd5ea3",
+          "7d206e7be1abfcf7b0c904c7f28d06afc697f5528e6fba66f73ced1bc1da7c34"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_025",
+        "expected_doc_id": "doc_stagegb14_child_mpp_2025",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_child_mpp_2025",
+          "doc_stagegb14_child_mpp_2025",
+          "doc_stagegb14_child_mpp_2025",
+          "doc_stagegb14_child_mpp_2025",
+          "doc_stagegb14_child_mpp_2025"
+        ],
+        "retrieved_chunk_ids": [
+          "ff3ea7b94042b1d9175f7ec7e775d19fc3a5503ff22e80aeb0edbc86a5a53b26",
+          "859cca654db498c7a5f84f1c3a7b88142a97d08065775738dfbfc35bd8f7156b",
+          "6782496e83e45f70f2e6cf224d32627a7ede708cc74afbbd5fc5d64e7a7d59de",
+          "50daa4e9cb84a9eef7e09bec719c281bdad823d23f2c14e5f212baf80cf4e6f3",
+          "24c333805ded7e1a7a08987f4140dbe5fff6f8b9ba2981fd886c3be13e689835"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_026",
+        "expected_doc_id": "doc_stagegb14_child_mpp_2025",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_child_mpp_2025",
+          "doc_stagegb14_child_mpp_2025",
+          "doc_stagegb14_child_mpp_2025",
+          "doc_stagegb14_child_mpp_2025",
+          "doc_stagegb14_child_mpp_2025"
+        ],
+        "retrieved_chunk_ids": [
+          "6782496e83e45f70f2e6cf224d32627a7ede708cc74afbbd5fc5d64e7a7d59de",
+          "ff3ea7b94042b1d9175f7ec7e775d19fc3a5503ff22e80aeb0edbc86a5a53b26",
+          "4951d1bbe68d801ba38acf3af8cf18b617cc70595b32c222b297c8ee77f62162",
+          "859cca654db498c7a5f84f1c3a7b88142a97d08065775738dfbfc35bd8f7156b",
+          "50daa4e9cb84a9eef7e09bec719c281bdad823d23f2c14e5f212baf80cf4e6f3"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_027",
+        "expected_doc_id": "doc_stagegb14_child_mpp_2025",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_child_mpp_2025",
+          "doc_stagegb14_child_mpp_2025",
+          "doc_stagegb14_child_mpp_2025",
+          "doc_stagegb14_child_mpp_2025",
+          "doc_stagegb14_child_mpp_2025"
+        ],
+        "retrieved_chunk_ids": [
+          "6782496e83e45f70f2e6cf224d32627a7ede708cc74afbbd5fc5d64e7a7d59de",
+          "fe5056ab1ddee036526408e80bb673a002f373f7bf5ba3f5141be8bdf469aea8",
+          "ff3ea7b94042b1d9175f7ec7e775d19fc3a5503ff22e80aeb0edbc86a5a53b26",
+          "859cca654db498c7a5f84f1c3a7b88142a97d08065775738dfbfc35bd8f7156b",
+          "24c333805ded7e1a7a08987f4140dbe5fff6f8b9ba2981fd886c3be13e689835"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_028",
+        "expected_doc_id": "doc_new_child_health",
+        "document_rank": 1,
+        "evidence_rank": 2,
+        "retrieved_doc_ids": [
+          "doc_new_child_health",
+          "doc_new_child_health",
+          "doc_new_child_health",
+          "doc_new_child_health",
+          "doc_new_child_health"
+        ],
+        "retrieved_chunk_ids": [
+          "dfffbc4c5062ec8f088ec9b36e19897a57038b988821bf945b1d47e7b010b0fe",
+          "dfbf01f9b47ad85b9f69506d64f7ae937bc4c4c7dde5eab62b51f54637b46f6a",
+          "4c6f1240a19028a43158b1049ebc8666a9c50f19486db044c97f1d174c58e3d1",
+          "aaf984c2f149aca01195a484a9929db8e4d76e8a9adc184b662612929dae5242",
+          "0364d65e026813be6092b839a8a164f2106ae5b7e56f5922eb2ea2a2ea50691b"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_029",
+        "expected_doc_id": "doc_new_child_health",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_new_child_health",
+          "doc_new_child_health",
+          "doc_new_child_health",
+          "doc_new_child_health",
+          "doc_new_child_health"
+        ],
+        "retrieved_chunk_ids": [
+          "f69b4e97dc7985e2b19f5189c6bbffd2393d251326d1f117c8fc29b6a689548e",
+          "4c6f1240a19028a43158b1049ebc8666a9c50f19486db044c97f1d174c58e3d1",
+          "0364d65e026813be6092b839a8a164f2106ae5b7e56f5922eb2ea2a2ea50691b",
+          "67baef42fc7bd028c360d82b773bcd2ce70cbf554491b76ba36e5d9f56a43995",
+          "dfbf01f9b47ad85b9f69506d64f7ae937bc4c4c7dde5eab62b51f54637b46f6a"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_030",
+        "expected_doc_id": "doc_new_child_health",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_new_child_health",
+          "doc_new_child_health",
+          "doc_new_child_health",
+          "doc_new_child_health",
+          "doc_new_child_health"
+        ],
+        "retrieved_chunk_ids": [
+          "a7d37e32b9c5691411afeb506e0c37c59722c241eebd6ee64bc4381fe16fe999",
+          "caa6072803cb5000ae63ed06dbd50af12c694d8e043cbc201d9446950e19f0f6",
+          "628b29813fc17bccdbd4cc2a0d8d9f90dafc599b7c71995ea42daabc0f95c5e2",
+          "127a6450d04a180667ae0b5983ddd694968dbfe9770a446d13b9ff3361613385",
+          "4c6f1240a19028a43158b1049ebc8666a9c50f19486db044c97f1d174c58e3d1"
+        ]
+      }
+    ]
+  },
+  "formal88": {
+    "case_count": 88,
+    "document_hit_at_1": 0.9318181818181818,
+    "document_hit_at_3": 0.9772727272727273,
+    "document_hit_at_5": 0.9772727272727273,
+    "document_mrr": 0.9545454545454546,
+    "evidence_hit_at_1": 0.42045454545454547,
+    "evidence_hit_at_3": 0.7727272727272727,
+    "evidence_hit_at_5": 0.9090909090909091,
+    "evidence_mrr": 0.6056818181818182,
+    "average_local_search_ms": 0.30869200550527737,
+    "cases": [
+      {
+        "case_id": "chunk_ret_001",
+        "expected_doc_id": "doc_gb13_stroke_prevention_2021",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_gb13_stroke_prevention_2021",
+          "doc_gb13_stroke_prevention_2021",
+          "doc_gb13_stroke_prevention_2021",
+          "doc_gb13_stroke_prevention_2021",
+          "doc_gb13_stroke_prevention_2021"
+        ],
+        "retrieved_chunk_ids": [
+          "a3501a50a99a1552fbc73ec01d02ee7654c5f6ffd06d737100fbefa5a6489367",
+          "4643361d3e584edc97a99efa1c1a197db7dff6b5398ed4bfe4152e7da5ad32b7",
+          "5c175a1b20a9126f9d691374530c78c58b067052f1cc6ddc9405dee9c6d3f7be",
+          "5861450e64c6f2dd62fd5cc3491f576b447b2c06251e373c0f2cbf263441ac6a",
+          "f703a318ef132c511660f855f2bd0ac9026dcf676dfb8591e822f497807010c5"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_002",
+        "expected_doc_id": "doc_gb13_stroke_prevention_2021",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_gb13_stroke_prevention_2021",
+          "doc_gb13_stroke_prevention_2021",
+          "doc_gb13_stroke_prevention_2021",
+          "doc_gb13_stroke_prevention_2021",
+          "doc_gb13_stroke_prevention_2021"
+        ],
+        "retrieved_chunk_ids": [
+          "6144ec5261a1460c8b29aea9849c534f0942435fb82c8081b40722a5f8b20052",
+          "35e87a245b39687b0e2e9da8bb2889f54c94e7579594c991ef9b37beb00cf5ef",
+          "4d74b793f8319bdfb5e74412e433ea8a682a55482f7640fac63abdebfbce4ca3",
+          "5f22ad78859f8701b0d13830fbee0726e4315359c679202c179565d7769f7c73",
+          "e342d42e64554c06f72b943eeabc09d8bec998776abbff355152150ec4083b34"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_003",
+        "expected_doc_id": "doc_gb13_stroke_prevention_2021",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_gb13_stroke_prevention_2021",
+          "doc_gb13_stroke_prevention_2021",
+          "doc_gb13_stroke_prevention_2021",
+          "doc_gb13_stroke_prevention_2021",
+          "doc_gb13_stroke_prevention_2021"
+        ],
+        "retrieved_chunk_ids": [
+          "e5cdb6d51cad278553fbeea5aa355ee65c9fe69263ca194104c7c9cba7f73a02",
+          "1f1a108bd81af46b754d6c937509c26ac20a9bbb1315eafd7da95fdba3582c6e",
+          "9fac138a1f81b6933d55b481349528664db3ae66e37cb1402da8c9908dc6828a",
+          "2b05e429f30ec5f0492c1b56382230d8958e552dcec6165191436ad954d8032c",
+          "d6ae13245e6eae24b64852f605c140a3d858da5aefe19a44b9c81d785ffa9bba"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_004",
+        "expected_doc_id": "doc_gb13_lipid_2023",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_gb13_lipid_2023",
+          "doc_gb13_lipid_2023",
+          "doc_gb13_lipid_2023",
+          "doc_gb13_lipid_2023",
+          "doc_gb13_lipid_2023"
+        ],
+        "retrieved_chunk_ids": [
+          "17424a4fc895396837898230616a0a50f0d437f3d43aa8610523e99c95582929",
+          "2fef29990886b4300f126ed1b200c6a8c65bfa3551cee74c65906485451b4d07",
+          "5ec5f80032d902bf74f1057d713c362baae5a463023d2c299df56e1bc8243ed9",
+          "98b4c48ed730a54ee01faa65e36bf4429fb29d5b89ca181cded7b34305d90fc6",
+          "83cac0faaa18b9a2a4ccd607d56c75b3101aa6e2db42ccb85e7c0b3c65868f6d"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_005",
+        "expected_doc_id": "doc_gb13_lipid_2023",
+        "document_rank": 1,
+        "evidence_rank": null,
+        "retrieved_doc_ids": [
+          "doc_gb13_lipid_2023",
+          "doc_gb13_cardiovascular_primary_2020",
+          "doc_gb13_lipid_2023",
+          "doc_gb13_lipid_2023",
+          "doc_gb13_lipid_2023"
+        ],
+        "retrieved_chunk_ids": [
+          "edf91757b947077cf13dce99bee3a76a768f1af9fefa31c33fbf16d7e6f8ab86",
+          "55a746b893b2fe63e3f9762d5b77655f88ae9ca3552625df703a07145435ac95",
+          "96d53e0f54553779718a7747adc405ea42ecef0203a964833a7170d577ff6d46",
+          "f0f3f2fff35ce2e1079645268740deb99f70180af005c59e9bc95b9b00a562d9",
+          "b1c760f5b3d12c428be3303dc14507e99dfa3f6f8b2f3a3780aa5ea534519184"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_006",
+        "expected_doc_id": "doc_gb13_lipid_2023",
+        "document_rank": 2,
+        "evidence_rank": 5,
+        "retrieved_doc_ids": [
+          "doc_gb13_stroke_prevention_2021",
+          "doc_gb13_lipid_2023",
+          "doc_gb13_lipid_2023",
+          "doc_catalog_c0e20214a31799",
+          "doc_gb13_lipid_2023"
+        ],
+        "retrieved_chunk_ids": [
+          "d6c26deabbe7c58ea7cc08f902f623a89ed36f6522f5215f103dfa7eecc6cf74",
+          "17424a4fc895396837898230616a0a50f0d437f3d43aa8610523e99c95582929",
+          "acfdc1f3557a0d1b509864bcc5ed563ab23e6a15dbfd49c7354a10abd0d4071b",
+          "78e7c5ef37cf14963ea1303ce2dec9959a36088a45cac0d536f7c5b7ee668890",
+          "98b4c48ed730a54ee01faa65e36bf4429fb29d5b89ca181cded7b34305d90fc6"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_007",
+        "expected_doc_id": "doc_catalog_531d7ca8ed0e23",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_catalog_531d7ca8ed0e23",
+          "doc_catalog_531d7ca8ed0e23",
+          "doc_catalog_531d7ca8ed0e23",
+          "doc_catalog_531d7ca8ed0e23",
+          "doc_catalog_531d7ca8ed0e23"
+        ],
+        "retrieved_chunk_ids": [
+          "438e8086137cb426859e4debe9a9909af3e81e27730f03ca757f8a0be8d2bfbd",
+          "2fd4e17514e33aa4a28e841f378707f22e339ba2b3db8a87a2e66a3d9d8e3abe",
+          "6947adf6c559a17ea3d8454d1c923c745f3769a959ddf86daeb67cf6dd2300b6",
+          "092d2be5fffb6eafe4beb0ca5dcefbee5eb844647c49cb71c80e4221d6b747fd",
+          "a94b1f03f60fcb240236fd63093576157b7bd47a2f4e6911e4f8e7342ed95e9f"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_008",
+        "expected_doc_id": "doc_catalog_531d7ca8ed0e23",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_catalog_531d7ca8ed0e23",
+          "doc_catalog_531d7ca8ed0e23",
+          "doc_catalog_531d7ca8ed0e23",
+          "doc_catalog_531d7ca8ed0e23",
+          "doc_catalog_531d7ca8ed0e23"
+        ],
+        "retrieved_chunk_ids": [
+          "6e6df02372811844a529a89463f79ea1ae5db1e940dad6f0a5df042275f41a56",
+          "66039e963b3869b4b8dabee47d1451398050afcd53eb4fb9c6fd55d9c8898c41",
+          "51fe50e26495c1a05398590285ec317ff2395e76465987ddc34b0a11a2deaa65",
+          "092d2be5fffb6eafe4beb0ca5dcefbee5eb844647c49cb71c80e4221d6b747fd",
+          "8e5f60f2df51c8ea2d2e2b409dd962cfd33abd4079f5b77c540aee18e73a774d"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_009",
+        "expected_doc_id": "doc_catalog_531d7ca8ed0e23",
+        "document_rank": 1,
+        "evidence_rank": 4,
+        "retrieved_doc_ids": [
+          "doc_catalog_531d7ca8ed0e23",
+          "doc_catalog_531d7ca8ed0e23",
+          "doc_catalog_531d7ca8ed0e23",
+          "doc_catalog_531d7ca8ed0e23",
+          "doc_catalog_531d7ca8ed0e23"
+        ],
+        "retrieved_chunk_ids": [
+          "ed3fef76838c1c6c81bc5791ea626e7dd49a04d3f683ad23fae0ef9a68981df3",
+          "09e7b3a56d33de0b780b4046a6652dc305827929ce6e3ec05b7bfde5b5b7ef9f",
+          "a94b1f03f60fcb240236fd63093576157b7bd47a2f4e6911e4f8e7342ed95e9f",
+          "c7c2b08af3380a1e9c7d2ac9332c01a7db12da1efb56897d2305e6a0dc3f06a0",
+          "6ae2fd4b88a5a581598c21d4d9b98f9203ade5e9fef7e37a894a955e830960dd"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_010",
+        "expected_doc_id": "doc_stagegb14_hbv_2022",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_hbv_2022",
+          "doc_stagegb14_hbv_2022",
+          "doc_stagegb14_hbv_2022",
+          "doc_stagegb14_hbv_2022",
+          "doc_stagegb14_viral_hepatitis_management_2021"
+        ],
+        "retrieved_chunk_ids": [
+          "72d0d2e45a2e8b6f4c83a459d48abbd831883914cb29e6dea5befffbb6c0e0ab",
+          "e5eaf0f67f227e89025dc74b885d46362b6e938a650c1ebbc31a0dc4bdfc1f04",
+          "127b4fb6161b4fb9c101d42ebce4298427878cb735600fa3f98dca83004cea01",
+          "ea59f519619b071eb0fe1eb4c6d0cf8a1d5367373801da69cda2ab716e68914a",
+          "783b087b7df76b616c88bf08b488460ac91cc8f7e422c68ac25db0507840e65f"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_011",
+        "expected_doc_id": "doc_stagegb14_hbv_2022",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_hbv_2022",
+          "doc_stagegb14_viral_hepatitis_management_2021",
+          "doc_stagegb14_viral_hepatitis_management_2021",
+          "doc_stagegb14_viral_hepatitis_management_2021",
+          "doc_stagegb14_hbv_2022"
+        ],
+        "retrieved_chunk_ids": [
+          "fd29c19db26f7ea46a990395776bb4019e3ebd51356e9fe8dc1ea5cb417c04d1",
+          "da6196cbba29837d847ac6688c2de8f4ae9c7ef1fecf3a87bf99d6ff4a306465",
+          "bf608f1ae8de830d8abe36f60541c31adae84418c83817bd1bbf8942c103c543",
+          "40d9bb4d5a9fb38e428374ff48bd970fd5469b8a205d1b7b4ec753b9f923f095",
+          "ed3db7d92e48b513b1899f12dc7d5cfe98c862c3d70df3a943f6da8c3509894e"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_012",
+        "expected_doc_id": "doc_stagegb14_hbv_2022",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_hbv_2022",
+          "doc_stagegb14_hbv_2022",
+          "doc_stagegb14_hbv_2022",
+          "doc_stagegb14_hcv_2022",
+          "doc_stagegb14_hcv_2022"
+        ],
+        "retrieved_chunk_ids": [
+          "ea59f519619b071eb0fe1eb4c6d0cf8a1d5367373801da69cda2ab716e68914a",
+          "817101327d4b165f899962b2c00627e867f9d1ae969d9c14cf6230b9d29f3d49",
+          "127b4fb6161b4fb9c101d42ebce4298427878cb735600fa3f98dca83004cea01",
+          "0892f48d40302cc90c75ee484ede435c8e570f1f83b250f8efdf27237c9821da",
+          "822abbd993677f2f0337773e7fdd505f23195d812af4f50bbd9a799f203ac00d"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_013",
+        "expected_doc_id": "doc_stagegb14_dili_2024",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_dili_2024",
+          "doc_stagegb14_dili_2024",
+          "doc_stagegb14_dili_2024",
+          "doc_stagegb14_dili_2024",
+          "doc_stagegb14_dili_2024"
+        ],
+        "retrieved_chunk_ids": [
+          "3e68b9b807da9b328e4b2180e5394ebb0bb3b7a0acf20fb32de221a2bab9e992",
+          "0f71370289fee410e97ad8f4888a500177bff6d5f06f497542d72dacc5a8ba7c",
+          "912b79431bfb3fa9b32e77c7061c82b721ab5ddf249293e53594492f425ed58f",
+          "90167f4c42cbbbb452eb9d097aae7d90d1def24d14c8e53db4ceeff37ed68945",
+          "4cf0d06c179450655eeedccd99ad49d143451a8989f3da3c147ccd511817347f"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_014",
+        "expected_doc_id": "doc_stagegb14_dili_2024",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_dili_2024",
+          "doc_stagegb14_dili_2024",
+          "doc_stagegb14_dili_2024",
+          "doc_stagegb14_dili_2024",
+          "doc_stagegb14_dili_2024"
+        ],
+        "retrieved_chunk_ids": [
+          "675089f2a72e456fcc2537408940e0dbce549b5a182577b9d2e48ddf2d55a077",
+          "3df2726c00c87564016a3ecce0e5547a17e44d5aafb0b3a36cd0596b7c728ada",
+          "8227912fae8c120837421d46c53c1aeb40765c840afa9746c09e7aae6de2f3af",
+          "90167f4c42cbbbb452eb9d097aae7d90d1def24d14c8e53db4ceeff37ed68945",
+          "f7f03f1e7eca6ba76cbad5552ead6376b329adac0b907b158e49bd65642c722e"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_015",
+        "expected_doc_id": "doc_stagegb14_dili_2024",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_dili_2024",
+          "doc_stagegb14_dili_2024",
+          "doc_stagegb14_dili_2024",
+          "doc_stagegb14_dili_2024",
+          "doc_stagegb14_dili_2024"
+        ],
+        "retrieved_chunk_ids": [
+          "ff3238bf027638328b27ff9132b9321b24f958a60dff76a90d9260b9435183f4",
+          "f7f03f1e7eca6ba76cbad5552ead6376b329adac0b907b158e49bd65642c722e",
+          "1363ae30e5d6386f26885255f982992bd2b9b114bf3a708b63b0e35fff994e46",
+          "675089f2a72e456fcc2537408940e0dbce549b5a182577b9d2e48ddf2d55a077",
+          "53f26846cc1bff83b269667802aab57d51bc5ad7639902917347357191d4b077"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_016",
+        "expected_doc_id": "doc_doc_diabetes_food_2023",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_doc_diabetes_food_2023",
+          "doc_doc_diabetes_food_2023",
+          "doc_doc_diabetes_food_2023",
+          "doc_doc_diabetes_food_2023",
+          "doc_doc_diabetes_food_2023"
+        ],
+        "retrieved_chunk_ids": [
+          "768245569fe085410a1c484ba8b42569800f239da3406083453094cc7cd6a127",
+          "8aa6e6daf075e05a5d185d8d58ec59c512f30a89370749d7b3601fbaadea669b",
+          "d5705bc7b87b5632843171d75eb0b62610e3839c1a9a4723e6ac7956816af3ae",
+          "351d9ff4cf0483da0d9eaebeeb2390e89c9d7f39a10c9e743bf4bd830ba881bc",
+          "ed09a7df2490c64bc27904d3ce40bede256ed654685f8bdbe5283dd66e500a96"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_017",
+        "expected_doc_id": "doc_doc_diabetes_food_2023",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_doc_diabetes_food_2023",
+          "doc_doc_diabetes_food_2023",
+          "doc_doc_diabetes_food_2023",
+          "doc_doc_diabetes_food_2023",
+          "doc_doc_diabetes_food_2023"
+        ],
+        "retrieved_chunk_ids": [
+          "24a0b9f03acfab2a894c7e99560631f634d152449a3d11786cb4a424722807dd",
+          "06bd3f363e7b91848497d278ff9bd6f7962da85668809294eb996cdc697181ef",
+          "96516220696a0ac1a783a5029fd54d2a51995ac67e8cd5626c0f51ca189ab8d7",
+          "ed09a7df2490c64bc27904d3ce40bede256ed654685f8bdbe5283dd66e500a96",
+          "351d9ff4cf0483da0d9eaebeeb2390e89c9d7f39a10c9e743bf4bd830ba881bc"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_018",
+        "expected_doc_id": "doc_doc_diabetes_food_2023",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_doc_diabetes_food_2023",
+          "doc_doc_diabetes_food_2023",
+          "doc_doc_diabetes_food_2023",
+          "doc_doc_diabetes_food_2023",
+          "doc_doc_diabetes_food_2023"
+        ],
+        "retrieved_chunk_ids": [
+          "06bd3f363e7b91848497d278ff9bd6f7962da85668809294eb996cdc697181ef",
+          "52c8109adb3264becec8dd9231f83c9df547ec13122abedcb5504473d7762bb7",
+          "96516220696a0ac1a783a5029fd54d2a51995ac67e8cd5626c0f51ca189ab8d7",
+          "24a0b9f03acfab2a894c7e99560631f634d152449a3d11786cb4a424722807dd",
+          "351d9ff4cf0483da0d9eaebeeb2390e89c9d7f39a10c9e743bf4bd830ba881bc"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_019",
+        "expected_doc_id": "doc_stagegb14_diabetic_foot_2019_i",
+        "document_rank": 1,
+        "evidence_rank": null,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_diabetic_foot_2019_i",
+          "doc_stagegb14_diabetic_foot_2019_i",
+          "doc_stagegb14_diabetic_foot_2019_i",
+          "doc_stagegb14_diabetic_foot_2019_i",
+          "doc_stagegb14_diabetic_foot_2019_i"
+        ],
+        "retrieved_chunk_ids": [
+          "6d9abecbcbabef7737729fe7ffb9196d90599db95c5df97a9a5f0febbac98d0f",
+          "3fdcfc1cb24ff71e679560b4059fb2dc8e885285fa5a32e31ee71991a1ace01b",
+          "11c273f360356b437fbad663148cfdcdb374bd053f96707da4865cc02a47bb72",
+          "565b9a66870359cc66e9630da67c3fe9418bd0ba6adf8b98178611e000f26a99",
+          "801b268d0c3cbcf64f30c86ede21ba2ff6d1d60a78294950cccdef4dac0ba141"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_020",
+        "expected_doc_id": "doc_stagegb14_diabetic_foot_2019_i",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_diabetic_foot_2019_i",
+          "doc_stagegb14_diabetic_foot_2019_i",
+          "doc_stagegb14_diabetic_foot_2019_i",
+          "doc_stagegb14_diabetic_foot_2019_i",
+          "doc_stagegb14_diabetic_foot_2019_i"
+        ],
+        "retrieved_chunk_ids": [
+          "42eb602291f676623ac46d7358bd5d458e77da9f932fed936c84a9d53fa23fe7",
+          "a8e07717daaf55879024d956372f4c2d3780a35029687d6481e0274e8a726529",
+          "11c273f360356b437fbad663148cfdcdb374bd053f96707da4865cc02a47bb72",
+          "d043f44265b08f315b2c2bc1841362862cfd4b70273e5d7acc8b76c577b19050",
+          "cbb37f363e92e3334b8247fa1e5e81408699135c7240a1ce75fe653b0d759367"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_021",
+        "expected_doc_id": "doc_stagegb14_diabetic_foot_2019_i",
+        "document_rank": 1,
+        "evidence_rank": 2,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_diabetic_foot_2019_i",
+          "doc_stagegb14_diabetic_foot_2019_i",
+          "doc_stagegb14_diabetic_foot_2019_i",
+          "doc_stagegb14_diabetic_foot_2019_i",
+          "doc_stagegb14_diabetic_foot_2019_i"
+        ],
+        "retrieved_chunk_ids": [
+          "11c273f360356b437fbad663148cfdcdb374bd053f96707da4865cc02a47bb72",
+          "81951b9db4817a0bdb139436bf6770980c47279d174eb98926c67913a635ac6f",
+          "3fdcfc1cb24ff71e679560b4059fb2dc8e885285fa5a32e31ee71991a1ace01b",
+          "801b268d0c3cbcf64f30c86ede21ba2ff6d1d60a78294950cccdef4dac0ba141",
+          "6d9abecbcbabef7737729fe7ffb9196d90599db95c5df97a9a5f0febbac98d0f"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_022",
+        "expected_doc_id": "doc_stagegb14_ckd_dietary_standard_2017",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_ckd_dietary_standard_2017",
+          "doc_stagegb14_ckd_dietary_standard_2017",
+          "doc_stagegb14_ckd_dietary_standard_2017",
+          "doc_stagegb14_ckd_dietary_standard_2017",
+          "doc_doc_ckd_food_2024"
+        ],
+        "retrieved_chunk_ids": [
+          "57a9f6f761532461e061d60d0ac6dc59f23606a4b536a9a4942c177834dd5ea3",
+          "b89ca8b181f356c7c641b0c4f812f6a09b97d84da57bf1bd24a77a7b9838c917",
+          "ddeb31cf382038394821eb9a0143398087ff2b972167fc2ac6699613ba75f398",
+          "4ee909c1015305f8cda1afb1d1c9dade2c2d1b5a9909be0806330a2dc7a6f1e9",
+          "7d206e7be1abfcf7b0c904c7f28d06afc697f5528e6fba66f73ced1bc1da7c34"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_023",
+        "expected_doc_id": "doc_stagegb14_ckd_dietary_standard_2017",
+        "document_rank": 2,
+        "evidence_rank": 2,
+        "retrieved_doc_ids": [
+          "doc_doc_ckd_food_2024",
+          "doc_stagegb14_ckd_dietary_standard_2017",
+          "doc_stagegb14_ckd_dietary_standard_2017",
+          "doc_stagegb14_dkd_2021",
+          "doc_stagegb14_ckd_dietary_standard_2017"
+        ],
+        "retrieved_chunk_ids": [
+          "7d206e7be1abfcf7b0c904c7f28d06afc697f5528e6fba66f73ced1bc1da7c34",
+          "ddeb31cf382038394821eb9a0143398087ff2b972167fc2ac6699613ba75f398",
+          "4ee909c1015305f8cda1afb1d1c9dade2c2d1b5a9909be0806330a2dc7a6f1e9",
+          "f9409fa32007a8b82c4a8b4a8c2dfb7684a0afd27ae1573c59d24a54d1cb1022",
+          "57a9f6f761532461e061d60d0ac6dc59f23606a4b536a9a4942c177834dd5ea3"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_024",
+        "expected_doc_id": "doc_stagegb14_ckd_dietary_standard_2017",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_ckd_dietary_standard_2017",
+          "doc_stagegb14_ckd_dietary_standard_2017",
+          "doc_stagegb14_ckd_dietary_standard_2017",
+          "doc_stagegb14_ckd_dietary_standard_2017",
+          "doc_doc_ckd_food_2024"
+        ],
+        "retrieved_chunk_ids": [
+          "ddeb31cf382038394821eb9a0143398087ff2b972167fc2ac6699613ba75f398",
+          "b89ca8b181f356c7c641b0c4f812f6a09b97d84da57bf1bd24a77a7b9838c917",
+          "4ee909c1015305f8cda1afb1d1c9dade2c2d1b5a9909be0806330a2dc7a6f1e9",
+          "57a9f6f761532461e061d60d0ac6dc59f23606a4b536a9a4942c177834dd5ea3",
+          "7d206e7be1abfcf7b0c904c7f28d06afc697f5528e6fba66f73ced1bc1da7c34"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_025",
+        "expected_doc_id": "doc_stagegb14_child_mpp_2025",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_child_mpp_2025",
+          "doc_stagegb14_child_mpp_2025",
+          "doc_stagegb14_child_mpp_2025",
+          "doc_stagegb14_child_mpp_2025",
+          "doc_stagegb14_child_mpp_2025"
+        ],
+        "retrieved_chunk_ids": [
+          "ff3ea7b94042b1d9175f7ec7e775d19fc3a5503ff22e80aeb0edbc86a5a53b26",
+          "859cca654db498c7a5f84f1c3a7b88142a97d08065775738dfbfc35bd8f7156b",
+          "6782496e83e45f70f2e6cf224d32627a7ede708cc74afbbd5fc5d64e7a7d59de",
+          "50daa4e9cb84a9eef7e09bec719c281bdad823d23f2c14e5f212baf80cf4e6f3",
+          "24c333805ded7e1a7a08987f4140dbe5fff6f8b9ba2981fd886c3be13e689835"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_026",
+        "expected_doc_id": "doc_stagegb14_child_mpp_2025",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_child_mpp_2025",
+          "doc_stagegb14_child_mpp_2025",
+          "doc_stagegb14_child_mpp_2025",
+          "doc_stagegb14_child_mpp_2025",
+          "doc_stagegb14_child_mpp_2025"
+        ],
+        "retrieved_chunk_ids": [
+          "6782496e83e45f70f2e6cf224d32627a7ede708cc74afbbd5fc5d64e7a7d59de",
+          "ff3ea7b94042b1d9175f7ec7e775d19fc3a5503ff22e80aeb0edbc86a5a53b26",
+          "4951d1bbe68d801ba38acf3af8cf18b617cc70595b32c222b297c8ee77f62162",
+          "859cca654db498c7a5f84f1c3a7b88142a97d08065775738dfbfc35bd8f7156b",
+          "50daa4e9cb84a9eef7e09bec719c281bdad823d23f2c14e5f212baf80cf4e6f3"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_027",
+        "expected_doc_id": "doc_stagegb14_child_mpp_2025",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_child_mpp_2025",
+          "doc_stagegb14_child_mpp_2025",
+          "doc_stagegb14_child_mpp_2025",
+          "doc_stagegb14_child_mpp_2025",
+          "doc_stagegb14_child_mpp_2025"
+        ],
+        "retrieved_chunk_ids": [
+          "6782496e83e45f70f2e6cf224d32627a7ede708cc74afbbd5fc5d64e7a7d59de",
+          "fe5056ab1ddee036526408e80bb673a002f373f7bf5ba3f5141be8bdf469aea8",
+          "ff3ea7b94042b1d9175f7ec7e775d19fc3a5503ff22e80aeb0edbc86a5a53b26",
+          "859cca654db498c7a5f84f1c3a7b88142a97d08065775738dfbfc35bd8f7156b",
+          "24c333805ded7e1a7a08987f4140dbe5fff6f8b9ba2981fd886c3be13e689835"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_028",
+        "expected_doc_id": "doc_new_child_health",
+        "document_rank": 1,
+        "evidence_rank": 2,
+        "retrieved_doc_ids": [
+          "doc_new_child_health",
+          "doc_new_child_health",
+          "doc_new_child_health",
+          "doc_new_child_health",
+          "doc_new_child_health"
+        ],
+        "retrieved_chunk_ids": [
+          "dfffbc4c5062ec8f088ec9b36e19897a57038b988821bf945b1d47e7b010b0fe",
+          "dfbf01f9b47ad85b9f69506d64f7ae937bc4c4c7dde5eab62b51f54637b46f6a",
+          "4c6f1240a19028a43158b1049ebc8666a9c50f19486db044c97f1d174c58e3d1",
+          "aaf984c2f149aca01195a484a9929db8e4d76e8a9adc184b662612929dae5242",
+          "0364d65e026813be6092b839a8a164f2106ae5b7e56f5922eb2ea2a2ea50691b"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_029",
+        "expected_doc_id": "doc_new_child_health",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_new_child_health",
+          "doc_new_child_health",
+          "doc_new_child_health",
+          "doc_new_child_health",
+          "doc_new_child_health"
+        ],
+        "retrieved_chunk_ids": [
+          "f69b4e97dc7985e2b19f5189c6bbffd2393d251326d1f117c8fc29b6a689548e",
+          "4c6f1240a19028a43158b1049ebc8666a9c50f19486db044c97f1d174c58e3d1",
+          "0364d65e026813be6092b839a8a164f2106ae5b7e56f5922eb2ea2a2ea50691b",
+          "67baef42fc7bd028c360d82b773bcd2ce70cbf554491b76ba36e5d9f56a43995",
+          "dfbf01f9b47ad85b9f69506d64f7ae937bc4c4c7dde5eab62b51f54637b46f6a"
+        ]
+      },
+      {
+        "case_id": "chunk_ret_030",
+        "expected_doc_id": "doc_new_child_health",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_new_child_health",
+          "doc_new_child_health",
+          "doc_new_child_health",
+          "doc_new_child_health",
+          "doc_new_child_health"
+        ],
+        "retrieved_chunk_ids": [
+          "a7d37e32b9c5691411afeb506e0c37c59722c241eebd6ee64bc4381fe16fe999",
+          "caa6072803cb5000ae63ed06dbd50af12c694d8e043cbc201d9446950e19f0f6",
+          "628b29813fc17bccdbd4cc2a0d8d9f90dafc599b7c71995ea42daabc0f95c5e2",
+          "127a6450d04a180667ae0b5983ddd694968dbfe9770a446d13b9ff3361613385",
+          "4c6f1240a19028a43158b1049ebc8666a9c50f19486db044c97f1d174c58e3d1"
+        ]
+      },
+      {
+        "case_id": "core_cov_001",
+        "expected_doc_id": "doc_catalog_123f32d1eebb72",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_catalog_123f32d1eebb72",
+          "doc_catalog_123f32d1eebb72",
+          "doc_catalog_123f32d1eebb72",
+          "doc_catalog_123f32d1eebb72",
+          "doc_catalog_c7c9af1daabab5"
+        ],
+        "retrieved_chunk_ids": [
+          "cccc8252760de843d81e30da8f96fbf893751ff18aae9ec132112d674bfe3d93",
+          "fd25d7838de858264710c49cb568b2002cd8138d153e8d084856b8744e6f19c8",
+          "99a5adac498a3a613abb0b8a51ad128acad67a6f8db1c74b5b62bb8801c39dde",
+          "1cf5a754aa9a97a024ac1eecb7fbfd281f54fc907d0e95ced6f99cb434fe26dc",
+          "20478012cb9dd105b53427f1c1a4027df6400831ad5478be63fcb61031756ea9"
+        ]
+      },
+      {
+        "case_id": "core_cov_002",
+        "expected_doc_id": "doc_catalog_123f32d1eebb72",
+        "document_rank": 1,
+        "evidence_rank": null,
+        "retrieved_doc_ids": [
+          "doc_catalog_123f32d1eebb72",
+          "doc_catalog_123f32d1eebb72",
+          "doc_catalog_123f32d1eebb72",
+          "doc_catalog_123f32d1eebb72",
+          "doc_catalog_123f32d1eebb72"
+        ],
+        "retrieved_chunk_ids": [
+          "cccc8252760de843d81e30da8f96fbf893751ff18aae9ec132112d674bfe3d93",
+          "fd25d7838de858264710c49cb568b2002cd8138d153e8d084856b8744e6f19c8",
+          "99a5adac498a3a613abb0b8a51ad128acad67a6f8db1c74b5b62bb8801c39dde",
+          "1cf5a754aa9a97a024ac1eecb7fbfd281f54fc907d0e95ced6f99cb434fe26dc",
+          "058fd645e7c6ded30d515bf74963cd0bc69ae2652d065a3c0c152ffa3833d145"
+        ]
+      },
+      {
+        "case_id": "core_cov_003",
+        "expected_doc_id": "doc_catalog_2091523a01e7d8",
+        "document_rank": 1,
+        "evidence_rank": 5,
+        "retrieved_doc_ids": [
+          "doc_catalog_2091523a01e7d8",
+          "doc_catalog_2091523a01e7d8",
+          "doc_catalog_2091523a01e7d8",
+          "doc_catalog_2091523a01e7d8",
+          "doc_catalog_2091523a01e7d8"
+        ],
+        "retrieved_chunk_ids": [
+          "7c8c92b6da12976bbecf619c32b7f447d90cf6900191229ba1bfa5dcc230c405",
+          "59099eb0e918aedef7b4c2161f5502b428545e21060a2b397f86db69d981f4e5",
+          "7c60fec250e239ffdd6dee58aee9e21ccc3d455b12239e6d2a172aa9e6350a8c",
+          "5ebbfb7e5e80170ca14dbe8610e767066a6569cb080629cf61512a1a5cad6903",
+          "c3860b1d79e075cbd5100248d13dc4b3a7d2b19ca11eb33242ec69317d35326b"
+        ]
+      },
+      {
+        "case_id": "core_cov_004",
+        "expected_doc_id": "doc_catalog_2091523a01e7d8",
+        "document_rank": 1,
+        "evidence_rank": 4,
+        "retrieved_doc_ids": [
+          "doc_catalog_2091523a01e7d8",
+          "doc_catalog_2091523a01e7d8",
+          "doc_catalog_2091523a01e7d8",
+          "doc_catalog_2091523a01e7d8",
+          "doc_gb13_hypertension_management_2019"
+        ],
+        "retrieved_chunk_ids": [
+          "7c8c92b6da12976bbecf619c32b7f447d90cf6900191229ba1bfa5dcc230c405",
+          "59099eb0e918aedef7b4c2161f5502b428545e21060a2b397f86db69d981f4e5",
+          "7c60fec250e239ffdd6dee58aee9e21ccc3d455b12239e6d2a172aa9e6350a8c",
+          "640e95dbca224073ed8f3f1a80bcaf2bd2e051537d7c36194f6f418c875ab85c",
+          "aac30c3aebaac424fd06a9dbd574021dbca98d838aaf5fa86e9d366dd8c12aaf"
+        ]
+      },
+      {
+        "case_id": "core_cov_005",
+        "expected_doc_id": "doc_catalog_b39fbb0f794ccb",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_catalog_b39fbb0f794ccb",
+          "doc_catalog_b39fbb0f794ccb",
+          "doc_catalog_b39fbb0f794ccb",
+          "doc_catalog_b39fbb0f794ccb",
+          "doc_catalog_c7c9af1daabab5"
+        ],
+        "retrieved_chunk_ids": [
+          "bcd8817ac641db2229e2e2b1dc56bcdfe7fd7db4a9b5762407e93562c2368914",
+          "96e04bb7257f3cd35150c0a22b6b6f0c3a2c7fe7025c4a4dc3b72479e63bdd7b",
+          "75d35858fb6ce00c9b78a7f7cbca1738f84a34b4325bf43dad98045683f2fb7d",
+          "23ede0aad7d60eca7d463644e9153b420ec976229a85cf532b4b201b629c4a6f",
+          "9ad8b2e7501d1aa84c1b57992d55b69dcdd0f70e8d7198cf771acf065062ed23"
+        ]
+      },
+      {
+        "case_id": "core_cov_006",
+        "expected_doc_id": "doc_catalog_b39fbb0f794ccb",
+        "document_rank": 1,
+        "evidence_rank": 4,
+        "retrieved_doc_ids": [
+          "doc_catalog_b39fbb0f794ccb",
+          "doc_catalog_b39fbb0f794ccb",
+          "doc_catalog_b39fbb0f794ccb",
+          "doc_catalog_b39fbb0f794ccb",
+          "doc_catalog_b39fbb0f794ccb"
+        ],
+        "retrieved_chunk_ids": [
+          "bcd8817ac641db2229e2e2b1dc56bcdfe7fd7db4a9b5762407e93562c2368914",
+          "96e04bb7257f3cd35150c0a22b6b6f0c3a2c7fe7025c4a4dc3b72479e63bdd7b",
+          "75d35858fb6ce00c9b78a7f7cbca1738f84a34b4325bf43dad98045683f2fb7d",
+          "4536291f80dbbc99019efe728ef806a48760818c996774f6c6e5f456aabf6493",
+          "23ede0aad7d60eca7d463644e9153b420ec976229a85cf532b4b201b629c4a6f"
+        ]
+      },
+      {
+        "case_id": "core_cov_007",
+        "expected_doc_id": "doc_catalog_c0e20214a31799",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_catalog_c0e20214a31799",
+          "doc_gb13_cardiovascular_primary_2020",
+          "doc_catalog_c0e20214a31799",
+          "doc_catalog_c0e20214a31799",
+          "doc_gb13_cardiovascular_primary_2020"
+        ],
+        "retrieved_chunk_ids": [
+          "6f301fcaf8335d43524b1564400095da35c5d0772b210e5cd6b59c98f5f09613",
+          "81faebe4c5e8e06b1e6b3396a33e6d58569781be9784962a546972812fe19e33",
+          "747f0283e03c506ebb20c3cea02de679673040f82793f073fee0d6077d8619a7",
+          "9bbf1d7a38ebb308e7fef4e9f3f6dbba3e60f33e4b88eafdca5de562dee67ba8",
+          "74ceb21a6a9861e4f9e42e469f6ae4bafe289d78f35b6b091752feca4a258367"
+        ]
+      },
+      {
+        "case_id": "core_cov_008",
+        "expected_doc_id": "doc_catalog_c0e20214a31799",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_catalog_c0e20214a31799",
+          "doc_catalog_c0e20214a31799",
+          "doc_catalog_c0e20214a31799",
+          "doc_gb13_cardiovascular_primary_2020",
+          "doc_gb13_hypertension_management_2019"
+        ],
+        "retrieved_chunk_ids": [
+          "747f0283e03c506ebb20c3cea02de679673040f82793f073fee0d6077d8619a7",
+          "6f301fcaf8335d43524b1564400095da35c5d0772b210e5cd6b59c98f5f09613",
+          "9bbf1d7a38ebb308e7fef4e9f3f6dbba3e60f33e4b88eafdca5de562dee67ba8",
+          "81faebe4c5e8e06b1e6b3396a33e6d58569781be9784962a546972812fe19e33",
+          "e6d1d01d0769bc1a348845ece26593675ce8bb2f8f87705205f494bec6d83f14"
+        ]
+      },
+      {
+        "case_id": "core_cov_009",
+        "expected_doc_id": "doc_catalog_c7c9af1daabab5",
+        "document_rank": 1,
+        "evidence_rank": 2,
+        "retrieved_doc_ids": [
+          "doc_catalog_c7c9af1daabab5",
+          "doc_catalog_c7c9af1daabab5",
+          "doc_catalog_123f32d1eebb72",
+          "doc_catalog_123f32d1eebb72",
+          "doc_catalog_c7c9af1daabab5"
+        ],
+        "retrieved_chunk_ids": [
+          "20478012cb9dd105b53427f1c1a4027df6400831ad5478be63fcb61031756ea9",
+          "9ec776c09fbbb5fc05be875a29a6ad0f43e5a36694358dd301b91d527fb3ae46",
+          "cccc8252760de843d81e30da8f96fbf893751ff18aae9ec132112d674bfe3d93",
+          "fd25d7838de858264710c49cb568b2002cd8138d153e8d084856b8744e6f19c8",
+          "e34f050bee8b7bfa70451b801ca5a4da43604fc25ebda06b24f145aabb5aacbc"
+        ]
+      },
+      {
+        "case_id": "core_cov_010",
+        "expected_doc_id": "doc_catalog_c7c9af1daabab5",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_catalog_c7c9af1daabab5",
+          "doc_catalog_c7c9af1daabab5",
+          "doc_catalog_c7c9af1daabab5",
+          "doc_catalog_c7c9af1daabab5",
+          "doc_catalog_c7c9af1daabab5"
+        ],
+        "retrieved_chunk_ids": [
+          "303afc36126cc6ae08c6024c83be9d4a9c3155eaba18cf2d821851486f14e166",
+          "9ec776c09fbbb5fc05be875a29a6ad0f43e5a36694358dd301b91d527fb3ae46",
+          "20478012cb9dd105b53427f1c1a4027df6400831ad5478be63fcb61031756ea9",
+          "5fa3e9286e98aa13703b9d72b6aab8e7cd6fd9bd126a93cb0c0a78b862a4fffd",
+          "8b6ee27414597fec349e06793306a2ca83b9c9c79b011d855409ced36f162813"
+        ]
+      },
+      {
+        "case_id": "core_cov_011",
+        "expected_doc_id": "doc_catalog_c90ec2b9a8d4d9",
+        "document_rank": 1,
+        "evidence_rank": 3,
+        "retrieved_doc_ids": [
+          "doc_catalog_c90ec2b9a8d4d9",
+          "doc_catalog_c90ec2b9a8d4d9",
+          "doc_catalog_c90ec2b9a8d4d9",
+          "doc_catalog_c90ec2b9a8d4d9",
+          "doc_gb13_stroke_prevention_2021"
+        ],
+        "retrieved_chunk_ids": [
+          "7cefac1cf32abcb4e5d8a9b53cc9892351d2af7e020b8a5255295b902328cb27",
+          "0b830e4f67c5b15e7acf54e9d724d9201592a98e76c61630fcb646f0ab7c3180",
+          "a66aca1680220d2ff9ceb090ce72d34e1e5529e05abe20a8b35e7033c95774ea",
+          "baaac344a30a51ff0c54b185ba5cda852ba69540cbcf31dbcbb9a1aad35a9bfb",
+          "0a3f0e37b882f611bf1b0fcb24584002c55d8033a1e723d1d2beaf1e418a19eb"
+        ]
+      },
+      {
+        "case_id": "core_cov_012",
+        "expected_doc_id": "doc_catalog_c90ec2b9a8d4d9",
+        "document_rank": 1,
+        "evidence_rank": 2,
+        "retrieved_doc_ids": [
+          "doc_catalog_c90ec2b9a8d4d9",
+          "doc_catalog_c90ec2b9a8d4d9",
+          "doc_catalog_c90ec2b9a8d4d9",
+          "doc_catalog_c90ec2b9a8d4d9",
+          "doc_catalog_c90ec2b9a8d4d9"
+        ],
+        "retrieved_chunk_ids": [
+          "7cefac1cf32abcb4e5d8a9b53cc9892351d2af7e020b8a5255295b902328cb27",
+          "baaac344a30a51ff0c54b185ba5cda852ba69540cbcf31dbcbb9a1aad35a9bfb",
+          "0b830e4f67c5b15e7acf54e9d724d9201592a98e76c61630fcb646f0ab7c3180",
+          "a66aca1680220d2ff9ceb090ce72d34e1e5529e05abe20a8b35e7033c95774ea",
+          "f32dc795f599534bef46a33b75d422e60b86924498698841ba91d4b9e4d2e481"
+        ]
+      },
+      {
+        "case_id": "core_cov_013",
+        "expected_doc_id": "doc_catalog_de682afc551c8c",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_catalog_de682afc551c8c",
+          "doc_catalog_de682afc551c8c",
+          "doc_catalog_de682afc551c8c",
+          "doc_catalog_de682afc551c8c",
+          "doc_catalog_de682afc551c8c"
+        ],
+        "retrieved_chunk_ids": [
+          "1af73d1f04540e755b9157e2bcc73c07c6f3989b8ed33673cee8b8ddcbd8a98a",
+          "3d0dd3c3ca57e498a3b01c60e9b283be0f2223ff54f1c062d2d401dc7fd1fc47",
+          "0e99c0c5f9aa3af300c9419129b184dedcad049ee4541b793c73e52e556e0eae",
+          "0e0e40b0bcef3d5fd4bd21f4d29a4cfcd535dd1e3690af9561a1b348ba20bdba",
+          "52c1c6e8d9e53a2bdea28142dac113c1639a9ca59ef7c8cf943ddd4644a1a103"
+        ]
+      },
+      {
+        "case_id": "core_cov_014",
+        "expected_doc_id": "doc_catalog_de682afc551c8c",
+        "document_rank": 1,
+        "evidence_rank": 3,
+        "retrieved_doc_ids": [
+          "doc_catalog_de682afc551c8c",
+          "doc_catalog_de682afc551c8c",
+          "doc_catalog_de682afc551c8c",
+          "doc_catalog_de682afc551c8c",
+          "doc_catalog_de682afc551c8c"
+        ],
+        "retrieved_chunk_ids": [
+          "3d0dd3c3ca57e498a3b01c60e9b283be0f2223ff54f1c062d2d401dc7fd1fc47",
+          "1af73d1f04540e755b9157e2bcc73c07c6f3989b8ed33673cee8b8ddcbd8a98a",
+          "3aad14fe12420ccf89a560e9c1286bbaa724948e967de43d8575137eecc1bb00",
+          "0e99c0c5f9aa3af300c9419129b184dedcad049ee4541b793c73e52e556e0eae",
+          "0e0e40b0bcef3d5fd4bd21f4d29a4cfcd535dd1e3690af9561a1b348ba20bdba"
+        ]
+      },
+      {
+        "case_id": "core_cov_015",
+        "expected_doc_id": "doc_catalog_f69e778c7e5718",
+        "document_rank": 1,
+        "evidence_rank": 2,
+        "retrieved_doc_ids": [
+          "doc_catalog_f69e778c7e5718",
+          "doc_catalog_f69e778c7e5718",
+          "doc_gb13_stroke_prevention_2021",
+          "doc_catalog_f69e778c7e5718",
+          "doc_catalog_f69e778c7e5718"
+        ],
+        "retrieved_chunk_ids": [
+          "8ca8d22c0643b10dd940b96a05b78682594f5de3a6444f66b8ee89b0fda5c320",
+          "4a31cccc334016bdd19384959699dbcad166a299946ff36b271dd757fe3f9a9b",
+          "1083af56e8efcc1dbd09ff9a2f7e4463bbe32184d3b0297158ae974552bf89cd",
+          "949f8c82fa85d35700c06abb02f4556b590e8779206e87568e4973f7e07b8592",
+          "bd19d5a382f45087a92a3bc99639cf9aaaf720a1b089e2361762935c9a053ba6"
+        ]
+      },
+      {
+        "case_id": "core_cov_016",
+        "expected_doc_id": "doc_catalog_f69e778c7e5718",
+        "document_rank": 1,
+        "evidence_rank": 2,
+        "retrieved_doc_ids": [
+          "doc_catalog_f69e778c7e5718",
+          "doc_catalog_f69e778c7e5718",
+          "doc_catalog_f69e778c7e5718",
+          "doc_gb13_stroke_prevention_2021",
+          "doc_gb13_stroke_prevention_2021"
+        ],
+        "retrieved_chunk_ids": [
+          "4a31cccc334016bdd19384959699dbcad166a299946ff36b271dd757fe3f9a9b",
+          "8ca8d22c0643b10dd940b96a05b78682594f5de3a6444f66b8ee89b0fda5c320",
+          "949f8c82fa85d35700c06abb02f4556b590e8779206e87568e4973f7e07b8592",
+          "1083af56e8efcc1dbd09ff9a2f7e4463bbe32184d3b0297158ae974552bf89cd",
+          "282cf8b72693308620d0a31622e04ce29f1b5c575c27764d5270654933dfa604"
+        ]
+      },
+      {
+        "case_id": "core_cov_017",
+        "expected_doc_id": "doc_doc_ckd_food_2024",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_doc_ckd_food_2024",
+          "doc_doc_ckd_food_2024",
+          "doc_doc_ckd_food_2024",
+          "doc_doc_ckd_food_2024",
+          "doc_stagegb14_ckd_dietary_standard_2017"
+        ],
+        "retrieved_chunk_ids": [
+          "f26ded71a23fba38f40bab59af282712e8192b745d06c659d1adc5c4823d85c0",
+          "6685acb4056d3343e4a486ea50439fd5099ff5bea9544990d1bfc015bcd9987a",
+          "d0cf456644fa65d205c4846523f97fd48cb07397ec3b9a3bfaee239fdbc1f1fd",
+          "7d206e7be1abfcf7b0c904c7f28d06afc697f5528e6fba66f73ced1bc1da7c34",
+          "1d2eb21d796351436fd6b516faa6ab8cd116e1fd26044ab8854454539c0ba395"
+        ]
+      },
+      {
+        "case_id": "core_cov_018",
+        "expected_doc_id": "doc_doc_ckd_food_2024",
+        "document_rank": 1,
+        "evidence_rank": 4,
+        "retrieved_doc_ids": [
+          "doc_doc_ckd_food_2024",
+          "doc_doc_ckd_food_2024",
+          "doc_doc_ckd_food_2024",
+          "doc_doc_ckd_food_2024",
+          "doc_stagegb14_ckd_dietary_standard_2017"
+        ],
+        "retrieved_chunk_ids": [
+          "d0cf456644fa65d205c4846523f97fd48cb07397ec3b9a3bfaee239fdbc1f1fd",
+          "f26ded71a23fba38f40bab59af282712e8192b745d06c659d1adc5c4823d85c0",
+          "6685acb4056d3343e4a486ea50439fd5099ff5bea9544990d1bfc015bcd9987a",
+          "7d206e7be1abfcf7b0c904c7f28d06afc697f5528e6fba66f73ced1bc1da7c34",
+          "1d2eb21d796351436fd6b516faa6ab8cd116e1fd26044ab8854454539c0ba395"
+        ]
+      },
+      {
+        "case_id": "core_cov_019",
+        "expected_doc_id": "doc_doc_dyslipidemia_food_2023",
+        "document_rank": 1,
+        "evidence_rank": 2,
+        "retrieved_doc_ids": [
+          "doc_doc_dyslipidemia_food_2023",
+          "doc_doc_dyslipidemia_food_2023",
+          "doc_doc_dyslipidemia_food_2023",
+          "doc_new_obesity_2024",
+          "doc_new_obesity_2024"
+        ],
+        "retrieved_chunk_ids": [
+          "0005750dcba181e0f86517f070f030e09f7481a22ccc1fce179d8cf73c99e682",
+          "977dcd2451ce6cdfa8b371ae0e976e62a92ba0fe4609c2ba282ddce32863b991",
+          "9c825625c49cbd5d23b0114382528bea432ea9919e3fa0bc76cf79ff550f7ab7",
+          "8565a88452071e0c5b38455deff07f606853b662fca8f4788577bfb3a361bef2",
+          "7e379003344843d001b1bfb448570bb792e673462eb2c104650fb39c22cb56de"
+        ]
+      },
+      {
+        "case_id": "core_cov_020",
+        "expected_doc_id": "doc_doc_dyslipidemia_food_2023",
+        "document_rank": 1,
+        "evidence_rank": 3,
+        "retrieved_doc_ids": [
+          "doc_doc_dyslipidemia_food_2023",
+          "doc_doc_dyslipidemia_food_2023",
+          "doc_doc_dyslipidemia_food_2023",
+          "doc_new_obesity_2024",
+          "doc_new_obesity_2024"
+        ],
+        "retrieved_chunk_ids": [
+          "0005750dcba181e0f86517f070f030e09f7481a22ccc1fce179d8cf73c99e682",
+          "9c825625c49cbd5d23b0114382528bea432ea9919e3fa0bc76cf79ff550f7ab7",
+          "977dcd2451ce6cdfa8b371ae0e976e62a92ba0fe4609c2ba282ddce32863b991",
+          "8565a88452071e0c5b38455deff07f606853b662fca8f4788577bfb3a361bef2",
+          "7e379003344843d001b1bfb448570bb792e673462eb2c104650fb39c22cb56de"
+        ]
+      },
+      {
+        "case_id": "core_cov_021",
+        "expected_doc_id": "doc_doc_elder_fall_2026",
+        "document_rank": 1,
+        "evidence_rank": 4,
+        "retrieved_doc_ids": [
+          "doc_doc_elder_fall_2026",
+          "doc_doc_elder_fall_2026",
+          "doc_doc_elder_fall_2026",
+          "doc_doc_elder_fall_2026",
+          "doc_doc_elder_fall_2026"
+        ],
+        "retrieved_chunk_ids": [
+          "1d608b18aae049aac115b1d7a84b8efe24b52da2e46a41938752bf01408a1b84",
+          "e30c4e4a658348b90c9b4f0a2aaa67c3e736a4b4f47be6cf7eda1b5b2c43bcee",
+          "15e24af313ab0700b164bafb765ba7ffff34accd5b482875f3c2d5b32b0e31c6",
+          "d07cb87cc75d2b8e2b1124aecedb143a8d67554536c2b0eaf070519727bb1d6f",
+          "550513e3e69836c56d9dd0af8126326d941121d987cde1e1647dbf36094c067b"
+        ]
+      },
+      {
+        "case_id": "core_cov_022",
+        "expected_doc_id": "doc_doc_elder_fall_2026",
+        "document_rank": 1,
+        "evidence_rank": 3,
+        "retrieved_doc_ids": [
+          "doc_doc_elder_fall_2026",
+          "doc_doc_elder_fall_2026",
+          "doc_doc_elder_fall_2026",
+          "doc_doc_elder_fall_2026",
+          "doc_doc_elder_fall_2026"
+        ],
+        "retrieved_chunk_ids": [
+          "1d608b18aae049aac115b1d7a84b8efe24b52da2e46a41938752bf01408a1b84",
+          "e30c4e4a658348b90c9b4f0a2aaa67c3e736a4b4f47be6cf7eda1b5b2c43bcee",
+          "b07eb473cf3c399453342b22d2a01877587a22a4ac2f194bd33f2e7268781409",
+          "b2ebc62ebbcef318e7f29a4e7228784fed5228c9ce43727667e3222c2cb861a2",
+          "d07cb87cc75d2b8e2b1124aecedb143a8d67554536c2b0eaf070519727bb1d6f"
+        ]
+      },
+      {
+        "case_id": "core_cov_023",
+        "expected_doc_id": "doc_doc_hypertension_food_2023",
+        "document_rank": 2,
+        "evidence_rank": 2,
+        "retrieved_doc_ids": [
+          "doc_doc_stroke_food_2026",
+          "doc_doc_hypertension_food_2023",
+          "doc_doc_hypertension_food_2023",
+          "doc_doc_hypertension_food_2023",
+          "doc_doc_diabetes_food_2023"
+        ],
+        "retrieved_chunk_ids": [
+          "bfe88f0e72e87bd6f539c93941c84be5d2fff69a1eab348f7e8bce6da082d8d8",
+          "061787b213d8a8c1749d893f845086895a536e9833bfce44fa99834a081a5555",
+          "1493ae0be0bfa5ca2f9ff07580173a9c3c1f2f2b649d4c686e7ae5499c4d7715",
+          "ce6915c7603b41b474b4a6bd60d2776dda452d9f95b4f4de79dee6103bac7cc4",
+          "366a8ecabd23b875949daad0f0a057f006a6b364465b9657144deae3137b3084"
+        ]
+      },
+      {
+        "case_id": "core_cov_024",
+        "expected_doc_id": "doc_doc_hypertension_food_2023",
+        "document_rank": 1,
+        "evidence_rank": null,
+        "retrieved_doc_ids": [
+          "doc_doc_hypertension_food_2023",
+          "doc_doc_hypertension_food_2023",
+          "doc_doc_hypertension_food_2023",
+          "doc_doc_hypertension_food_2023",
+          "doc_doc_dyslipidemia_food_2023"
+        ],
+        "retrieved_chunk_ids": [
+          "1493ae0be0bfa5ca2f9ff07580173a9c3c1f2f2b649d4c686e7ae5499c4d7715",
+          "ce6915c7603b41b474b4a6bd60d2776dda452d9f95b4f4de79dee6103bac7cc4",
+          "9a7aae4d833bca0e124c49e68b7ed36bf6d42bee7e60ffa49e4ba76a60eb767c",
+          "2375965d5059210cf225611ed009def9365a232f35e8e84e7b192da156e707e2",
+          "0005750dcba181e0f86517f070f030e09f7481a22ccc1fce179d8cf73c99e682"
+        ]
+      },
+      {
+        "case_id": "core_cov_025",
+        "expected_doc_id": "doc_doc_hyperuricemia_food_2024",
+        "document_rank": 1,
+        "evidence_rank": 2,
+        "retrieved_doc_ids": [
+          "doc_doc_hyperuricemia_food_2024",
+          "doc_doc_hyperuricemia_food_2024",
+          "doc_doc_hyperuricemia_food_2024",
+          "doc_doc_hyperuricemia_food_2024",
+          "doc_doc_ckd_food_2024"
+        ],
+        "retrieved_chunk_ids": [
+          "1e7e51868ad6cdcb694eb921b84654e5155c77fe7ace163b1b7160dfbaa110c8",
+          "3210979e6e26f943a8ba6391dfa0533fb7d3dbe95d6fe33056001f6c89a0553f",
+          "89acfc42ee2506aa7f2c3411d5e7b159d5a3969cbcf468c03ce6300ee4469e9a",
+          "0ee72a46bab84baf29952339be9c905abac29ac9e725e7a9eb372ffd548c3c7e",
+          "7d206e7be1abfcf7b0c904c7f28d06afc697f5528e6fba66f73ced1bc1da7c34"
+        ]
+      },
+      {
+        "case_id": "core_cov_026",
+        "expected_doc_id": "doc_doc_hyperuricemia_food_2024",
+        "document_rank": 1,
+        "evidence_rank": 3,
+        "retrieved_doc_ids": [
+          "doc_doc_hyperuricemia_food_2024",
+          "doc_doc_hyperuricemia_food_2024",
+          "doc_doc_hyperuricemia_food_2024",
+          "doc_doc_hyperuricemia_food_2024",
+          "doc_new_obesity_2024"
+        ],
+        "retrieved_chunk_ids": [
+          "1e7e51868ad6cdcb694eb921b84654e5155c77fe7ace163b1b7160dfbaa110c8",
+          "89acfc42ee2506aa7f2c3411d5e7b159d5a3969cbcf468c03ce6300ee4469e9a",
+          "3210979e6e26f943a8ba6391dfa0533fb7d3dbe95d6fe33056001f6c89a0553f",
+          "0ee72a46bab84baf29952339be9c905abac29ac9e725e7a9eb372ffd548c3c7e",
+          "7e379003344843d001b1bfb448570bb792e673462eb2c104650fb39c22cb56de"
+        ]
+      },
+      {
+        "case_id": "core_cov_027",
+        "expected_doc_id": "doc_doc_sarcopenia_food_2026",
+        "document_rank": 1,
+        "evidence_rank": 3,
+        "retrieved_doc_ids": [
+          "doc_doc_sarcopenia_food_2026",
+          "doc_doc_sarcopenia_food_2026",
+          "doc_doc_sarcopenia_food_2026",
+          "doc_doc_sarcopenia_food_2026",
+          "doc_doc_sarcopenia_food_2026"
+        ],
+        "retrieved_chunk_ids": [
+          "31527f287c79c1531245a0e09b069feffdb57868200791cd91325b8a7b3da5e1",
+          "92a1cae565b5d1f08322fcee1e69a6372edf2ae04ce8947412e50495589dd12f",
+          "15e23145e884f0b46da679c3bd8317480c69e8f5f0a1fb17f4037acdf56c4440",
+          "689f6a6d3f9cac4b635b1e05bed741f5a3b403e1d4f67201bc571b046829056e",
+          "9b7070913a92817b88c642f3c67c6c02e93fbba665c626ea5a11eca903ccc4a3"
+        ]
+      },
+      {
+        "case_id": "core_cov_028",
+        "expected_doc_id": "doc_doc_sarcopenia_food_2026",
+        "document_rank": 1,
+        "evidence_rank": null,
+        "retrieved_doc_ids": [
+          "doc_doc_sarcopenia_food_2026",
+          "doc_doc_sarcopenia_food_2026",
+          "doc_doc_sarcopenia_food_2026",
+          "doc_doc_sarcopenia_food_2026",
+          "doc_doc_sarcopenia_food_2026"
+        ],
+        "retrieved_chunk_ids": [
+          "92a1cae565b5d1f08322fcee1e69a6372edf2ae04ce8947412e50495589dd12f",
+          "31527f287c79c1531245a0e09b069feffdb57868200791cd91325b8a7b3da5e1",
+          "9b7070913a92817b88c642f3c67c6c02e93fbba665c626ea5a11eca903ccc4a3",
+          "689f6a6d3f9cac4b635b1e05bed741f5a3b403e1d4f67201bc571b046829056e",
+          "15e23145e884f0b46da679c3bd8317480c69e8f5f0a1fb17f4037acdf56c4440"
+        ]
+      },
+      {
+        "case_id": "core_cov_029",
+        "expected_doc_id": "doc_doc_stroke_food_2026",
+        "document_rank": 1,
+        "evidence_rank": 2,
+        "retrieved_doc_ids": [
+          "doc_doc_stroke_food_2026",
+          "doc_doc_stroke_food_2026",
+          "doc_doc_stroke_food_2026",
+          "doc_doc_stroke_food_2026",
+          "doc_doc_stroke_food_2026"
+        ],
+        "retrieved_chunk_ids": [
+          "317ec830965e721e6c9aa0a92f1a6a18af2dcc11f073de120aafc4b330ba5a12",
+          "18b988ff1df2b2c854741170e5bd95281ef0443a201a03f7abf8be38974290d4",
+          "f79cb476b31113485b36d46e7856b28bb9294719096aa107a3434b7056a5c8c5",
+          "33ab82e4d14b8b9b4da3588a94f44847d49e0dc15f8b4c088e91b84eccbc5a15",
+          "65996e11c07bf1d173b48ba730295f7bc93bf3ff6386037bc4c9c99746230129"
+        ]
+      },
+      {
+        "case_id": "core_cov_030",
+        "expected_doc_id": "doc_doc_stroke_food_2026",
+        "document_rank": 1,
+        "evidence_rank": 4,
+        "retrieved_doc_ids": [
+          "doc_doc_stroke_food_2026",
+          "doc_doc_stroke_food_2026",
+          "doc_doc_stroke_food_2026",
+          "doc_doc_stroke_food_2026",
+          "doc_doc_stroke_food_2026"
+        ],
+        "retrieved_chunk_ids": [
+          "317ec830965e721e6c9aa0a92f1a6a18af2dcc11f073de120aafc4b330ba5a12",
+          "33ab82e4d14b8b9b4da3588a94f44847d49e0dc15f8b4c088e91b84eccbc5a15",
+          "0bcb64b5a160227eb0ad6df801a2b586f8c72d6786ef84e2c5f4b610f223c5aa",
+          "de0fb91f3333049ded47fe129af73c56e057d72e256223b78e0372e150b92bb9",
+          "ff97bc322c1eae4e18b3ae104d0027da239b26f3b6c78aed87072b86d2eb2fdb"
+        ]
+      },
+      {
+        "case_id": "core_cov_031",
+        "expected_doc_id": "doc_gb13_cardiovascular_primary_2020",
+        "document_rank": 1,
+        "evidence_rank": 5,
+        "retrieved_doc_ids": [
+          "doc_gb13_cardiovascular_primary_2020",
+          "doc_gb13_cardiovascular_primary_2020",
+          "doc_gb13_cardiovascular_primary_2020",
+          "doc_gb13_cardiovascular_primary_2020",
+          "doc_gb13_cardiovascular_primary_2020"
+        ],
+        "retrieved_chunk_ids": [
+          "81faebe4c5e8e06b1e6b3396a33e6d58569781be9784962a546972812fe19e33",
+          "abc2d93f573ad4c462226be14f9741d902bb09ee55bdb5ed794c45e4abc8943c",
+          "0b35d8f504d9f29a2798224a729007b5e0cc1e2867d2b9571bb0001b2cfaa521",
+          "74ceb21a6a9861e4f9e42e469f6ae4bafe289d78f35b6b091752feca4a258367",
+          "638bbc27da99c246fa079e22bd76e816644326806c4db5a6ff0976ed1a68f3a3"
+        ]
+      },
+      {
+        "case_id": "core_cov_032",
+        "expected_doc_id": "doc_gb13_cardiovascular_primary_2020",
+        "document_rank": 1,
+        "evidence_rank": 4,
+        "retrieved_doc_ids": [
+          "doc_gb13_cardiovascular_primary_2020",
+          "doc_gb13_cardiovascular_primary_2020",
+          "doc_catalog_c0e20214a31799",
+          "doc_gb13_cardiovascular_primary_2020",
+          "doc_catalog_c0e20214a31799"
+        ],
+        "retrieved_chunk_ids": [
+          "81faebe4c5e8e06b1e6b3396a33e6d58569781be9784962a546972812fe19e33",
+          "74ceb21a6a9861e4f9e42e469f6ae4bafe289d78f35b6b091752feca4a258367",
+          "6f301fcaf8335d43524b1564400095da35c5d0772b210e5cd6b59c98f5f09613",
+          "abc2d93f573ad4c462226be14f9741d902bb09ee55bdb5ed794c45e4abc8943c",
+          "747f0283e03c506ebb20c3cea02de679673040f82793f073fee0d6077d8619a7"
+        ]
+      },
+      {
+        "case_id": "core_cov_033",
+        "expected_doc_id": "doc_gb13_chronic_coronary_2024",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_gb13_chronic_coronary_2024",
+          "doc_gb13_chronic_coronary_2024",
+          "doc_gb13_chronic_coronary_2024",
+          "doc_gb13_chronic_coronary_2024",
+          "doc_gb13_chronic_coronary_2024"
+        ],
+        "retrieved_chunk_ids": [
+          "5c3496aaed50570dd9f8ec489ffe05107a07816f1b2787443ace75ed5e614ca9",
+          "9a07a6194327d698d4bafa3fe6a972895a47fe0ac27b9f2a40077d22f60dd567",
+          "393174a4ee96b47994f819e7b62064e28982cc78f4911f79c9980a007b3ea521",
+          "1cc7e228760df9cf1cdacbe4dbeff7a15c063358d9a2d5c8a18bf218b5c03893",
+          "8d04df2dd7f2e698e224cf81a1bc81b85606df89e06d247b6db85698c4a77970"
+        ]
+      },
+      {
+        "case_id": "core_cov_034",
+        "expected_doc_id": "doc_gb13_chronic_coronary_2024",
+        "document_rank": 1,
+        "evidence_rank": 4,
+        "retrieved_doc_ids": [
+          "doc_gb13_chronic_coronary_2024",
+          "doc_gb13_chronic_coronary_2024",
+          "doc_gb13_chronic_coronary_2024",
+          "doc_gb13_chronic_coronary_2024",
+          "doc_gb13_chronic_coronary_2024"
+        ],
+        "retrieved_chunk_ids": [
+          "9a07a6194327d698d4bafa3fe6a972895a47fe0ac27b9f2a40077d22f60dd567",
+          "5c3496aaed50570dd9f8ec489ffe05107a07816f1b2787443ace75ed5e614ca9",
+          "8d04df2dd7f2e698e224cf81a1bc81b85606df89e06d247b6db85698c4a77970",
+          "12bac9049cdbb574385f6e16d9a0ab2eae3d778984fea7ccfe811962e4bffcf1",
+          "05959cb916fc54429c37367ac28d959f6489c7d3df7443c75b805792b776bafe"
+        ]
+      },
+      {
+        "case_id": "core_cov_035",
+        "expected_doc_id": "doc_gb13_heart_failure_2024_part1",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_gb13_heart_failure_2024_part1",
+          "doc_gb13_heart_failure_2024_part2",
+          "doc_gb13_nste_acs_2024",
+          "doc_gb13_chronic_coronary_2024",
+          "doc_gb13_chronic_coronary_2024"
+        ],
+        "retrieved_chunk_ids": [
+          "acbe76feca771a31c4b4321f8929e37d74b34a8fdc3c36b16e4561158ce23ffc",
+          "4638fd71dde56da5dcf18eaef39f8b0ca123c754e63b4321e0a6157e2f946948",
+          "8d0045f3e36c17aabc224fcfd46dde1e8786833d9245aebd3bf31011d17183d4",
+          "e76634838e06963a67637f36dc90c674d12ceed3f999b01ac299f95af1fe9b9f",
+          "71dbcb893a5d346e6d508d1a854f113170c8fb81438263609bc08a694b8e3111"
+        ]
+      },
+      {
+        "case_id": "core_cov_036",
+        "expected_doc_id": "doc_gb13_heart_failure_2024_part1",
+        "document_rank": 1,
+        "evidence_rank": 2,
+        "retrieved_doc_ids": [
+          "doc_gb13_heart_failure_2024_part1",
+          "doc_gb13_heart_failure_2024_part1",
+          "doc_gb13_heart_failure_2024_part2",
+          "doc_gb13_heart_failure_2024_part1",
+          "doc_gb13_heart_failure_2024_part1"
+        ],
+        "retrieved_chunk_ids": [
+          "acbe76feca771a31c4b4321f8929e37d74b34a8fdc3c36b16e4561158ce23ffc",
+          "76467770f68378bfe67fcffc62943b5a2808e6e306f834855456b45eb5ea4312",
+          "4638fd71dde56da5dcf18eaef39f8b0ca123c754e63b4321e0a6157e2f946948",
+          "93dc2a32918e1eb03c32dc46bc9b03058c960c5d454483d17ad4064944c91d57",
+          "15a9305d46aefc6cb7fc35304e52b80395de41fe97a0351779992b51d5454f24"
+        ]
+      },
+      {
+        "case_id": "core_cov_037",
+        "expected_doc_id": "doc_gb13_heart_failure_2024_part2",
+        "document_rank": 2,
+        "evidence_rank": 2,
+        "retrieved_doc_ids": [
+          "doc_gb13_heart_failure_2024_part1",
+          "doc_gb13_heart_failure_2024_part2",
+          "doc_gb13_nste_acs_2024",
+          "doc_gb13_heart_failure_2024_part1",
+          "doc_gb13_chronic_coronary_2024"
+        ],
+        "retrieved_chunk_ids": [
+          "acbe76feca771a31c4b4321f8929e37d74b34a8fdc3c36b16e4561158ce23ffc",
+          "4638fd71dde56da5dcf18eaef39f8b0ca123c754e63b4321e0a6157e2f946948",
+          "8d0045f3e36c17aabc224fcfd46dde1e8786833d9245aebd3bf31011d17183d4",
+          "93dc2a32918e1eb03c32dc46bc9b03058c960c5d454483d17ad4064944c91d57",
+          "e76634838e06963a67637f36dc90c674d12ceed3f999b01ac299f95af1fe9b9f"
+        ]
+      },
+      {
+        "case_id": "core_cov_038",
+        "expected_doc_id": "doc_gb13_heart_failure_2024_part2",
+        "document_rank": 1,
+        "evidence_rank": 2,
+        "retrieved_doc_ids": [
+          "doc_gb13_heart_failure_2024_part2",
+          "doc_gb13_heart_failure_2024_part2",
+          "doc_gb13_heart_failure_2024_part1",
+          "doc_gb13_heart_failure_2024_part2",
+          "doc_gb13_heart_failure_2024_part1"
+        ],
+        "retrieved_chunk_ids": [
+          "41f031ec734dfb81fb66e1751ec3c07fbad716fb151be4d571bb6be3ccea2796",
+          "080b796a6b2522aa34b85412205e01dfeac566b72b093b7f76989a9e06153aa9",
+          "acbe76feca771a31c4b4321f8929e37d74b34a8fdc3c36b16e4561158ce23ffc",
+          "4638fd71dde56da5dcf18eaef39f8b0ca123c754e63b4321e0a6157e2f946948",
+          "76467770f68378bfe67fcffc62943b5a2808e6e306f834855456b45eb5ea4312"
+        ]
+      },
+      {
+        "case_id": "core_cov_039",
+        "expected_doc_id": "doc_gb13_hypertension_management_2019",
+        "document_rank": 1,
+        "evidence_rank": 2,
+        "retrieved_doc_ids": [
+          "doc_gb13_hypertension_management_2019",
+          "doc_gb13_hypertension_management_2019",
+          "doc_gb13_hypertension_management_2019",
+          "doc_gb13_cardiovascular_primary_2020",
+          "doc_gb13_stroke_prevention_2021"
+        ],
+        "retrieved_chunk_ids": [
+          "e6d1d01d0769bc1a348845ece26593675ce8bb2f8f87705205f494bec6d83f14",
+          "97c482e3a9970aa2d1ccb4bd4e05242aad4371b17a439ec3f6b4139d622861e1",
+          "6692054f1589262c6647337f87ddff6796a9dd47934397fa593db3bbb686a06e",
+          "823f164769909087afaa3649545e6429eb8f1bb176952a3f435545aff4021095",
+          "aadb006110ebe5eca18e8eaf5a23496fcd9e4192ba02840812a578b35882e0e8"
+        ]
+      },
+      {
+        "case_id": "core_cov_040",
+        "expected_doc_id": "doc_gb13_hypertension_management_2019",
+        "document_rank": 1,
+        "evidence_rank": 3,
+        "retrieved_doc_ids": [
+          "doc_gb13_hypertension_management_2019",
+          "doc_gb13_hypertension_management_2019",
+          "doc_gb13_hypertension_management_2019",
+          "doc_gb13_stroke_prevention_2021",
+          "doc_new_child_health"
+        ],
+        "retrieved_chunk_ids": [
+          "e6d1d01d0769bc1a348845ece26593675ce8bb2f8f87705205f494bec6d83f14",
+          "97c482e3a9970aa2d1ccb4bd4e05242aad4371b17a439ec3f6b4139d622861e1",
+          "df6a2b2828542f3e5fcea44c7186a5df2c95f4224a175fab1e8533d4d0fbedd3",
+          "aadb006110ebe5eca18e8eaf5a23496fcd9e4192ba02840812a578b35882e0e8",
+          "830f89309f01ccd190d4c7246267f8ab4e108108cd670b3f0aff29bec418c4ce"
+        ]
+      },
+      {
+        "case_id": "core_cov_041",
+        "expected_doc_id": "doc_gb13_nste_acs_2024",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_gb13_nste_acs_2024",
+          "doc_gb13_nste_acs_2024",
+          "doc_gb13_nste_acs_2024",
+          "doc_gb13_nste_acs_2024",
+          "doc_gb13_chronic_coronary_2024"
+        ],
+        "retrieved_chunk_ids": [
+          "dc2cd5b5bfc9b07ae42211b2d395f5f9945b8e53a1d92647d3de4d9942a14f33",
+          "2fea66b0d8acdbc0aef0f9a429e3beb05011cdede9637aa5b8de8be85801f8fc",
+          "ac03187272cc408af035a4b37f6aeda3ee0621e6349757923290fdb054be1d9e",
+          "280254475ba4c171b486a28171d1c0e18fe494586edb9f0b59a75ab2135a223b",
+          "11477cd09e316b36cb0c5aef64f26621fa457e681b2038a851a1e531f463fcc1"
+        ]
+      },
+      {
+        "case_id": "core_cov_042",
+        "expected_doc_id": "doc_gb13_nste_acs_2024",
+        "document_rank": 1,
+        "evidence_rank": 3,
+        "retrieved_doc_ids": [
+          "doc_gb13_nste_acs_2024",
+          "doc_gb13_nste_acs_2024",
+          "doc_gb13_nste_acs_2024",
+          "doc_gb13_nste_acs_2024",
+          "doc_gb13_nste_acs_2024"
+        ],
+        "retrieved_chunk_ids": [
+          "dc2cd5b5bfc9b07ae42211b2d395f5f9945b8e53a1d92647d3de4d9942a14f33",
+          "2fea66b0d8acdbc0aef0f9a429e3beb05011cdede9637aa5b8de8be85801f8fc",
+          "751a829b09153e873d06a56c800d674a546f4a9a709a16f4540f172c2c8350a3",
+          "ac03187272cc408af035a4b37f6aeda3ee0621e6349757923290fdb054be1d9e",
+          "c250241987778101cd9165e3ec360b8a6ed14e6560308d714f179821afe41dc6"
+        ]
+      },
+      {
+        "case_id": "core_cov_043",
+        "expected_doc_id": "doc_new_copd_flow",
+        "document_rank": 1,
+        "evidence_rank": 2,
+        "retrieved_doc_ids": [
+          "doc_new_copd_flow",
+          "doc_new_copd_flow",
+          "doc_catalog_c7c9af1daabab5",
+          "doc_new_child_health",
+          "doc_catalog_c7c9af1daabab5"
+        ],
+        "retrieved_chunk_ids": [
+          "d84da14add0005e3a8e16249f7aaa4ca56a41d8268d3947d5b6ab7160a1fba48",
+          "80c0b69d0b868ca037be3476f63a0961cb20f68c7d81dadc4fd3ceaf1c05e88f",
+          "20478012cb9dd105b53427f1c1a4027df6400831ad5478be63fcb61031756ea9",
+          "d69a8e545c994e4961dfadb46d308db085b5ecfe35c4e5e78f9af21149ac24fe",
+          "0c90944dcb727a68360dadface516e4cc344747124e7c628e17295ac17e316af"
+        ]
+      },
+      {
+        "case_id": "core_cov_044",
+        "expected_doc_id": "doc_new_copd_flow",
+        "document_rank": 1,
+        "evidence_rank": 2,
+        "retrieved_doc_ids": [
+          "doc_new_copd_flow",
+          "doc_new_copd_flow",
+          "doc_catalog_c7c9af1daabab5",
+          "doc_catalog_c7c9af1daabab5",
+          "doc_new_child_health"
+        ],
+        "retrieved_chunk_ids": [
+          "d84da14add0005e3a8e16249f7aaa4ca56a41d8268d3947d5b6ab7160a1fba48",
+          "80c0b69d0b868ca037be3476f63a0961cb20f68c7d81dadc4fd3ceaf1c05e88f",
+          "20478012cb9dd105b53427f1c1a4027df6400831ad5478be63fcb61031756ea9",
+          "0c90944dcb727a68360dadface516e4cc344747124e7c628e17295ac17e316af",
+          "e421586e32db8087c5e7511263e016dd305347da84ef2a547c06f9045677f791"
+        ]
+      },
+      {
+        "case_id": "core_cov_045",
+        "expected_doc_id": "doc_new_obesity_2024",
+        "document_rank": 1,
+        "evidence_rank": 2,
+        "retrieved_doc_ids": [
+          "doc_new_obesity_2024",
+          "doc_new_obesity_2024",
+          "doc_new_obesity_2024",
+          "doc_new_obesity_2024",
+          "doc_new_obesity_2024"
+        ],
+        "retrieved_chunk_ids": [
+          "8cf6d098d5c3ee7de8156ea473cc9bf18e402c3757026dd126b05bdc3ff2781e",
+          "fc6f6ef639f1ffc07c2a1eee7a44bda92543caa46e85d8ce05e5e18455957dfe",
+          "60c8b7ace024466a5a79bf9047ca56491740a3437146343e0cc7629ca2983ee6",
+          "a2fdc905ce14967a8dc6faba06dcda6b6c89960277a818422788ff72994fe4b5",
+          "220c95bb7d0e4977ce333d0f913c3bfa54473524f81b568f0248bba6b066bc43"
+        ]
+      },
+      {
+        "case_id": "core_cov_046",
+        "expected_doc_id": "doc_new_obesity_2024",
+        "document_rank": 1,
+        "evidence_rank": null,
+        "retrieved_doc_ids": [
+          "doc_new_obesity_2024",
+          "doc_new_obesity_2024",
+          "doc_new_obesity_2024",
+          "doc_new_obesity_2024",
+          "doc_new_obesity_2024"
+        ],
+        "retrieved_chunk_ids": [
+          "8cf6d098d5c3ee7de8156ea473cc9bf18e402c3757026dd126b05bdc3ff2781e",
+          "220c95bb7d0e4977ce333d0f913c3bfa54473524f81b568f0248bba6b066bc43",
+          "60c8b7ace024466a5a79bf9047ca56491740a3437146343e0cc7629ca2983ee6",
+          "7e3d99b2d518c63dcc338fcbf913ce734b06ab3315404b32f679ac7f0cbd4b9f",
+          "d647ae1580b50b997f2feef827174c32f98463dd7eb30eb9d2a5ecd4a693b081"
+        ]
+      },
+      {
+        "case_id": "core_cov_047",
+        "expected_doc_id": "doc_new_osteoporosis_2026",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_new_osteoporosis_2026",
+          "doc_new_osteoporosis_2026",
+          "doc_new_osteoporosis_2026",
+          "doc_new_osteoporosis_2026",
+          "doc_new_osteoporosis_2026"
+        ],
+        "retrieved_chunk_ids": [
+          "45da1e7df6b0633dc016dbcb4bab514cd9f7cbc87f0268933b29bdcb747b4397",
+          "a97b4adc61bed7160a7ca773bcf84f2b835a1dc86497d3115d07b2f7a8e7e77e",
+          "5a1cdcb04c7c18c90c252ff3b723f7cdc9aec227c658d428065f55ad23a31a93",
+          "0cd26890919947e92c49ad7f55e1596d5c8e2f5a2e38488b98fa4b95a510819a",
+          "c4a8229082e880b3e60ebc00f88467a6e089209eda284641035a37021001d760"
+        ]
+      },
+      {
+        "case_id": "core_cov_048",
+        "expected_doc_id": "doc_new_osteoporosis_2026",
+        "document_rank": 1,
+        "evidence_rank": 5,
+        "retrieved_doc_ids": [
+          "doc_new_osteoporosis_2026",
+          "doc_new_osteoporosis_2026",
+          "doc_new_osteoporosis_2026",
+          "doc_new_osteoporosis_2026",
+          "doc_new_osteoporosis_2026"
+        ],
+        "retrieved_chunk_ids": [
+          "0cd26890919947e92c49ad7f55e1596d5c8e2f5a2e38488b98fa4b95a510819a",
+          "5a1cdcb04c7c18c90c252ff3b723f7cdc9aec227c658d428065f55ad23a31a93",
+          "4fad6b252f2cecc5afb610a6532cc96bc0bc59cda3d6ac2f5cd565d3429fc84e",
+          "c4a8229082e880b3e60ebc00f88467a6e089209eda284641035a37021001d760",
+          "7da71168dba0088eeb22d83180f174be4c293ac7a2c38fb789bbce431125be10"
+        ]
+      },
+      {
+        "case_id": "core_cov_049",
+        "expected_doc_id": "doc_stagegb13_asthma_strategy",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_stagegb13_asthma_strategy",
+          "doc_stagegb13_asthma_strategy",
+          "doc_stagegb13_asthma_strategy",
+          "doc_stagegb13_asthma_strategy",
+          "doc_catalog_123f32d1eebb72"
+        ],
+        "retrieved_chunk_ids": [
+          "80a8301fc240489a95b5ae149e06e6d846dafd252116dcda678574fa524d832f",
+          "cb7719a2694ec4f4b6254f77bbb4ffc461e66aae03407b004d92ba8b5172a256",
+          "4a380c36c8e86fd67ac8c7f818ac15b695315c7fac14a20cea37c40614b9a0ac",
+          "2b9b367b0bd0bb7e80c48c06b76cd2e594adf2ce045a60368d48c18014135864",
+          "f8ae438c97e739d9443fcbe672246c9ecbb2ed3387bb777c7c1aa836c3a61280"
+        ]
+      },
+      {
+        "case_id": "core_cov_050",
+        "expected_doc_id": "doc_stagegb13_asthma_strategy",
+        "document_rank": 1,
+        "evidence_rank": 3,
+        "retrieved_doc_ids": [
+          "doc_stagegb13_asthma_strategy",
+          "doc_stagegb13_asthma_strategy",
+          "doc_stagegb13_asthma_strategy",
+          "doc_stagegb13_asthma_strategy",
+          "doc_stagegb13_asthma_strategy"
+        ],
+        "retrieved_chunk_ids": [
+          "80a8301fc240489a95b5ae149e06e6d846dafd252116dcda678574fa524d832f",
+          "4a380c36c8e86fd67ac8c7f818ac15b695315c7fac14a20cea37c40614b9a0ac",
+          "2b9b367b0bd0bb7e80c48c06b76cd2e594adf2ce045a60368d48c18014135864",
+          "923d64e4b8b9b6017d896e674c7a18ed4d545767363ccc12097a4353a3b2b05f",
+          "cb7719a2694ec4f4b6254f77bbb4ffc461e66aae03407b004d92ba8b5172a256"
+        ]
+      },
+      {
+        "case_id": "core_cov_051",
+        "expected_doc_id": "doc_stagegb13_copd_100q",
+        "document_rank": null,
+        "evidence_rank": null,
+        "retrieved_doc_ids": [
+          "doc_catalog_c7c9af1daabab5",
+          "doc_catalog_c7c9af1daabab5",
+          "doc_catalog_c7c9af1daabab5",
+          "doc_catalog_c7c9af1daabab5",
+          "doc_catalog_123f32d1eebb72"
+        ],
+        "retrieved_chunk_ids": [
+          "20478012cb9dd105b53427f1c1a4027df6400831ad5478be63fcb61031756ea9",
+          "9ec776c09fbbb5fc05be875a29a6ad0f43e5a36694358dd301b91d527fb3ae46",
+          "8b6ee27414597fec349e06793306a2ca83b9c9c79b011d855409ced36f162813",
+          "b75951421ace22e80c537ff27744e0228fe87ab6802bd7045b64c467bb2b628a",
+          "fd25d7838de858264710c49cb568b2002cd8138d153e8d084856b8744e6f19c8"
+        ]
+      },
+      {
+        "case_id": "core_cov_052",
+        "expected_doc_id": "doc_stagegb13_copd_100q",
+        "document_rank": null,
+        "evidence_rank": null,
+        "retrieved_doc_ids": [
+          "doc_catalog_123f32d1eebb72",
+          "doc_catalog_123f32d1eebb72",
+          "doc_catalog_123f32d1eebb72",
+          "doc_catalog_123f32d1eebb72",
+          "doc_catalog_123f32d1eebb72"
+        ],
+        "retrieved_chunk_ids": [
+          "2f1430d4dca6491dbd3c5a6c966c53f35ece99e263996120487f2b1fe5fad667",
+          "7227881303b946345bbe2ca38377869bc91de493976c0d536be5659bbe83975d",
+          "39cac3c2f4b1b8c7342079c2467cb0fbf7826a3aace7364b0688736da95294cb",
+          "7f59084d28d2e576ad211a7a920e52b0f6069c243d4127c99ed608946e652f25",
+          "e502217540b1eb3904ec2fa1d1a3728581395bd0b9d2432c1e37a77a8f357b52"
+        ]
+      },
+      {
+        "case_id": "core_cov_053",
+        "expected_doc_id": "doc_stagegb14_dkd_2021",
+        "document_rank": 1,
+        "evidence_rank": 2,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_dkd_2021",
+          "doc_stagegb14_dkd_2021",
+          "doc_stagegb14_dkd_2021",
+          "doc_stagegb14_dkd_2021",
+          "doc_stagegb14_diabetic_foot_2019_i"
+        ],
+        "retrieved_chunk_ids": [
+          "53652458c8b569e81cc9b28f8975afd587222e00a6c6d9bbf04c215356675583",
+          "d45d91c317c086e67669e958496b65d6cdd971a77229c10d3df884e6edf724b6",
+          "678b41587f86ebcd6c602896c3bc74d9b64ed16809d790f7f15a1ad3d5182b1f",
+          "20573965c2c45aae78ea5ec973bbee3c023f66beeae21bb4feda1ad268a34577",
+          "6d9abecbcbabef7737729fe7ffb9196d90599db95c5df97a9a5f0febbac98d0f"
+        ]
+      },
+      {
+        "case_id": "core_cov_054",
+        "expected_doc_id": "doc_stagegb14_dkd_2021",
+        "document_rank": 1,
+        "evidence_rank": 3,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_dkd_2021",
+          "doc_stagegb14_dkd_2021",
+          "doc_stagegb14_dkd_2021",
+          "doc_stagegb14_ckd_dietary_standard_2017",
+          "doc_stagegb14_ckd_dietary_standard_2017"
+        ],
+        "retrieved_chunk_ids": [
+          "53652458c8b569e81cc9b28f8975afd587222e00a6c6d9bbf04c215356675583",
+          "d45d91c317c086e67669e958496b65d6cdd971a77229c10d3df884e6edf724b6",
+          "f9409fa32007a8b82c4a8b4a8c2dfb7684a0afd27ae1573c59d24a54d1cb1022",
+          "b89ca8b181f356c7c641b0c4f812f6a09b97d84da57bf1bd24a77a7b9838c917",
+          "18f017bfc3a2c8f7690cc6f7af50f302ac83fef95e2b439eb9b96cfaa2687bb9"
+        ]
+      },
+      {
+        "case_id": "core_cov_055",
+        "expected_doc_id": "doc_stagegb14_hcv_2022",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_hcv_2022",
+          "doc_stagegb14_hcv_2022",
+          "doc_stagegb14_hbv_2022",
+          "doc_stagegb14_hcv_2022",
+          "doc_stagegb14_hbv_2022"
+        ],
+        "retrieved_chunk_ids": [
+          "fd7bc031bc2cbbbe0b87b94b99fad99b956d02ec1d238827cf184c6d02765013",
+          "126d4626d4fb8e6d49318714858a3679c64c9c1b6dc2f41e0b13e9089fb9805d",
+          "0215a61902855505b02ead9d9134d2ae81c2765be5a1555056ad947b0ab1091e",
+          "e02a2ddb05aed431a1d0dec107d38e650822d2b7eef90a2f1831aa07d60b747d",
+          "ded7d533f1e2bc5ce37a2f2dee9d00d8103755bf7c552df22fbccfba7265e730"
+        ]
+      },
+      {
+        "case_id": "core_cov_056",
+        "expected_doc_id": "doc_stagegb14_hcv_2022",
+        "document_rank": 1,
+        "evidence_rank": 3,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_hcv_2022",
+          "doc_stagegb14_hcv_2022",
+          "doc_stagegb14_hcv_2022",
+          "doc_stagegb14_hbv_2022",
+          "doc_stagegb14_hcv_2022"
+        ],
+        "retrieved_chunk_ids": [
+          "126d4626d4fb8e6d49318714858a3679c64c9c1b6dc2f41e0b13e9089fb9805d",
+          "fd7bc031bc2cbbbe0b87b94b99fad99b956d02ec1d238827cf184c6d02765013",
+          "42ca059bfd0d0a1893bb2b46b29d8298efed72b2f2df556664e90152899bffab",
+          "0215a61902855505b02ead9d9134d2ae81c2765be5a1555056ad947b0ab1091e",
+          "b9633a7235bccd58b7bb526e0dc7579e4648cb075eaae81a502c00e03350c0a5"
+        ]
+      },
+      {
+        "case_id": "core_cov_057",
+        "expected_doc_id": "doc_stagegb14_viral_hepatitis_management_2021",
+        "document_rank": 1,
+        "evidence_rank": 1,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_viral_hepatitis_management_2021",
+          "doc_stagegb14_viral_hepatitis_management_2021",
+          "doc_stagegb14_viral_hepatitis_management_2021",
+          "doc_stagegb14_viral_hepatitis_management_2021",
+          "doc_stagegb14_viral_hepatitis_management_2021"
+        ],
+        "retrieved_chunk_ids": [
+          "ed78141cc4825fc93f57c2eae7b04c10b6884ba92cbea8f3a43aa9ac2d729005",
+          "fa1118440a024f5b78c7401064934161ae36933687d567bc61a28a4b491a1297",
+          "d9f497fd0e440bc49032a264fabfeebb02d14fe6dd23338a58fad3f42f1f8bd0",
+          "986c93779ab750fea69bcce9aa1bd3f9be75ff64381e92d702dd782a6df62b9a",
+          "1f3063e78e710acb9726e34805b7b818533df814209be3a337090af07ed1a822"
+        ]
+      },
+      {
+        "case_id": "core_cov_058",
+        "expected_doc_id": "doc_stagegb14_viral_hepatitis_management_2021",
+        "document_rank": 1,
+        "evidence_rank": 3,
+        "retrieved_doc_ids": [
+          "doc_stagegb14_viral_hepatitis_management_2021",
+          "doc_stagegb14_viral_hepatitis_management_2021",
+          "doc_stagegb14_viral_hepatitis_management_2021",
+          "doc_stagegb14_hbv_2022",
+          "doc_stagegb14_viral_hepatitis_management_2021"
+        ],
+        "retrieved_chunk_ids": [
+          "fa1118440a024f5b78c7401064934161ae36933687d567bc61a28a4b491a1297",
+          "ed78141cc4825fc93f57c2eae7b04c10b6884ba92cbea8f3a43aa9ac2d729005",
+          "986c93779ab750fea69bcce9aa1bd3f9be75ff64381e92d702dd782a6df62b9a",
+          "2756afbf74431483dcfbba9601da9a0dfd4504e236a4548b9a6a3b3008b7784c",
+          "d9f497fd0e440bc49032a264fabfeebb02d14fe6dd23338a58fad3f42f1f8bd0"
+        ]
+      }
+    ]
+  },
+  "pilot_historical_comparison": {
+    "status": "COMPARED",
+    "deltas": {
+      "document_hit_at_1": 0.0,
+      "document_hit_at_3": 0.0,
+      "document_hit_at_5": 0.0,
+      "document_mrr": 0.0,
+      "evidence_hit_at_1": 0.0,
+      "evidence_hit_at_3": 0.0,
+      "evidence_hit_at_5": 0.0,
+      "evidence_mrr": 0.0
+    }
+  },
+  "formal_historical_comparison": {
+    "status": "COMPARED",
+    "deltas": {
+      "document_hit_at_1": 0.0,
+      "document_hit_at_3": 0.0,
+      "document_hit_at_5": 0.0,
+      "document_mrr": 0.0,
+      "evidence_hit_at_1": 0.0,
+      "evidence_hit_at_3": 0.0,
+      "evidence_hit_at_5": 0.0,
+      "evidence_mrr": 0.0
+    }
+  },
+  "topic_smoke": [
+    {
+      "topic": "高血压",
+      "query": "高血压患者如何进行家庭血压监测？",
+      "hits": [
+        {
+          "rank": 1,
+          "score": 0.833419680595398,
+          "doc_id": "doc_gb13_hypertension_management_2019",
+          "chunk_id": "be1763f57df83b2ec3355bb7066be05a2cad9603705d0a852d1e08311461c07a",
+          "title": "中国高血压健康管理规范（2019）",
+          "publisher": "中华医学会心血管病学分会",
+          "source_url_present": true
+        },
+        {
+          "rank": 2,
+          "score": 0.8080679178237915,
+          "doc_id": "doc_gb13_stroke_prevention_2021",
+          "chunk_id": "aa590171d9c544880cd8675462304cf0e85801f925b47c65273f8f17ee9c87eb",
+          "title": "中国脑卒中防治指导规范（2021年版）",
+          "publisher": "国家卫生健康委员会",
+          "source_url_present": true
+        },
+        {
+          "rank": 3,
+          "score": 0.7330079674720764,
+          "doc_id": "doc_gb13_stroke_prevention_2021",
+          "chunk_id": "c563ff78658e324e147540e6dd45fa60ef22ab903296561f7daa94e283e4f354",
+          "title": "中国脑卒中防治指导规范（2021年版）",
+          "publisher": "国家卫生健康委员会",
+          "source_url_present": true
+        }
+      ]
+    },
+    {
+      "topic": "糖尿病足",
+      "query": "糖尿病足应该如何筛查和预防？",
+      "hits": [
+        {
+          "rank": 1,
+          "score": 0.8009462356567383,
+          "doc_id": "doc_stagegb14_diabetic_foot_2019_i",
+          "chunk_id": "a8e07717daaf55879024d956372f4c2d3780a35029687d6481e0274e8a726529",
+          "title": "中国糖尿病足防治指南（2019版）I",
+          "publisher": "中华医学会糖尿病学分会",
+          "source_url_present": true
+        },
+        {
+          "rank": 2,
+          "score": 0.7768516540527344,
+          "doc_id": "doc_stagegb14_diabetic_foot_2019_i",
+          "chunk_id": "42eb602291f676623ac46d7358bd5d458e77da9f932fed936c84a9d53fa23fe7",
+          "title": "中国糖尿病足防治指南（2019版）I",
+          "publisher": "中华医学会糖尿病学分会",
+          "source_url_present": true
+        },
+        {
+          "rank": 3,
+          "score": 0.7613687515258789,
+          "doc_id": "doc_stagegb14_diabetic_foot_2019_i",
+          "chunk_id": "d043f44265b08f315b2c2bc1841362862cfd4b70273e5d7acc8b76c577b19050",
+          "title": "中国糖尿病足防治指南（2019版）I",
+          "publisher": "中华医学会糖尿病学分会",
+          "source_url_present": true
+        }
+      ]
+    },
+    {
+      "topic": "慢阻肺",
+      "query": "慢阻肺患者日常管理需要注意什么？",
+      "hits": [
+        {
+          "rank": 1,
+          "score": 0.7390607595443726,
+          "doc_id": "doc_stagegb13_copd_100q",
+          "chunk_id": "6e6820c738284eb4197ff7e6a33c8a91b97d2ccaec9c2c49852c940b1865730e",
+          "title": "慢性阻塞性肺疾病临床医师100问",
+          "publisher": "中华医学会呼吸病学分会",
+          "source_url_present": true
+        },
+        {
+          "rank": 2,
+          "score": 0.7050601243972778,
+          "doc_id": "doc_catalog_c7c9af1daabab5",
+          "chunk_id": "eb3395cd308263ffad7a1a08e71dd833e9f712215c44415252c92c688c265436",
+          "title": "慢性阻塞性肺疾病多学科诊疗实施与管理专家共识（2026版）",
+          "publisher": "中华医学会呼吸病学分会",
+          "source_url_present": true
+        },
+        {
+          "rank": 3,
+          "score": 0.7019712924957275,
+          "doc_id": "doc_catalog_c7c9af1daabab5",
+          "chunk_id": "64053d8b2f721830d6ea4a977310f02ca0f39305079ca36e37ccb8587ac0c507",
+          "title": "慢性阻塞性肺疾病多学科诊疗实施与管理专家共识（2026版）",
+          "publisher": "中华医学会呼吸病学分会",
+          "source_url_present": true
+        }
+      ]
+    },
+    {
+      "topic": "乙型肝炎",
+      "query": "慢性乙型肝炎患者需要进行哪些监测？",
+      "hits": [
+        {
+          "rank": 1,
+          "score": 0.7713924050331116,
+          "doc_id": "doc_stagegb14_hbv_2022",
+          "chunk_id": "5ed9cb8f322ea084e52a53d795937fcd9c7ed3cc40c9cceb80bbfc7e81a6afa2",
+          "title": "慢性乙型肝炎防治指南（2022年版）",
+          "publisher": "中华医学会肝病学分会、中华医学会感染病学分会",
+          "source_url_present": true
+        },
+        {
+          "rank": 2,
+          "score": 0.7390732169151306,
+          "doc_id": "doc_stagegb14_hbv_2022",
+          "chunk_id": "fccce80849d56f2ed71334117a5a6f3e62d9af2a651543b82d8f44a10dcc76ee",
+          "title": "慢性乙型肝炎防治指南（2022年版）",
+          "publisher": "中华医学会肝病学分会、中华医学会感染病学分会",
+          "source_url_present": true
+        },
+        {
+          "rank": 3,
+          "score": 0.726752519607544,
+          "doc_id": "doc_stagegb14_viral_hepatitis_management_2021",
+          "chunk_id": "85d7d93e7788176a619a72f7954c2c0256313f061e26c64270a8a56c61384aad",
+          "title": "病毒性肝炎健康管理专家共识（2021年）",
+          "publisher": "中华医学会健康管理学分会、肝病学分会、检验医学分会",
+          "source_url_present": true
+        }
+      ]
+    },
+    {
+      "topic": "慢性肾病",
+      "query": "慢性肾脏病患者膳食管理应注意什么？",
+      "hits": [
+        {
+          "rank": 1,
+          "score": 0.8173019289970398,
+          "doc_id": "doc_doc_ckd_food_2024",
+          "chunk_id": "7d206e7be1abfcf7b0c904c7f28d06afc697f5528e6fba66f73ced1bc1da7c34",
+          "title": "成人慢性肾脏病食养指南（2024年版）",
+          "publisher": "国家卫生健康委员会",
+          "source_url_present": true
+        },
+        {
+          "rank": 2,
+          "score": 0.7822709679603577,
+          "doc_id": "doc_stagegb14_ckd_dietary_standard_2017",
+          "chunk_id": "ddeb31cf382038394821eb9a0143398087ff2b972167fc2ac6699613ba75f398",
+          "title": "慢性肾脏病患者膳食指导（WS/T 557—2017）",
+          "publisher": "国家卫生和计划生育委员会",
+          "source_url_present": true
+        },
+        {
+          "rank": 3,
+          "score": 0.7755621671676636,
+          "doc_id": "doc_stagegb14_ckd_dietary_standard_2017",
+          "chunk_id": "57a9f6f761532461e061d60d0ac6dc59f23606a4b536a9a4942c177834dd5ea3",
+          "title": "慢性肾脏病患者膳食指导（WS/T 557—2017）",
+          "publisher": "国家卫生和计划生育委员会",
+          "source_url_present": true
+        }
+      ]
+    },
+    {
+      "topic": "骨质疏松",
+      "query": "骨质疏松有哪些常见危险因素？",
+      "hits": [
+        {
+          "rank": 1,
+          "score": 0.7824482917785645,
+          "doc_id": "doc_new_osteoporosis_2026",
+          "chunk_id": "26210956e4eaafb728e9d927b908b38a18aea12325eadba5a4250de2e6dddc37",
+          "title": "成人骨质疏松症食养指南（2026年版）",
+          "publisher": "国家卫生健康委员会",
+          "source_url_present": true
+        },
+        {
+          "rank": 2,
+          "score": 0.7569814920425415,
+          "doc_id": "doc_new_osteoporosis_2026",
+          "chunk_id": "28b83e6d31c4333ef6eb7760d6c6bf2c15427f144baea658b064c44f9192dded",
+          "title": "成人骨质疏松症食养指南（2026年版）",
+          "publisher": "国家卫生健康委员会",
+          "source_url_present": true
+        },
+        {
+          "rank": 3,
+          "score": 0.7268917560577393,
+          "doc_id": "doc_new_osteoporosis_2026",
+          "chunk_id": "3607d841323f67617872830ee02a71b7a5cdb0145ae6076cd9d4576fa1f68e74",
+          "title": "成人骨质疏松症食养指南（2026年版）",
+          "publisher": "国家卫生健康委员会",
+          "source_url_present": true
+        }
+      ]
+    },
+    {
+      "topic": "儿童呼吸",
+      "query": "儿童肺炎支原体肺炎有哪些表现？",
+      "hits": [
+        {
+          "rank": 1,
+          "score": 0.7135162353515625,
+          "doc_id": "doc_stagegb14_child_mpp_2025",
+          "chunk_id": "ff3ea7b94042b1d9175f7ec7e775d19fc3a5503ff22e80aeb0edbc86a5a53b26",
+          "title": "儿童肺炎支原体肺炎诊疗指南（2025年版）",
+          "publisher": "国家卫生健康委员会",
+          "source_url_present": true
+        },
+        {
+          "rank": 2,
+          "score": 0.7111672759056091,
+          "doc_id": "doc_stagegb14_child_mpp_2025",
+          "chunk_id": "859cca654db498c7a5f84f1c3a7b88142a97d08065775738dfbfc35bd8f7156b",
+          "title": "儿童肺炎支原体肺炎诊疗指南（2025年版）",
+          "publisher": "国家卫生健康委员会",
+          "source_url_present": true
+        },
+        {
+          "rank": 3,
+          "score": 0.6924950480461121,
+          "doc_id": "doc_stagegb14_child_mpp_2025",
+          "chunk_id": "6782496e83e45f70f2e6cf224d32627a7ede708cc74afbbd5fc5d64e7a7d59de",
+          "title": "儿童肺炎支原体肺炎诊疗指南（2025年版）",
+          "publisher": "国家卫生健康委员会",
+          "source_url_present": true
+        }
+      ]
+    },
+    {
+      "topic": "血脂异常",
+      "query": "血脂异常患者如何进行健康管理？",
+      "hits": [
+        {
+          "rank": 1,
+          "score": 0.7357192039489746,
+          "doc_id": "doc_gb13_stroke_prevention_2021",
+          "chunk_id": "d6c26deabbe7c58ea7cc08f902f623a89ed36f6522f5215f103dfa7eecc6cf74",
+          "title": "中国脑卒中防治指导规范（2021年版）",
+          "publisher": "国家卫生健康委员会",
+          "source_url_present": true
+        },
+        {
+          "rank": 2,
+          "score": 0.6902337074279785,
+          "doc_id": "doc_gb13_lipid_2023",
+          "chunk_id": "fd560595fe7324880d10257c3fa9d79e2544bf1363dac83b8cca457a30ac8447",
+          "title": "中国血脂管理指南（2023年）",
+          "publisher": "中国血脂管理指南修订联合专家委员会",
+          "source_url_present": true
+        },
+        {
+          "rank": 3,
+          "score": 0.6885912418365479,
+          "doc_id": "doc_gb13_lipid_2023",
+          "chunk_id": "50eac8da9d7efab0e0b3727ed18c279a04bf4a826aedf8b91613d95fca9122f9",
+          "title": "中国血脂管理指南（2023年）",
+          "publisher": "中国血脂管理指南修订联合专家委员会",
+          "source_url_present": true
+        }
+      ]
+    }
+  ],
+  "hard_checks": {
+    "index_count_matches_manifest": true,
+    "index_count_is_2605": true,
+    "dimension_is_1024": true,
+    "document_count_is_39": true,
+    "chunk_file_count_matches_index": true,
+    "chunk_ids_unique": true,
+    "provenance_complete": true,
+    "cache_replay_used_zero_api_calls": true,
+    "cache_replay_vectors_identical": false,
+    "reload_results_identical": true,
+    "pilot_case_count_is_30": true,
+    "formal_case_count_is_88": true
+  }
+}

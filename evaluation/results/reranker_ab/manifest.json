@@ -1,0 +1,56 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-11-03T20:54:23+08:00",
+  "runner_kind": "cache-only",
+  "dataset": {
+    "path": "./evaluation/datasets/chunking_core39_cases.jsonl",
+    "sha256": "3f2ee7d5bd07980bc3e2b080957b668978bbdf347962a95ed5fc200894a12197",
+    "case_count": 88,
+    "gold": "expected_doc_id + evidence_terms（与 query 同文件，两组共用）"
+  },
+  "index": {
+    "path": "./data/rag/index/embedding_v4_core39_faiss",
+    "manifest_sha256": "81cdbb504027a55bbffcaa4b75cf246aaa0d67f0450a2533f398c4b7a3da2d0f",
+    "index_sha256": "7ed3cde4d036541ddcc1803a84d08dbd2a4398fe9db8cd66ca414954d95bdd07",
+    "chunk_count": 2605,
+    "embedding_dimension": 1024,
+    "index_version": "rag-index-v1"
+  },
+  "reranker": {
+    "model_path": "data/models/bge-reranker-v2-m3",
+    "model_name": "./data/models/bge-reranker-v2-m3",
+    "weights_downloaded_by_runner": false
+  },
+  "embedding_model": "text-embedding-v4",
+  "config": {
+    "candidate_pool_size": 20,
+    "final_top_k": 5,
+    "device": "cuda",
+    "reranker_batch_size": 8,
+    "embedding_model": "text-embedding-v4",
+    "embedding_dimension": 1024,
+    "cache_only": true,
+    "embedding_cache": "data/rag/cache/text_embedding_v4_1024.sqlite3"
+  },
+  "case_count": 88,
+  "success_count": 88,
+  "reranker_success_count": 88,
+  "reranker_success_rate": 1.0,
+  "reranker_coverage": 1.0,
+  "valid_pool_count": 88,
+  "empty_pool_count": 0,
+  "fallback_count": 0,
+  "degraded": false,
+  "failed_case_ids": [],
+  "metric_definitions": {
+    "evidence_hit_at_k": "正确 doc_id 且规范化后的 chunk 文本包含该 case 的全部 evidence_terms，并且该 chunk 出现在前 k 名。",
+    "evidence_mrr": "evidence 首次出现名次的倒数；未命中计 0。mean 后保留 6 位小数。",
+    "document_hit_at_k": "正确 doc_id 出现在前 k 名，不检查证据词。",
+    "candidate_pool": "每组 query 只做一次 Vector 检索得到 Top N 候选池，A 组取前 final_top_k，B 组把同一份有序候选池交给 reranker，确保两组候选集合与顺序完全一致。",
+    "reranker_success_rate": "成功重排的 case 数 / 有效候选池数（候选池非空的 case 数）。有效候选池为 0 时为 null，不伪造成 0 或 100%。",
+    "reranker_coverage": "成功重排的 case 数 / 总查询数。空候选池拉低覆盖率，但不构成失败。",
+    "empty_pool_count": "Vector 检索没有返回任何候选（向量池为空）的 case 数。空池无法重排，不属于模型异常：不计 fallback、不触发 degraded。",
+    "fallback_count": "已配置 reranker 且候选池非空，但本次未成功重排（安全回退到 Vector）的 case 数。",
+    "degraded": "仅由实际 reranker fallback 触发（fallback_count > 0）；空候选池不会导致 degraded。"
+  }
+}

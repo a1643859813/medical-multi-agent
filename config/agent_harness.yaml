@@ -1,0 +1,76 @@
+schema_version: 1
+
+supervisor:
+  enabled: true
+  execution_mode: serial
+  max_agents: 3
+  max_model_calls: 5
+  total_deadline_seconds: 30
+
+agents:
+  symptom_risk:
+    enabled: true
+    allowed_routes:
+      - symptom_collection
+      - risk_triage
+    allowed_tools: []
+    max_model_calls: 1
+    timeout_seconds: 8
+
+  medical_research:
+    enabled: true
+    allowed_routes:
+      - clinical_guideline
+      - icd10_lookup
+    allowed_tools:
+      - retrieve_general_evidence
+      - lookup_icd10_candidates
+    max_model_calls: 1
+    timeout_seconds: 12
+
+  health_consultation:
+    enabled: true
+    allowed_routes:
+      - medical_qa
+      - medication_info
+      - lifestyle_advice
+    allowed_tools:
+      - retrieve_general_evidence
+    max_model_calls: 1
+    timeout_seconds: 12
+
+tools:
+  enabled: true
+  allowed_routes:
+    retrieve_general_evidence: [medical_qa]
+    lookup_icd10_candidates: [medical_qa]
+  max_calls: 2
+  timeout_seconds: 5
+
+react:
+  enabled_routes: []
+  max_tool_calls: 2
+  total_timeout_seconds: 12
+  allow_in_multi_agent: false
+
+output:
+  citation_required_for_evidence_claim: true
+  evidence_insufficient_notice: "当前未获得充分的可追溯证据支持相关内容。"
+  partial_failure_notice: "部分专业信息未能获得。"
+  max_answer_chars: 4000
+
+
+memory:
+  enabled: false
+  storage_backend: sqlite
+  db_path: ./data/memory/long_term_memory.db
+  write_requires_explicit_opt_in: true
+  max_retrieved_memories: 5
+  max_context_chars: 1200
+  default_health_ttl_days: 365
+  default_episode_ttl_days: 180
+  enable_profile: true
+  enable_health_context: true
+  enable_goals: true
+  enable_episodic: true
+  enable_consolidation: false

@@ -1,0 +1,3 @@
+# 评估结果与 ICD-10 码表为生成物/数据文件，不计入语言统计
+evaluation/results/** linguist-generated=true
+data/icd10/*.csv linguist-generated=true

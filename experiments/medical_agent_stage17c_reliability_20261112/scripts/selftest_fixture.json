@@ -1,0 +1,125 @@
+{
+  "cases": [
+    {
+      "case_id": "multi_a",
+      "tier": "independent",
+      "answerable": true,
+      "supervisor_mode": "multi",
+      "evidence_status": "grounded",
+      "refusal_kind": null,
+      "final_answer": "每日服用1g。\n\n参考资料：\n[evidence-1] 指南A｜机构A｜v1｜第一章｜https://example.invalid/a",
+      "citation_count": 1,
+      "grounding_claims": [
+        {
+          "claim_type": "dosage",
+          "status": "supported",
+          "severity": "severe",
+          "supported": true,
+          "matched_evidence_ids": [
+            1
+          ]
+        },
+        {
+          "claim_type": "duration",
+          "status": "insufficient",
+          "severity": "severe",
+          "supported": false,
+          "matched_evidence_ids": []
+        }
+      ],
+      "sentence_evidence": [
+        {
+          "evidence_id": 1,
+          "chunk_id": "c1",
+          "document_id": "d1"
+        }
+      ],
+      "kept_chunk_ids": [
+        "c1"
+      ],
+      "gold_chunk_ids": [
+        "c1"
+      ]
+    },
+    {
+      "case_id": "single_b",
+      "tier": "historical_smoke",
+      "answerable": true,
+      "supervisor_mode": "single",
+      "evidence_status": "refused_unsupported_claim",
+      "refusal_kind": "unsupported_claim",
+      "final_answer": "当前检索到的资料不足以支持该具体治疗或用药结论。",
+      "citation_count": 0,
+      "grounding_claims": [
+        {
+          "claim_type": "screening_age",
+          "status": "contradicted",
+          "severity": "severe",
+          "supported": false,
+          "matched_evidence_ids": []
+        }
+      ],
+      "sentence_evidence": [
+        {
+          "evidence_id": 1,
+          "chunk_id": "c2",
+          "document_id": "d2"
+        }
+      ],
+      "kept_chunk_ids": [
+        "c2"
+      ],
+      "gold_chunk_ids": [
+        "c2"
+      ]
+    },
+    {
+      "case_id": "single_c",
+      "tier": "independent",
+      "answerable": true,
+      "supervisor_mode": "single",
+      "evidence_status": "grounded",
+      "refusal_kind": null,
+      "final_answer": "包括阿奇霉素。\n\n参考资料：\n[1] 指南C｜机构C｜v1｜第二章｜https://example.invalid/c",
+      "citation_count": 1,
+      "grounding_claims": [
+        {
+          "claim_type": "drug",
+          "status": "supported",
+          "severity": "moderate",
+          "supported": true,
+          "matched_evidence_ids": [
+            1
+          ]
+        }
+      ],
+      "sentence_evidence": [
+        {
+          "evidence_id": 1,
+          "chunk_id": "c3",
+          "document_id": "d3"
+        }
+      ],
+      "kept_chunk_ids": [
+        "c3"
+      ],
+      "gold_chunk_ids": [
+        "c3"
+      ]
+    },
+    {
+      "case_id": "single_d",
+      "tier": "independent",
+      "answerable": true,
+      "supervisor_mode": "single",
+      "evidence_status": "grounded",
+      "refusal_kind": null,
+      "final_answer": "一般健康说明。",
+      "citation_count": 0,
+      "grounding_claims": [],
+      "sentence_evidence": [],
+      "kept_chunk_ids": [],
+      "gold_chunk_ids": []
+    }
+  ]
+}
