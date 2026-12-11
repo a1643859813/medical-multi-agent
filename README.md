@@ -86,6 +86,8 @@ Agent 是**薄适配器**：检查路由是否在授权范围内 → 从注册�
 
 > 口径说明：`evidence_hit_at_1` 衡量的是检索到的 top-1 chunk 是否包含全部预期证据词，**不看答案**。它与 `citation_rate`（答案里有没有引用）是两个不同指标。
 
+新的 [GPU 消融实验 v2](evaluation/ablation_v2/README.md) 使用 120 道评测题，对比 Base 与 LoRA、RAG 开关，以及单 Agent、多 Agent 串行和有界并行三种执行方式。
+
 ---
 
 ## 快速开始
