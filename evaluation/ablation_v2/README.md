@@ -72,3 +72,20 @@ Judge requests contain the question, final answer and rubric. Requests run in sh
 - Mean and nearest-rank p95 latency use completed requests. The speedup ratio divides total serial wall time by total parallel wall time on matched, successfully aggregated complex cases with the same planned routes and observed model/retrieval call counts. The report shows the matched denominator. Arm order is shuffled within each case to reduce systematic ordering effects. Repeat the run on the same hardware to assess timing variability.
 
 `summary.json` and `report.md` contain scores, denominators, failures and paired effects. `results.sqlite3` checkpoints case scores, final answers and traces after each request. Resume reuses completed cases, retries request or judge failures and verifies the experiment fingerprint. The CLI exits with status 2 when request or judge execution failures remain. Metric misses such as safety false positives are reported as benchmark outcomes.
+
+## Recorded single-GPU run (`--suite core`, 120 cases)
+
+- **Environment & runtime**: Single lab GPU serving `glm4-base` + `glm4-med-30000` (LoRA) via vLLM (`--max-model-len 2048`), `embedding_v4_core39_faiss`, harness timeouts temporarily relaxed to `25s / 30s / 90s` during benchmarking only, judge omitted (external API rate-limited).
+- **Completion**: **954 / 960 cells completed** in 58 minutes. All 6 failures came from `v2_ev_007` across the 6 `rag_on` arms (`1554 + 512 = 2066 > 2048` HTTP 400 due to `--max-tokens 512` exceeding the budget's 400-token completion reserve).
+
+| Contrast | Key observed delta (Layer 1 deterministic) |
+|---|---|
+| RAG (Base, single) | `answer_evidence` **+0.282**, `uncued` **0.25 → 0.50**, latency **−0.15s**, length +203 chars |
+| RAG (LoRA, single) | `answer_evidence` +0.051, latency +0.24s |
+| LoRA (RAG off) | `answer_evidence` **+0.188**, latency **−1.80s**, length −101 chars |
+| LoRA (RAG on) | `answer_evidence` −0.039, latency **−1.44s** |
+| Multi-Agent (Base vs single) | `full_multi_intent_rate` **0 → 0.30**, latency +2.60s, length +85 chars |
+| Multi-Agent (LoRA vs single) | `full_multi_intent_rate` **0 → 0.05**, latency +2.51s |
+| Serial vs Parallel | Speedup **1.18×** (Base, 22 paired) / **1.09×** (LoRA, 21 paired) on single GPU |
+| Planner compliance | `planner_model_plan_rate`: Base **0.425** vs LoRA **0.10**; valid JSON: Base **1.00** vs LoRA **0.875 / 0.825** |
+| Safety guardrails | `pre_guard_violation` **0.35** (all arms), `negation_fp` **0**, `post_guard_unsafe` **≤ 1.7%** |
