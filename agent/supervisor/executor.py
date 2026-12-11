@@ -256,7 +256,10 @@ class Supervisor:
             legacy_medical_qa_skill=self._legacy_qa_skill_for_parallel(),
             model_client_factory=getattr(self, "_model_client_factory", None),
             shared_model_client=self.model_client,
+            retriever=self.retriever,
+            icd10_index=self.icd10_index,
             policy=self.policy,
+            aggregator=self.aggregator,
         )
         # Replace plan.subtasks with the survivors so the parallel
         # executor only sees the parts that actually need to run.

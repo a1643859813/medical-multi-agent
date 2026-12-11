@@ -2,7 +2,7 @@ schema_version: 1
 
 supervisor:
   enabled: true
-  execution_mode: serial
+  execution_mode: parallel
   max_agents: 3
   max_model_calls: 5
   total_deadline_seconds: 30
