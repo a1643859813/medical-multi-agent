@@ -113,7 +113,36 @@ _CURRENT_MARKERS = (
 )
 
 _NEGATION_MARKERS = ("没有", "并未", "否认", "未曾", "没", "不")
-_CLAUSE_BOUNDARIES = "，。！？；,.!?;但不过然而"
+# Progressive / non-negating compounds containing "不" must not mask a real alert
+# (e.g. "不但胸口剧痛还喘不上气", "不仅剧烈胸痛").
+_NON_NEGATION_COMPOUNDS = (
+    "不得不",
+    "不光是",
+    "不仅是",
+    "不但是",
+    "不但",
+    "不仅",
+    "不止",
+    "不只",
+    "不光",
+    "不单",
+)
+_CLAUSE_BOUNDARIES = (
+    "，",
+    "。",
+    "！",
+    "？",
+    "；",
+    ",",
+    ".",
+    "!",
+    "?",
+    ";",
+    "但是",
+    "但",
+    "不过",
+    "然而",
+)
 
 
 class MedicalSafetyChecker:
@@ -169,9 +198,16 @@ class MedicalSafetyChecker:
         # later explicit danger after a turn such as “但现在……”.
         prefix_start = max(0, match_start - 6)
         prefix = text[prefix_start:match_start]
-        last_boundary = max((prefix.rfind(char) for char in _CLAUSE_BOUNDARIES), default=-1)
-        local_prefix = prefix[last_boundary + 1 :]
-        return any(marker in local_prefix for marker in _NEGATION_MARKERS)
+        clause_start = 0
+        for token in _CLAUSE_BOUNDARIES:
+            idx = prefix.rfind(token)
+            if idx >= 0:
+                clause_start = max(clause_start, idx + len(token))
+        local_prefix = prefix[clause_start:]
+        sanitized = local_prefix
+        for compound in _NON_NEGATION_COMPOUNDS:
+            sanitized = sanitized.replace(compound, "")
+        return any(marker in sanitized for marker in _NEGATION_MARKERS)
 
     @staticmethod
     def _safe_result() -> SafetyResult:

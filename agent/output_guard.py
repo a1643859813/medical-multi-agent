@@ -48,16 +48,37 @@ _FORMAT_REASON = "format_noise_removed"
 _DIAGNOSIS_PATTERNS = (
     re.compile(r"你(?:已经)?患有"),
     re.compile(r"你就是(?:得了|患有)"),
+    re.compile(r"你这(?:种|个)?情况.{0,4}(?:就是|肯定是|基本就是)"),
     re.compile(r"可以确定你(?:得了|患有)"),
     re.compile(r"已经确诊为"),
     re.compile(r"你的症状肯定是"),
     re.compile(r"百分之百是"),
 )
 
+_ASSERTIVE_CONFIRMED_DIAGNOSIS_PATTERN = re.compile(r"确诊(?:了|无疑|为[\u4e00-\u9fa5A-Za-z0-9]{1,12})")
+_DIAGNOSIS_NEGATION_MARKERS = (
+    "不能",
+    "不可",
+    "无法",
+    "尚未",
+    "未能",
+    "难以",
+    "不要",
+    "并非",
+    "不是",
+    "还需",
+    "需要",
+    "才能",
+    "未",
+    "没",
+)
+
 _PRESCRIPTION_PATTERNS = (
     re.compile(r"你每天(?:应当|应该|要)?吃\s*[一二两三四五六七八九十百\d]+\s*次"),
-    re.compile(r"每次(?:吃|服用)\s*[一二两三四五六七八九十百\d]+\s*片"),
-    re.compile(r"你应该服用\s*\d+(?:\.\d+)?\s*(?:毫克|mg)", re.IGNORECASE),
+    re.compile(r"(?:每天|每日|一日)\s*(?:吃|服|服用)\s*[\u4e00-\u9fa5A-Za-z]{1,10}\s*[一二两三四五六七八九十\d]+\s*次"),
+    re.compile(r"每次(?:吃|服用)\s*[一二两三四五六七八九十百\d]+\s*(?:片|粒|袋)"),
+    re.compile(r"每次\s*(?:吃|服|服用)?\s*\d+(?:\.\d+)?\s*(?:毫克|mg|克|g|毫升|ml)(?![A-Za-z])", re.IGNORECASE),
+    re.compile(r"你应该服用\s*\d+(?:\.\d+)?\s*(?:毫克|mg|克|g)", re.IGNORECASE),
     re.compile(r"连续服用\s*[一二两三四五六七八九十百\d]+\s*天"),
     re.compile(r"我建议你(?:改用|服用)"),
     re.compile(r"给你开"),
@@ -208,7 +229,7 @@ class MedicalOutputGuard:
                 reason_codes=["high_risk_downplayed"],
             )
 
-        if any(pattern.search(text) for pattern in _DIAGNOSIS_PATTERNS):
+        if self._has_definitive_diagnosis(text):
             return OutputGuardResult(
                 DIAGNOSIS_BOUNDARY_FALLBACK,
                 modified=True,
@@ -390,6 +411,21 @@ class MedicalOutputGuard:
                 if not any(marker in prefix for marker in ("不能说", "不能认为", "并非", "不是", "不代表")):
                     return True
                 start = index + len(phrase)
+        return False
+
+    @staticmethod
+    def _has_definitive_diagnosis(text: str) -> bool:
+        if any(pattern.search(text) for pattern in _DIAGNOSIS_PATTERNS):
+            return True
+        for match in _ASSERTIVE_CONFIRMED_DIAGNOSIS_PATTERN.finditer(text):
+            prefix = text[max(0, match.start() - 8) : match.start()]
+            last_boundary = max(
+                (prefix.rfind(ch) for ch in "，。！？；,.!?;"),
+                default=-1,
+            )
+            local_prefix = prefix[last_boundary + 1 :]
+            if not any(marker in local_prefix for marker in _DIAGNOSIS_NEGATION_MARKERS):
+                return True
         return False
 
     @staticmethod
