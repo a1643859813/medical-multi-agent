@@ -1,0 +1,14 @@
+body { margin: 0; background: #eaf0ed; }
+#root { display: grid; place-items: center; min-height: 100dvh; }
+iframe {
+  display: block;
+  width: min(393px, 100vw);
+  height: min(852px, 100dvh - 32px);
+  border: none;
+  border-radius: 22px;
+  box-shadow: 0 15px 70px #163f3221, 0 0 0 1px #163f3217;
+  background: #fff;
+}
+@media (max-width: 440px) {
+  iframe { height: 100dvh; width: 100vw; border-radius: 0; }
+}

@@ -33,7 +33,7 @@ const components: Components = {
   img: () => null,
 };
 
-export function Answer({ response }: { response: ChatResponse }) {
+export function Answer({ response, showDisclaimer = true }: { response: ChatResponse; showDisclaimer?: boolean }) {
   const ref = useRef<HTMLDetailsElement>(null);
   const { body, sources, count } = analyze(response.answer);
   function openReferences() {
@@ -61,7 +61,7 @@ export function Answer({ response }: { response: ChatResponse }) {
         <Markdown skipHtml remarkPlugins={[remarkBreaks]} components={components}>{sources}</Markdown>
       </div>
     </details>}
-    {response.disclaimer && <div className="disclaimer">
+    {showDisclaimer && response.disclaimer && <div className="disclaimer">
       {response.risk_level === "emergency" ? <CircleAlert size={14} /> : <Info size={14} />}
       <span>{response.disclaimer}</span>
     </div>}
