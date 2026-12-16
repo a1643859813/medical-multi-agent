@@ -9,9 +9,11 @@ import { VisitCard } from "./VisitCard";
 import { useConversations } from "./useConversations";
 import "./patient.css";
 
-export function Patient({ mode, switchMode }: { mode: Mode; switchMode: () => void }) {
+export function Patient({ mode, switchMode, initialOverlay = null }: {
+  mode: Mode; switchMode: () => void; initialOverlay?: Overlay;
+}) {
   const chat = useConversations(mode);
-  const [overlay, open] = useState<Overlay>(null);
+  const [overlay, open] = useState<Overlay>(initialOverlay);
   const [compact, collapse] = useState(false);
   const [jump, setJump] = useState<{ id: string }>();
   const close = () => open(null);
@@ -65,9 +67,11 @@ function App() {
     try { return localStorage.getItem(sourceKey) === "live" ? "live" : "mock"; }
     catch { return "mock"; }
   });
-  return <Patient key={mode} mode={mode} switchMode={() => {
+  const [keepSettings, setKeepSettings] = useState(false);
+  return <Patient key={mode} mode={mode} initialOverlay={keepSettings ? "settings" : null} switchMode={() => {
     const next = mode === "live" ? "mock" : "live";
     try { localStorage.setItem(sourceKey, next); } catch { /* usable without storage */ }
+    setKeepSettings(true);
     setMode(next);
   }}/>;
 }

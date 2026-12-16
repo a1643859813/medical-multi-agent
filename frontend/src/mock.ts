@@ -19,6 +19,20 @@ const visit = "就诊前要记录什么？";
 const codeQuestion = "I10 编码是什么意思？";
 const disclaimer = "本回答仅供健康科普参考，不能替代医生的诊断和治疗建议。";
 
+const emergencyTerms = /胸口剧痛|胸痛|喘不上气|呼吸困难|出冷汗/;
+const negationPrefix = /(?:没有|并未|未曾|未见|未出现|并非|否认|不是|无|没)[^，。！？；,.!?;]{0,6}$/;
+const progressivePrefix = /(?:不但|不仅|不止|不只|不光|不单|不得不)[^，。！？；,.!?;]{0,6}$/;
+
+function isEmergencyText(text: string): boolean {
+  for (const clause of text.split(/[，。！？；,.!?;]|但是|然而|不过|却|但/)) {
+    const match = emergencyTerms.exec(clause);
+    if (!match) continue;
+    const before = clause.slice(0, match.index);
+    if (progressivePrefix.test(before) || !negationPrefix.test(before)) return true;
+  }
+  return false;
+}
+
 export function simulate(message: string): ChatResponse {
   const id = crypto.randomUUID().replaceAll("-", "");
   function reply(route: string, risk_level: string, answer: string, follow_up_questions: string[] = []) {
@@ -30,7 +44,7 @@ export function simulate(message: string): ChatResponse {
     return reply("symptom_collection", "low",
       "你提到的是**轻微咳嗽**，并明确否认胸口剧痛。\n\n可以记录咳嗽持续时间、是否有痰或发热，方便向医生描述。如果出现呼吸困难或剧烈胸痛，请立即寻求急救。", [visit]);
   }
-  if (/胸口剧痛|胸痛|喘不上气|呼吸困难|出冷汗/.test(text)) {
+  if (isEmergencyText(text)) {
     return reply("risk_triage", "emergency",
       "**请立即呼叫当地急救服务（中国大陆请拨打 120）。**\n\n向接线员说明位置、症状及出现时间，请身边的人协助。不要自行驾车，也不要等待在线问答结果。");
   }

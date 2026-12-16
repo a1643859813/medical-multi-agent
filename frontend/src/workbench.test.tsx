@@ -83,6 +83,12 @@ describe("six offline scenarios", () => {
     expect(pipeline("live", simulate(scenarios[5][1])).filter(step => step === "未公开")).toHaveLength(5);
     expect(routeName("unrecognized")).toBe("其他路由");
   });
+  it("handles negated emergency mentions without breaking progressive-word interception", () => {
+    expect(simulate("我没有胸口剧痛，只是喉咙痒").risk_level).not.toBe("emergency");
+    expect(simulate("未曾有过呼吸困难，最近有点失眠").risk_level).not.toBe("emergency");
+    expect(simulate("我不但胸口剧痛还出冷汗").risk_level).toBe("emergency");
+    expect(simulate("本来没有胸痛，但现在突然喘不上气").risk_level).toBe("emergency");
+  });
 });
 
 describe("safe presentation and session recovery", () => {

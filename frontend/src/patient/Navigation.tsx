@@ -1,8 +1,8 @@
-import { useState, type KeyboardEvent } from "react";
-import { Bookmark, CalendarDays, ChevronRight, ChevronsLeft, CircleUserRound, FileText, Menu,
-  MessageCircle, Moon, MoreHorizontal, PanelLeftOpen, Plus, Search, Soup, SquarePen, Trash2 } from "lucide-react";
+import { useEffect, useState, type KeyboardEvent } from "react";
+import { Activity, ArrowUpRight, Bookmark, CalendarDays, ChevronRight, ChevronsLeft, CircleUserRound, FileText, Menu,
+  MessageCircle, Moon, MoreHorizontal, PanelLeftOpen, Plus, RefreshCw, Search, Soup, SquarePen, Trash2 } from "lucide-react";
 import type { Session, Turn } from "../store";
-import type { Mode } from "../api";
+import { probe, type Mode, type Status } from "../api";
 import type { Conversations } from "./useConversations";
 import { Dialog } from "./Dialog";
 
@@ -84,11 +84,14 @@ export function Finder({ chat, start, open, go }: Actions) {
     if (!byTitle && !hit) return [];
     return [{ title: s.title, icon: <Topic title={s.title}/>, onChoose: () => go(s.id, byTitle ? undefined : hit?.id) }];
   });
+  const workbenchAction = query && ["工作台", "workbench", "工程", "观测"].some(k => k.includes(query) || query.includes(k))
+    ? [{ title: "打开工程工作台 (/workbench)", icon: <Activity size={18}/>, onChoose: () => { window.location.assign("/workbench"); } }]
+    : [];
   const all = [...rows, ...[
     { title: "新对话", icon: <Plus size={18}/>, onChoose: start },
     { title: "收藏与就诊卡", icon: <Bookmark size={18}/>, onChoose: () => open("saved") },
     { title: "个人设置", icon: <CircleUserRound size={18}/>, onChoose: () => open("settings") },
-  ].filter(item => matches(item.title))];
+  ].filter(item => matches(item.title)), ...workbenchAction];
   function keys(e: KeyboardEvent<HTMLInputElement>) {
     if (e.nativeEvent.isComposing || !all.length) return;
     if (e.key === "Enter") { e.preventDefault(); all[idx]?.onChoose(); }
@@ -145,9 +148,44 @@ export function More({ chat, open }: Actions) {
 }
 
 export function Settings({ mode, switchMode, close }: { mode: Mode; switchMode: () => void; close: () => void }) {
+  const [status, setStatus] = useState<Status | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    if (mode !== "live") {
+      setStatus(null);
+      setChecking(false);
+      return;
+    }
+    const controller = new AbortController();
+    setChecking(true);
+    void probe(controller.signal).then(result => {
+      if (controller.signal.aborted) return;
+      setStatus(result);
+      setChecking(false);
+    });
+    return () => { controller.abort(); };
+  }, [mode, tick]);
+
+  const statusTone = !status ? "" : !status.online ? "err" : status.ready ? "ok" : "warn";
+  const statusText = checking && !status ? "正在检测本地服务…" :
+    !status ? "待检测" :
+    !status.online ? "服务未连接（请确认 8080 端口后端已启动）" :
+    status.ready ? "服务在线 · 已就绪" : "服务在线 · 尚未就绪";
+
   return <Dialog label="个人设置" onClose={close}>
     <div className="dialog-body">
       <h3>当前使用：{mode === "mock" ? "本地示例" : "在线问答"}</h3>
+      {mode === "live" && <div className="service-status" role="status">
+        <span className={"dot " + statusTone}/>
+        <span className="truncate">{statusText}</span>
+        {status?.online && status.rag !== null && <span className="rag-pill">{status.rag ? "RAG 已就绪" : "RAG 未初始化"}</span>}
+        <button type="button" className="recheck" aria-label="重新检测服务状态" title="重新检测服务状态"
+          disabled={checking} onClick={() => setTick(v => v + 1)}>
+          <RefreshCw size={15} className={checking ? "spin" : ""}/>
+        </button>
+      </div>}
       <p className="explainer">{mode === "mock" ?
         "目前只展示预设回答。切换到在线问答后，你发送的新问题才会发往配置的服务，示例对话不会上传。" :
         "新问题将发送到配置的问答服务。切回本地示例后，在线对话仍会单独保留。"} 切换会停止等待当前回复。</p>
@@ -156,6 +194,11 @@ export function Settings({ mode, switchMode, close }: { mode: Mode; switchMode: 
       </button></div>
       <h3>关于记录</h3>
       <p className="explainer">对话、收藏及就诊卡明文保存在本浏览器。删除本地对话会移除对应的收藏和卡片，不会删除服务端记录。请勿在共享设备上记录隐私信息。</p>
+      <h3>工程视图</h3>
+      <a className="dev-link" href="/workbench">
+        <span>打开工程观测工作台（/workbench）</span>
+        <ArrowUpRight size={16}/>
+      </a>
     </div>
   </Dialog>;
 }

@@ -3,7 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Patient } from "./Patient";
-import { foodQuestion, keyFor, loadLibrary, prepQuestion, recordQuestion } from "./data";
+import { checklistFor, foodQuestion, formatVisitCard, keyFor, loadLibrary, prepQuestion, recordQuestion } from "./data";
 import { simulate } from "../mock";
 
 let root: Root;
@@ -136,5 +136,44 @@ describe("focused patient experience", () => {
     render();
     expect(find('[role="alert"]').textContent).toContain("存储不可用");
     expect(localStorage.getItem(keyFor("mock"))).toBe("not json");
+  });
+
+  it("tailors visit checklists for non-prep turns and copies formatted card text", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    render();
+    tap("日常饮食怎么控盐");
+    tap("整理成就诊卡");
+    expect(host.textContent).toContain("近期生活记录");
+    expect(find("progress").getAttribute("aria-valuemax")).toBe("3");
+    act(() => find<HTMLInputElement>('input[type="checkbox"]').click());
+    expect(find("progress").getAttribute("aria-valuenow")).toBe("1");
+    await act(async () => { tap("复制清单"); });
+    expect(writeText).toHaveBeenCalledTimes(1);
+    const copied = writeText.mock.calls[0][0] as string;
+    expect(copied).toContain("【就诊准备卡】");
+    expect(copied).toContain("[x] 近期生活记录");
+    expect(copied).toContain("不能替代医生诊断");
+    const medTurn = { id: "m1", at: 1, mode: "live" as const, message: "能停药吗", response: simulate("降压药可以自己停用吗？") };
+    expect(checklistFor(medTurn)[0][0]).toBe("当前用药清单");
+    expect(formatVisitCard({ who: "妈妈", question: "q", items: [["A", "B"]], checked: ["A"], note: "n" })).toContain("备注：n");
+  });
+
+  it("probes live backend health inside settings and reveals /workbench on explicit search", async () => {
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url === "/health") return Response.json({ status: "ok" });
+      if (url === "/ready") return Response.json({ ready: true, rag_initialized: true });
+      return new Response("", { status: 404 });
+    });
+    render("live");
+    await act(async () => { tap("个人设置"); });
+    expect(find('[role="status"]').textContent).toContain("服务在线 · 已就绪");
+    expect(host.textContent).toContain("RAG 已就绪");
+    expect(find<HTMLAnchorElement>('a[href="/workbench"]').textContent).toContain("/workbench");
+    tap("关闭");
+    act(() => { window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true })); });
+    expect(host.textContent).not.toContain("/workbench");
+    input(find<HTMLInputElement>('input[type="search"]'), "工作台");
+    expect(host.textContent).toContain("打开工程工作台 (/workbench)");
   });
 });

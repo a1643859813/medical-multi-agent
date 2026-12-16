@@ -58,7 +58,7 @@ function apiError(status: number, data: unknown, headerID: string | null) {
   if (status === 422) return new ChatError(code, "请求格式有误，请检查消息和用户 ID 的长度及内容。", id);
   if (status === 503) return new ChatError(code, code === "SERVICE_BUSY"
     ? "服务繁忙，请稍后重试。" : code === "SERVICE_NOT_READY"
-    ? "服务尚未就绪，请稍后刷新顶部状态。" : "服务暂不可用，请稍后重试。", id);
+    ? "服务尚未就绪，请稍后重试或检查后端状态。" : "服务暂不可用，请稍后重试。", id);
   if (status === 504) return new ChatError(code, "请求处理超时，请缩短问题或稍后重试。", id);
   return new ChatError(code, message || "请求失败，请检查本地服务与代理配置。", id);
 }

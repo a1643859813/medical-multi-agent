@@ -1,7 +1,7 @@
-import { useState } from "react";
-import { Check, CheckCheck, FileText, Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, CheckCheck, Copy, FileText, Trash2 } from "lucide-react";
 import type { Turn } from "../store";
-import { checklist, isPrep, type Visit } from "./data";
+import { checklistFor, formatVisitCard, isPrep, type Visit } from "./data";
 import { Dialog } from "./Dialog";
 
 export function VisitCard({ turn, previous, close, change, temporary }: {
@@ -9,19 +9,34 @@ export function VisitCard({ turn, previous, close, change, temporary }: {
   change: (turnId: string, card?: Visit) => void;
 }) {
   const prep = isPrep(turn);
-  const items = prep ? checklist : [
-    ["主要问题", "把想向医生确认的问题写下来。"],
-    ["近期变化", "补充开始时间和变化情况。"],
-    ["相关资料", "整理与本次咨询有关的记录。"],
-  ];
+  const items = checklistFor(turn);
   const [who, setWho] = useState(previous?.who ?? (prep ? "妈妈" : ""));
   const [note, setNote] = useState(previous?.note ?? "");
   const [checked, setChecked] = useState(previous?.checked ?? []);
   const [confirm, setConfirm] = useState(false);
+  const [copied, setCopied] = useState<"" | "ok" | "fail">("");
   const selected = items.filter(([label]) => checked.includes(label));
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(""), 1800);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+
   function toggle(label: string) {
     setChecked(old => old.includes(label) ? old.filter(t => t !== label) : [...old, label]);
   }
+
+  async function copyCard() {
+    const text = formatVisitCard({ who, question: turn.message, items, checked, note });
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied("ok");
+    } catch {
+      setCopied("fail");
+    }
+  }
+
   return <Dialog label="就诊卡" variant="visit" onClose={close}>
     {confirm ? <div className="dialog-body">
       <h3>删除这张就诊卡？</h3>
@@ -38,7 +53,9 @@ export function VisitCard({ turn, previous, close, change, temporary }: {
             onChange={e => setWho(e.target.value)}/>
         </label>
         <div className="check-title"><h3>就诊前准备</h3><span>已准备 {selected.length} / {items.length}</span></div>
-        <progress max={items.length} value={selected.length} aria-label="准备进度"/>
+        <progress max={items.length} value={selected.length} aria-label="准备进度"
+          aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={selected.length}
+          aria-valuetext={`已准备 ${selected.length} / ${items.length}`}/>
         {items.map(([label, desc]) => <label key={label} className="checkline">
           <input type="checkbox" checked={checked.includes(label)} onChange={() => toggle(label)}/>
           <span className="checkmark"><Check size={15}/></span>
@@ -53,6 +70,10 @@ export function VisitCard({ turn, previous, close, change, temporary }: {
       </div>
       <div className="dialog-actions">
         {previous && <button className="delete-card" onClick={() => setConfirm(true)}><Trash2 size={16}/>删除卡片</button>}
+        <button className="ghost" type="button" onClick={copyCard}>
+          {copied === "ok" ? <Check size={16}/> : <Copy size={16}/>}
+          <span>{copied === "ok" ? "已复制" : copied === "fail" ? "复制失败" : "复制清单"}</span>
+        </button>
         <button className="solid" onClick={() => {
           change(turn.id, { turnId: turn.id, who: who.trim(), note: note.trim(), checked });
           close();

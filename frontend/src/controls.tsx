@@ -73,6 +73,7 @@ export function Header({ mode, change, open }: {
     <button type="button" aria-label="打开会话与测试" className="icon-btn open-left" onClick={() => open("left")}><Menu size={20}/></button>
     <div className="brand flex items-center"><img src="/mark.svg" alt="" width="34" height="34"/>
       <h1>知脉</h1><span className="brand-divider" /><span className="brand-sub">医疗问答工作台</span>
+      <a href="/" className="home-link" title="切换到患者专注问答版">患者版</a>
     </div>
     <Health key={mode} mode={mode} />
     <div className="switch flex" role="group" aria-label="数据来源">

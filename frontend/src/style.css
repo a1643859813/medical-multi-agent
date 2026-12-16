@@ -38,6 +38,12 @@ h1, h2, h3, b, strong { font-weight: 600; color: var(--text); }
 .brand h1 { font-size: 21px; letter-spacing: .055em; font-weight: 720; }
 .brand-divider { width: 1px; height: 18px; background: #dbe3e8; margin: 0 3px; }
 .brand-sub { color: #435968; font-size: 15px; letter-spacing: .04em; font-weight: 500; }
+.home-link {
+  margin-left: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 500;
+  color: var(--muted); border: 1px solid #d7e1e7; background: #f8fbfc; text-decoration: none;
+  transition: background-color .15s, color .15s, border-color .15s;
+}
+.home-link:hover { color: var(--teal); border-color: #93cbc5; background: var(--tint); }
 .health { gap: 18px; font-size: 12.5px; color: #526778; }
 .health-item, .compose-mode, .risk { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
 .health i, .compose-mode i, .risk i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #96a6b4; }
@@ -280,6 +286,7 @@ div.emergency svg { margin-top: 3px; }
   .identity { padding-bottom: max(14px,env(safe-area-inset-bottom)); }
   .delete-session { opacity: 1; }
   .brand-sub, .brand-divider { display: none; }
+  .home-link { margin-left: 4px; padding: 2px 8px; }
   .topbar { gap: 10px; padding-inline: 12px; }
   .chat-heading { height: 49px; }
 }

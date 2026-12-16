@@ -95,8 +95,12 @@ function Composer({ chat }: { chat: Conversations }) {
   const tooLong = count > 8000;
   useEffect(() => {
     const box = input.current!;
-    box.style.height = "auto";
-    box.style.height = Math.min(box.scrollHeight, 144) + "px";
+    if (!draft) {
+      box.style.height = "";
+      return;
+    }
+    box.style.height = "0px";
+    box.style.height = Math.min(Math.max(box.scrollHeight, 40), 152) + "px";
   }, [draft, chat.current.id]);
   function submit() {
     if (busy || !count || tooLong) return;
@@ -119,7 +123,7 @@ function Composer({ chat }: { chat: Conversations }) {
         {busy ? <Square fill="currentColor" size={15}/> : <ArrowUp size={22}/>}
       </button>
     </div>
-    <div className="local-note">{chat.mode === "mock" ? "本地示例 · 仅供体验，请勿输入真实个人信息" : "记录保存在本浏览器，请勿输入真实个人信息"}</div>
+    <div className="local-note">{chat.mode === "mock" ? "本地示例 · 仅供体验，请勿输入真实个人信息" : "在线问答 · 记录保存在本浏览器，请勿输入真实个人信息"}</div>
   </div>;
 }
 

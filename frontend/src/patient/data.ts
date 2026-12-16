@@ -1,3 +1,4 @@
+import { analyze } from "../analysis";
 import { isObject, type ChatResponse, type Mode } from "../api";
 import { simulate } from "../mock";
 import { createSession, restore, type Session, type Turn } from "../store";
@@ -57,6 +58,77 @@ export function previewReply(question: string, signal: AbortSignal) {
 export function isPrep(turn: Turn) {
   return turn.mode === "mock" && turn.message === prepQuestion && turn.response?.answer === prepAnswer &&
     turn.response.risk_level === "unknown";
+}
+
+export type ChecklistItem = [label: string, description: string];
+
+export function checklistFor(turn: Turn): ChecklistItem[] {
+  if (isPrep(turn)) return checklist as ChecklistItem[];
+  const r = turn.response;
+  if (!r) {
+    return [
+      ["主要问题", "把想向医生确认的问题写下来。"],
+      ["近期变化", "补充开始时间和变化情况。"],
+      ["相关资料", "整理与本次咨询有关的记录。"],
+    ];
+  }
+  const { codes } = analyze(r.answer);
+  const follow = r.follow_up_questions[0];
+  if (r.route === "medication_info") {
+    return [
+      ["当前用药清单", "记下药名、剂量、频次和开始服用时间，勿自行停药调药。"],
+      ["体征与不良反应", "记录近期血压、血糖等自测结果及服药后的不适表现。"],
+      ["向医生确认", follow ? `可重点询问：${follow}` : "与开药医生确认是否需要调整方案或复查指标。"],
+    ];
+  }
+  if (r.route === "symptom_collection" || r.route === "risk_triage") {
+    return [
+      ["症状时间线", "记清出现时间、持续多久、诱因以及加重或缓解因素。"],
+      ["伴随表现与读数", "补充体温、血压等自测数值、既往病史和正在服用的药物。"],
+      ["就诊核对项", codes.length
+        ? `可与医生核对参考分类（${codes.join("、")}）及下一步检查安排。`
+        : (follow ? `可重点询问：${follow}` : "写下最担心的变化及需要及时就医的警示信号。")],
+    ];
+  }
+  if (r.route === "lifestyle_advice") {
+    return [
+      ["近期生活记录", "梳理最近一周的饮食、作息、睡眠或运动情况。"],
+      ["日常变化趋势", "按日期记录血压、体重或不适频率，方便复诊对照。"],
+      ["复诊沟通重点", follow ? `可重点询问：${follow}` : "和医生确认适合个人情况的阶段性调整目标。"],
+    ];
+  }
+  if (r.route === "icd10_lookup" || codes.length > 0) {
+    return [
+      ["参考编码核对", `记下本次提到的参考分类（${codes.join("、") || "相关编码"}），以医生诊断为准。`],
+      ["既往病历与检查单", "带上历史门诊记录、化验单或影像报告以便对照。"],
+      ["待确认问题", follow ? `可重点询问：${follow}` : "确认下一步检查项目与复诊随访计划。"],
+    ];
+  }
+  return [
+    ["核心疑问", "把本次最想向医生确认的 1–2 个问题写下来。"],
+    ["近期指标与变化", "补充症状开始时间、变化情况及日常自测记录。"],
+    ["复诊参考问题", follow ? `可重点询问：${follow}` : "整理正在使用的药物清单与既往检查资料。"],
+  ];
+}
+
+export function formatVisitCard({ who, question, items, checked, note }: {
+  who: string;
+  question: string;
+  items: ChecklistItem[];
+  checked: string[];
+  note: string;
+}) {
+  const title = who.trim() ? `【就诊准备卡 · ${who.trim()}】` : "【就诊准备卡】";
+  const done = items.filter(([label]) => checked.includes(label)).length;
+  const lines = [
+    title,
+    `咨询问题：${question.trim()}`,
+    `准备清单（${done}/${items.length}）：`,
+    ...items.map(([label, desc]) => `${checked.includes(label) ? "[x]" : "[ ]"} ${label}：${desc}`),
+  ];
+  if (note.trim()) lines.push(`备注：${note.trim()}`);
+  lines.push("---", "由知脉本地整理，仅供参考，不能替代医生诊断。");
+  return lines.join("\n");
 }
 
 export function emptyChat(user: string): Session {
