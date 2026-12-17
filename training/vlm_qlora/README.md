@@ -1,6 +1,6 @@
 # Qwen2.5-VL-7B 单卡 24G QLoRA 微调与 A/B 对比套件
 
-本目录提供一套**零患者隐私、可一键复现**的医疗多模态结构化抽取微调套件，目标是在单张 24GB 显存 GPU（RTX 3090 / 4090，峰值显存约 14–17 GB）上对 `Qwen2.5-VL-7B-Instruct` 进行 4-bit QLoRA 微调，并与 Base 模型及 `Qwen2.5-Omni-7B` 做可量化 A/B 对比。
+本目录提供一套**零患者隐私、可一键复现**的医疗多模态结构化抽取微调套件，目标是在单张 24GB 显存 GPU（RTX 3090 / 4090，**RTX 4090 实测峰值显存 `23,176 MiB ≈ 22.6 GiB`**）上对 `Qwen2.5-VL-7B-Instruct` 进行 4-bit QLoRA 微调，并与 Base 模型及 `Qwen2.5-Omni-7B` 做可量化 A/B 对比。
 
 ## 为什么做这轮微调？
 在 `evaluation/results/multimodal_qwen3_omni_flash_100.json` 的 100 例全量真实评测中，我们捕捉到 **1 例典型 Badcase（`mm_device_reading_015`）**：清晰印刷的 `386℃`（小数点丢失）体温计图被模型混标为 `quality="unreadable"`，导致护栏命中 `LOW_IMAGE_QUALITY` 而非 `UNIT_OR_VALUE_ANOMALY`。`build_sft_dataset.py` 专门补充了「**光学清晰度 vs 临床数值合理性解耦**」增强样本，教会模型保持 `quality="clear"` 并原样输出数字，把数值异常判定交给下游确定性护栏。
@@ -21,7 +21,13 @@ python training/vlm_qlora/build_sft_dataset.py --out-dir training/vlm_qlora/data
 ## 2. 启动单卡 24G 4-bit QLoRA 训练（需 Linux + 24G GPU）
 
 ```bash
-pip install ms-swift bitsandbytes qwen-vl-utils
+# 实验室 RTX 4090 已验证兼容版本（建议独立 conda/venv 环境，勿覆盖共享环境）：
+# torch 2.6.0+cu124, vllm 0.8.5, ms-swift 3.5.3, transformers 4.51.3,
+# bitsandbytes 0.51.0, qwen-vl-utils==0.0.10, pyarrow==19.0.1
+pip install ms-swift==3.5.3 bitsandbytes qwen-vl-utils==0.0.10 pyarrow==19.0.1
+
+# 注意：ms-swift 3.5.3 按当前工作目录解析 train_swift.jsonl 中的相对图片路径，
+# 请在 training/vlm_qlora/data/ 目录下运行，或将 --dataset / images 转为绝对路径。
 bash training/vlm_qlora/train_qwen25_vl_7b_qlora.sh
 ```
 
