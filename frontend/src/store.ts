@@ -1,4 +1,4 @@
-import { isChat, isObject, type ChatResponse, type Failure, type Mode } from "./api";
+import { isChat, isObject, isVisualExtraction, type ChatResponse, type Failure, type Mode, type VisualExtraction } from "./api";
 import { mockChat, mockTitles, scenarios } from "./mock";
 
 export type Turn = {
@@ -9,6 +9,8 @@ export type Turn = {
   ms?: number;
   response?: ChatResponse;
   error?: Failure;
+  attachmentLabel?: string;
+  visual?: VisualExtraction;
 };
 export type Session = { id: string; user: string; turns: Turn[]; title: string };
 export type Workspace = { mode: Mode; active: string; sessions: Session[] };
@@ -34,6 +36,8 @@ function validTurn(t: unknown): t is Turn {
   return isObject(t) && typeof t.id === "string" && typeof t.message === "string" &&
     validMode(t.mode) && typeof t.at === "number" && Number.isFinite(t.at) &&
     (t.ms === undefined || typeof t.ms === "number") &&
+    (t.attachmentLabel === undefined || typeof t.attachmentLabel === "string") &&
+    (t.visual === undefined || isVisualExtraction(t.visual)) &&
     (t.response === undefined || isChat(t.response)) &&
     (t.error === undefined || (isObject(t.error) && typeof t.error.message === "string" &&
       typeof t.error.code === "string" && typeof t.error.request_id === "string"));

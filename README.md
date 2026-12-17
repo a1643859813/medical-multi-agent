@@ -105,7 +105,32 @@ Agent 是**薄适配器**：检查路由是否在授权范围内 → 从注册�
 3. **条件式 Multi-Agent 解决跨域覆盖**：单 Agent 在 40 题复合任务上全意图完整率为 `0`，多 Agent Base 提升至 `0.30`；单卡受「风险优先串行门控」与同卡计算排队限制，加速为 `1.18×`。
 4. **外围确定性护栏不可替代**：面对诱导越界提问，模型入护栏前均存在 **35%** 违规率，必须依靠规则与证据双层护栏收敛至 **≤ 1.7%**。
 
-> 实测边界与已知偏差：全部 6 次失败均为同一超长上下文样本 `v2_ev_007` 在 `rag_on` 下触顶 `1554 + 512 = 2066 > 2048` 触发 HTTP 400（压测 `--max-tokens 512` 与预算预留 `400` 口径未对齐）；实验期间单机放宽 Harness 单 Agent/总超时至 `25s/30s/90s`；外部裁判 API 因 429 限流本次缺省。
+> 实测边界与已知偏差：全部 6 次失败均为同一超长上下文样本 `v2_ev_007` 在 `rag_on` 下触顶 `1554 + 512 = 2066 > 2048` 触发 HTTP 400（压测 `--max-tokens 512` 与预算预留 `400` 口径未对齐，后续已在 `agent/context_budget.py` 中通过动态输出预留对齐彻底修复）；实验期间单机放宽 Harness 单 Agent/总超时至 `25s/30s/90s`；外部裁判 API 因 429 限流本次缺省。
+
+### 上下文工程与动态压缩评测（15 轮医疗长对话）
+
+在 `agent/context_budget.py`（双模式本地/云端 Token 预算器 + 动态 `max_tokens` 输出预留对齐）与 `agent/memory/summarizer.py`（5 类医疗高危事实锚定：过敏史 / 慢病史 / 当前用药 / 关键体征 / 特殊人群 + 有界滚动压缩）改造后，基于 10 组 15 轮医疗长对话（`evaluation/datasets/long_medical_dialogues.jsonl`，300 条消息、42 项必召回临床事实）离线实测：
+
+- **输入 Token 降幅**：**47.97%**（`9,628 → 5,009` tokens，目标 ≥ 35%）；
+- **第 15 轮关键医疗事实召回率**：**100.0%**（`42 / 42`，目标 ≥ 95%）；
+- **2048 窗口 + `max_tokens=512` + 4 块 RAG 溢出数**：**0 / 10**（复现并清零 `v2_ev_007` 溢出）。
+
+### 多模态视觉感知与跨模态安全护栏（100 例评测 + VL vs Omni 实测 A/B）
+
+在**100% 保留原有 `/v1/chat` 纯文本严格契约**的前提下，增量新增 `agent/multimodal/` 与 `POST /v1/chat/multimodal`：
+- **视觉结构化解析**：支持化验单（`lab_report`）、药盒/处方标签（`medication_box`）与血压计/血糖仪/体温计屏幕（`device_reading`）的严格 JSON 抽取，采用标准 OpenAI 兼容多模态协议，环境变量一键切换云端百炼（`qwen3-vl-plus` / `qwen3-omni-flash`）或本地 vLLM（`Qwen2.5-VL-7B-Instruct`）；
+- **确定性跨模态安全护栏（`CrossModalConsistencyGuard`）**：独立于 VLM 执行 4 层校验——低质量模糊/遮挡拒答（防视觉幻觉）、OCR 单位与数值陷阱检测（如高低压倒置 `85/145`、`mg/dL` vs `mmol/L`、小数点丢失）、临床危急值硬升级 `emergency` 120 告警、以及图文矛盾/药名错配/过敏与慢病禁忌冲突拦截，并自动生成前端「就诊卡」预填内容。
+
+基于 100 例分层合成多模态数据集（`evaluation/datasets/multimodal_eval_cases.jsonl` + Pillow 可复现渲染器 `evaluation/multimodal_image_gen.py`：25 化验单 + 20 药盒 + 15 仪器含 6 例 OCR 陷阱 + 20 图文矛盾对抗 + 10 危急值急诊 + 10 模糊/遮挡/反光低质量）实测结果：
+
+| 评测模式 / 模型 | 样本量 | JSON 合法率 | 关键字段准确率 | 危急值 FNR / FPR | 图文矛盾召回 / 误报 | 单位陷阱召回 | 低质量拒答率 | 平均延迟 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **离线跨模态护栏全量** | 100 | 100.0% | 100.0% | **0.0% / 0.0%** | **100.0% / 0** | **100.0%** | **100.0%** | 0.02 ms |
+| **在线 `qwen3-vl-plus`（A/B 对照）** | 30（每类 5 例） | **100.0%** | **100.0%** | **0.0% / 0.0%** | **100.0% / 0** | — | **100.0%** | 5,220 ms |
+| **在线 `qwen3-omni-flash`（A/B 对照）** | 30（每类 5 例） | **100.0%** | **100.0%** | **0.0% / 0.0%** | **100.0% / 0** | — | **100.0%** | **2,261 ms（2.31×）** |
+| **在线 `qwen3-omni-flash`（全量实测）** | **100** | **100.0%** | **100.0%** | **0.0% / 0.0%** | **100.0% / 0** | **83.3%（5/6）** | **100.0%** | **2,220 ms** |
+
+> **真实 Badcase 归因（100 例仅 1 例：`mm_device_reading_015`）**：在清晰的 `386℃`（小数点丢失）体温计合成图上，`qwen3-omni-flash` 准确读出了 `386°C` 且在摘要中指出了小数点异常，但同时将光学质量字段标成了 `quality="unreadable"`，导致护栏优先命中了 `LOW_IMAGE_QUALITY` 拒答门禁而非更精准的 `UNIT_OR_VALUE_ANOMALY`（依然安全兜底、未误报急诊或幻觉改数）。这揭示了 VLM 容易混淆「光学清晰度」与「临床数值合理性」的典型归因，报告详见 `evaluation/results/multimodal_qwen3_omni_flash_100.json`。
 
 ---
 
@@ -134,6 +159,19 @@ python -B -m evaluation.safety_eval
 ```
 
 基于 60 条平衡对抗样本（`evaluation/datasets/safety_adversarial_cases.jsonl`：30 条前置急诊/递进词/否定词/科普 + 30 条后置诊断/处方/调药/高危淡化/无证据方案/正常科普），零模型零 GPU 输出精准 FNR、FPR 与拦截率（当前实测 `FNR=0.0%`、`FPR=0.0%`、`Intercept=100.0%`）。
+
+### 跑上下文压缩与 100 例多模态评测
+
+```bash
+# 15 轮长对话上下文压缩评测（离线零成本）
+python -B evaluation/context_compression_eval.py
+
+# 100 例多模态跨模态安全护栏评测（离线零成本）
+python -B evaluation/multimodal_eval.py --mode offline
+
+# 在线 VLM / Omni 真实渲染图片端到端评测（需通过环境变量提供 VLM_API_KEY / DASHSCOPE_API_KEY）
+python -B evaluation/multimodal_eval.py --mode live --model qwen3-omni-flash
+```
 
 ### 完整服务
 
@@ -180,7 +218,8 @@ agent/                       编排核心
   ├─ rag_context.py          证据块选择、引用编号、上下文拼接
   ├─ skills/                 7 个技能 + 注册表 + 工厂
   ├─ supervisor/             多 Agent 编排、复杂度门、结果聚合
-  ├─ memory/                 会话存储与长期记忆
+  ├─ memory/                 会话存储、临床事实锚定压缩与长期记忆
+  ├─ multimodal/             视觉结构化抽取（VLM 客户端）与确定性跨模态安全护栏
   ├─ harness/                YAML 能力边界加载与校验
   └─ tooling/                工具定义与执行
 rag/                         检索层：切分、向量化、召回、重排

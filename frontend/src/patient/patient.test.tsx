@@ -176,4 +176,27 @@ describe("focused patient experience", () => {
     input(find<HTMLInputElement>('input[type="search"]'), "工作台");
     expect(host.textContent).toContain("打开工程工作台 (/workbench)");
   });
+
+  it("renders multimodal conflict banner and auto-prefills VisitCard from visual extraction", async () => {
+    vi.useFakeTimers();
+    render("mock");
+    tap("上传化验单或药盒图片");
+    const bpBtn = [...host.querySelectorAll('[role="menuitem"]')].find(el =>
+      el.textContent?.includes("血压计图文矛盾")) as HTMLButtonElement | undefined;
+    expect(bpBtn).toBeDefined();
+    act(() => { bpBtn!.click(); });
+    expect(host.querySelector(".attach-preview")).not.toBeNull();
+    await act(async () => {
+      find('[aria-label="发送问题"]').click();
+      await vi.advanceTimersByTimeAsync(400);
+    });
+    expect(host.textContent).toContain("图文不一致提醒");
+    expect(host.textContent).toContain("164/102 mmHg");
+    const openVisitButtons = [...host.querySelectorAll("button")].filter(el =>
+      el.textContent?.includes("整理成就诊卡"));
+    act(() => { openVisitButtons.at(-1)!.click(); });
+    expect(host.textContent).toContain("已根据图片解析结果自动预填清单与备注");
+    expect(find<HTMLTextAreaElement>("dialog textarea").value).toContain("164/102 mmHg");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });

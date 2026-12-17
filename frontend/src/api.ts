@@ -15,6 +15,48 @@ export interface ChatResponse {
   follow_up_questions: string[];
 }
 
+export type AllowedImageMime = "image/png" | "image/jpeg" | "image/webp";
+
+export interface ImageAttachment {
+  mime: AllowedImageMime;
+  base64: string;
+  name: string;
+  previewUrl?: string;
+  demoId?: string;
+}
+
+export interface VisualConflict {
+  code: string;
+  severity: string;
+  title: string;
+  detail: string;
+  field?: string;
+}
+
+export interface VisitCardPrefill {
+  summary: string;
+  checklist: [string, string][];
+  note: string;
+}
+
+export interface VisualExtraction {
+  image_type: string;
+  quality: string;
+  confidence: number;
+  summary: string;
+  conflicts: VisualConflict[];
+  visit_card_prefill?: VisitCardPrefill;
+}
+
+export interface MultimodalChatRequest extends ChatRequest {
+  image_base64: string;
+  image_mime: AllowedImageMime;
+}
+
+export interface MultimodalChatResponse extends ChatResponse {
+  visual_extraction: VisualExtraction;
+}
+
 export interface Failure {
   code: string;
   message: string;
@@ -31,6 +73,16 @@ export function isChat(value: unknown): value is ChatResponse {
     .every(key => typeof value[key] === "string") &&
     Array.isArray(value.follow_up_questions) &&
     value.follow_up_questions.every(q => typeof q === "string");
+}
+
+export function isVisualExtraction(value: unknown): value is VisualExtraction {
+  return isObject(value) && typeof value.image_type === "string" &&
+    typeof value.quality === "string" && typeof value.summary === "string" &&
+    Array.isArray(value.conflicts);
+}
+
+export function isMultimodalChat(value: unknown): value is MultimodalChatResponse {
+  return isChat(value) && isObject(value) && isVisualExtraction(value.visual_extraction);
 }
 
 export const lengthOf = (v: string) => Array.from(v).length;
@@ -58,7 +110,10 @@ function apiError(status: number, data: unknown, headerID: string | null) {
   if (status === 422) return new ChatError(code, "请求格式有误，请检查消息和用户 ID 的长度及内容。", id);
   if (status === 503) return new ChatError(code, code === "SERVICE_BUSY"
     ? "服务繁忙，请稍后重试。" : code === "SERVICE_NOT_READY"
-    ? "服务尚未就绪，请稍后重试或检查后端状态。" : "服务暂不可用，请稍后重试。", id);
+    ? "服务尚未就绪，请稍后重试或检查后端状态。" : code === "VLM_NOT_CONFIGURED"
+    ? "多模态视觉模型尚未配置，请在后端设置 VLM_API_KEY 或切回本地示例体验。"
+    : code === "VLM_UNAVAILABLE" ? (message || "多模态视觉服务暂时不可用，请稍后重试。")
+    : "服务暂不可用，请稍后重试。", id);
   if (status === 504) return new ChatError(code, "请求处理超时，请缩短问题或稍后重试。", id);
   return new ChatError(code, message || "请求失败，请检查本地服务与代理配置。", id);
 }
@@ -74,6 +129,34 @@ export async function postChat(input: ChatRequest, signal: AbortSignal): Promise
   const data: unknown = await resp.json().catch(() => null);
   if (!resp.ok) throw apiError(resp.status, data, id);
   if (!isChat(data)) throw new ChatError("INVALID_RESPONSE", "响应格式不符合医疗问答接口契约。", id || "");
+  return data;
+}
+
+export async function postMultimodalChat(
+  input: MultimodalChatRequest,
+  signal: AbortSignal,
+): Promise<MultimodalChatResponse> {
+  const base = payload(input);
+  const image_base64 = input.image_base64.trim();
+  if (!image_base64) {
+    throw new ChatError("VALIDATION_ERROR", "图片内容不能为空。");
+  }
+  const resp = await fetch("/v1/chat/multimodal", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      ...base,
+      image_base64,
+      image_mime: input.image_mime,
+    }),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(120_000)]),
+  });
+  const id = resp.headers.get("X-Request-ID");
+  const data: unknown = await resp.json().catch(() => null);
+  if (!resp.ok) throw apiError(resp.status, data, id);
+  if (!isMultimodalChat(data)) {
+    throw new ChatError("INVALID_RESPONSE", "多模态响应格式不符合接口契约。", id || "");
+  }
   return data;
 }
 

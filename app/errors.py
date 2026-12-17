@@ -12,6 +12,8 @@ _PUBLIC_ERRORS = {
     "SERVICE_NOT_READY": (503, "服务尚未就绪"),
     "REQUEST_TIMEOUT": (504, "请求处理超时，请稍后重试"),
     "MODEL_UNAVAILABLE": (503, "模型服务暂时不可用"),
+    "VLM_NOT_CONFIGURED": (503, "多模态视觉模型尚未配置"),
+    "VLM_UNAVAILABLE": (503, "多模态视觉服务暂时不可用"),
     "SERVICE_BUSY": (503, "服务繁忙，请稍后重试"),
     "INTERNAL_ERROR": (500, "请求未能完成"),
 }

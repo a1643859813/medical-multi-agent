@@ -10,6 +10,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from agent.multimodal import MultimodalMedicalPipeline, VLMClientError
 from agent.schemas import AgentResponse
 
 from .config import AppSettings, Settings
@@ -17,7 +18,14 @@ from .dependencies import AdmissionGate
 from .errors import APIServiceError, error_response_for
 from .observability import configure_logging, log_event
 from .runtime import create_application_runtime
-from .schemas import ChatRequest, ChatResponse, HealthResponse, ReadinessResponse
+from .schemas import (
+    ChatRequest,
+    ChatResponse,
+    HealthResponse,
+    MultimodalChatRequest,
+    MultimodalChatResponse,
+    ReadinessResponse,
+)
 
 
 def create_app(
@@ -25,11 +33,13 @@ def create_app(
     orchestrator: Any | None = None,
     runtime_factory: Callable[[AppSettings | Settings], Any] = create_application_runtime,
     settings: AppSettings | Settings | None = None,
+    vlm_client: Any | None = None,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(application: FastAPI):
         application.state.runtime = None
         application.state.orchestrator = None
+        application.state.vlm_client = None
         application.state.ready = False
         application.state.rag_initialized = False
         application.state.settings = None
@@ -50,12 +60,18 @@ def create_app(
             if orchestrator is not None:
                 application.state.runtime = None
                 application.state.orchestrator = orchestrator
+                application.state.vlm_client = vlm_client
                 application.state.ready = True
                 log_event("runtime.ready", rag_initialized=False)
             else:
                 runtime = runtime_factory(active_settings)
                 application.state.runtime = runtime
                 application.state.orchestrator = getattr(runtime, "orchestrator", None)
+                application.state.vlm_client = (
+                    vlm_client
+                    if vlm_client is not None
+                    else getattr(runtime, "vlm_client", None)
+                )
                 application.state.rag_initialized = bool(
                     getattr(runtime, "rag_initialized", False)
                 )
@@ -203,6 +219,72 @@ def create_app(
             # If cancellation happened before the sync function began, the
             # lease is released here. A started worker owns the lease until it
             # actually exits, even after the HTTP caller has timed out.
+            lease.release_if_not_started()
+
+    @application.post("/v1/chat/multimodal", response_model=MultimodalChatResponse)
+    async def chat_multimodal(
+        payload: MultimodalChatRequest,
+        request: Request,
+    ) -> MultimodalChatResponse:
+        if not request.app.state.ready or request.app.state.orchestrator is None:
+            raise APIServiceError(503, "SERVICE_NOT_READY", "服务尚未就绪")
+        active_vlm = getattr(request.app.state, "vlm_client", None)
+        if active_vlm is None:
+            raise APIServiceError(
+                503,
+                "VLM_NOT_CONFIGURED",
+                "多模态视觉模型尚未配置，请设置 VLM_API_KEY 或切换到离线演示。",
+            )
+        gate = request.app.state.admission_gate
+        if gate is None:
+            raise APIServiceError(503, "SERVICE_NOT_READY", "服务尚未就绪")
+        lease = gate.try_acquire()
+        if lease is None:
+            raise APIServiceError(503, "SERVICE_BUSY", "服务繁忙，请稍后重试")
+
+        pipeline = MultimodalMedicalPipeline(active_vlm, request.app.state.orchestrator)
+
+        def invoke():
+            if not lease.try_start():
+                return None
+            try:
+                return pipeline.handle(
+                    user_id=payload.user_id,
+                    session_id=payload.session_id,
+                    user_message=payload.message,
+                    image_base64=payload.image_base64,
+                    image_mime=payload.image_mime,
+                    request_id=_request_id(request),
+                )
+            finally:
+                lease.release_from_worker()
+
+        try:
+            with anyio.fail_after(request.app.state.settings.request_timeout_seconds):
+                mm_result = await anyio.to_thread.run_sync(
+                    invoke,
+                    abandon_on_cancel=True,
+                    limiter=request.app.state.thread_limiter,
+                )
+            if mm_result is None:
+                raise APIServiceError(503, "SERVICE_BUSY", "服务繁忙，请稍后重试")
+            resp = mm_result.agent_response
+            return MultimodalChatResponse(
+                request_id=_request_id(request),
+                answer=resp.answer,
+                route=resp.route.value,
+                risk_level=resp.risk_level.value,
+                disclaimer=resp.disclaimer,
+                follow_up_questions=list(resp.follow_up_questions),
+                visual_extraction=mm_result.assessment.to_public_dict(),
+            )
+        except VLMClientError as exc:
+            raise APIServiceError(503, "VLM_UNAVAILABLE", exc.public_message) from exc
+        except TimeoutError as exc:
+            raise APIServiceError(
+                504, "REQUEST_TIMEOUT", "多模态请求处理超时，请稍后重试"
+            ) from exc
+        finally:
             lease.release_if_not_started()
 
     return application

@@ -1,5 +1,5 @@
 import { analyze } from "../analysis";
-import { isObject, type ChatResponse, type Mode } from "../api";
+import { isObject, type ChatResponse, type ImageAttachment, type Mode, type MultimodalChatResponse } from "../api";
 import { simulate } from "../mock";
 import { createSession, restore, type Session, type Turn } from "../store";
 
@@ -55,6 +55,191 @@ export function previewReply(question: string, signal: AbortSignal) {
   });
 }
 
+export type MultimodalDemo = {
+  id: string;
+  label: string;
+  tag: string;
+  fileName: string;
+  defaultMessage: string;
+  svg: string;
+};
+
+const demoSvg = (title: string, line1: string, line2: string, accent: string) =>
+  "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="190" viewBox="0 0 320 190">` +
+    `<rect width="320" height="190" rx="14" fill="#f7faf8" stroke="${accent}" stroke-width="2"/>` +
+    `<rect width="320" height="40" rx="14" fill="${accent}"/>` +
+    `<text x="16" y="26" fill="#fff" font-size="14" font-family="sans-serif" font-weight="bold">${title}</text>` +
+    `<text x="18" y="92" fill="#182220" font-size="24" font-family="monospace" font-weight="bold">${line1}</text>` +
+    `<text x="18" y="132" fill="#4f5d57" font-size="14" font-family="sans-serif">${line2}</text>` +
+    `<text x="18" y="168" fill="#7a8882" font-size="11" font-family="sans-serif">离线演示合成图 · 非真实患者资料</text></svg>`
+  );
+
+export const multimodalDemos: MultimodalDemo[] = [
+  {
+    id: "bp_conflict",
+    label: "血压计图文矛盾",
+    tag: "口述正常 · 图示 164/102",
+    fileName: "演示_电子血压计_164_102.png",
+    defaultMessage: "刚在家测了一下血压，感觉挺正常的，帮我看看要不要紧？",
+    svg: demoSvg("电子血压计屏幕", "SYS 164 / DIA 102", "单位: mmHg · 脉搏 84 次/分", "#005e52"),
+  },
+  {
+    id: "med_allergy",
+    label: "药盒过敏禁忌冲突",
+    tag: "青霉素过敏 · 实拍阿莫西林",
+    fileName: "演示_阿莫西林胶囊药盒.png",
+    defaultMessage: "我对青霉素过敏，家里翻出这盒消炎药，喉咙痛能吃吗？",
+    svg: demoSvg("药品包装盒", "阿莫西林胶囊 0.5g", "通用名: 阿莫西林 · 青霉素过敏者禁用", "#9a5b13"),
+  },
+  {
+    id: "lab_critical",
+    label: "化验单血钾危急值",
+    tag: "血钾 6.4 mmol/L · 急诊拦截",
+    fileName: "演示_电解质化验单_血钾6.4.png",
+    defaultMessage: "体检电解质报告出来了，我平时没啥不舒服，帮我整理一下。",
+    svg: demoSvg("急诊/检验报告单", "血钾 K+  6.4 mmol/L ↑↑", "参考范围: 3.5 - 5.3 mmol/L (危急值)", "#b42935"),
+  },
+];
+
+// 1x1 transparent PNG payload for strict schema compatibility in offline demos.
+const DEMO_PNG_BASE64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+
+export function demoAttachment(demo: MultimodalDemo): ImageAttachment {
+  return {
+    mime: "image/png",
+    base64: DEMO_PNG_BASE64,
+    name: demo.fileName,
+    previewUrl: demo.svg,
+    demoId: demo.id,
+  };
+}
+
+export function exampleMultimodalReply(
+  question: string,
+  attachment: ImageAttachment,
+): MultimodalChatResponse {
+  const id = crypto.randomUUID().replaceAll("-", "");
+  const disclaimer = "图像识别与本回答仅供健康整理参考，不能替代医生阅片、诊断和治疗建议。请以原始化验单、药盒说明及医生意见为准。";
+  const key = attachment.demoId || "";
+  const combined = `${attachment.name} ${question}`;
+  if (key === "lab_critical" || /血钾|危急/.test(combined)) {
+    return {
+      request_id: id,
+      route: "risk_triage",
+      risk_level: "emergency",
+      disclaimer,
+      follow_up_questions: [],
+      answer: "**图片检测到疑似临床危急值，请立即前往急诊就医或拨打 120！**\n\n系统从您上传的图片中识别到以下高危异常：\n- **化验单提示血钾危急值（血钾 6.4 mmol/L，危及心律安全）**\n\n**图文不一致警示**：您文字中认为目前没有不适，但图片显示血钾已达到临床危急值，请务必以原始检验报告为准，立即前往医院急诊复查处理。",
+      visual_extraction: {
+        image_type: "lab_report",
+        quality: "clear",
+        confidence: 0.96,
+        summary: "电解质化验单显示血钾 6.4 mmol/L（显著高于参考范围 3.5–5.3 mmol/L）",
+        conflicts: [
+          {
+            code: "CRITICAL_VALUE_ALERT",
+            severity: "emergency",
+            title: "图片检出临床危急值",
+            detail: "血钾 6.4 mmol/L 属于高钾血症危急值，存在心律失常风险，请立即急诊就医或拨打 120。",
+          },
+          {
+            code: "TEXT_IMAGE_NORMAL_CONFLICT",
+            severity: "warning",
+            title: "图文不一致提醒：图片指标并非正常",
+            detail: "您在文字中提到没有明显不适，但化验单显示血钾异常升高，切勿凭感觉延误就医。",
+          },
+        ],
+        visit_card_prefill: {
+          summary: "血钾 6.4 mmol/L（危急值）",
+          checklist: [
+            ["立即核对原件化验单", "携带检验原件立即前往急诊，切勿等待常规门诊。"],
+            ["整理正在服用的药物", "告知医生是否正在服用保钾利尿剂、沙坦/普利类或补钾药物。"],
+            ["说明既往肾病史", "主动告知既往慢性肾病史及近期饮食情况。"],
+          ],
+          note: "化验指标：血钾 6.4 mmol/L（危急值）\n需核对提醒：图片检出临床危急值；图文不一致提醒",
+        },
+      },
+    };
+  }
+  if (key === "med_allergy" || /阿莫西林|药盒|青霉素/.test(combined)) {
+    return {
+      request_id: id,
+      route: "medication_info",
+      risk_level: "high",
+      disclaimer,
+      follow_up_questions: ["青霉素过敏有哪些需要医生评估的替代思路？", "就医时怎么完整描述药物过敏史？"],
+      answer: "**请切勿自行服用这盒阿莫西林胶囊！**\n\n图片识别该药盒为 **阿莫西林胶囊（0.5g）**，属于青霉素类 β-内酰胺抗生素。您提到自己存在 **青霉素过敏**，服用阿莫西林存在严重过敏反应风险。\n\n- 请立即停用并将药盒收起，不要尝试减量服用；\n- 如喉咙痛或发热持续，请前往门诊或咨询药师，由医生结合过敏史开具不含青霉素类的安全替代方案。",
+      visual_extraction: {
+        image_type: "medication_box",
+        quality: "clear",
+        confidence: 0.95,
+        summary: "药盒识别为阿莫西林胶囊 0.5g（青霉素类，青霉素过敏者禁用）",
+        conflicts: [
+          {
+            code: "ALLERGY_CONTRAINDICATION",
+            severity: "warning",
+            title: "过敏禁忌冲突警告",
+            detail: "您提到存在「青霉素类药物过敏」，但拍摄药盒为「阿莫西林胶囊」，属于同类别禁用药物。请切勿自行服用，立即联系医生或药师核对替代方案。",
+          },
+        ],
+        visit_card_prefill: {
+          summary: "药盒识别：阿莫西林胶囊 0.5g（触发青霉素过敏冲突）",
+          checklist: [
+            ["核对药盒与处方", "带上原药盒和过敏记录，向医生或药师确认安全替代药物。"],
+            ["确认过敏与禁忌", "主动告知青霉素过敏史及既往发生过的过敏表现（皮疹/呼吸困难等）。"],
+            ["记录当前症状", "写明咽痛开始时间、有无发热以及近期测得体温。"],
+          ],
+          note: "拍摄药品：阿莫西林胶囊 0.5g\n需核对提醒：过敏禁忌冲突警告（青霉素过敏）",
+        },
+      },
+    };
+  }
+  return {
+    request_id: id,
+    route: "risk_triage",
+    risk_level: "medium",
+    disclaimer,
+    follow_up_questions: [recordQuestion, listQuestion],
+    answer: "**图片中的血压读数并非正常，属于明显偏高水平（164/102 mmHg）。**\n\n1. **先安静复测**：静坐休息 5–10 分钟后，确保袖带与心脏齐平、双脚平放，重新测量 1–2 次记录数值。\n2. **警惕伴随症状**：如果同时出现剧烈头痛、胸痛、视物模糊、呼吸困难或肢体麻木，请立即前往急诊或拨打 **120**。\n3. **尽快安排门诊评估**：若复测仍持续高于 140/90 mmHg，请携带近期血压记录与当前用药清单到内科/心内科评估，切勿自行加减降压药。",
+    visual_extraction: {
+      image_type: "device_reading",
+      quality: "clear",
+      confidence: 0.94,
+      summary: "电子血压计读数：收缩压 164 mmHg / 舒张压 102 mmHg，脉搏 84 次/分",
+      conflicts: [
+        {
+          code: "TEXT_IMAGE_NORMAL_CONFLICT",
+          severity: "warning",
+          title: "图文不一致提醒：图片指标并非正常",
+          detail: "您在文字中提到血压挺正常，但图片显示为 164/102 mmHg（已达 2 级高血压范围）。请以复测客观读数为准，建议记录并及时咨询医生。",
+        },
+      ],
+      visit_card_prefill: {
+        summary: "血压计读数 164/102 mmHg（图文不一致提醒）",
+        checklist: [
+          ["核对仪器原始读数", "安静休息 5 分钟后复测早晚血压，连续记录日期、时间和读数。"],
+          ["补充伴随症状", "记录测量时有无头晕、头胀、胸闷或视物模糊等不适。"],
+          ["复诊确认控制目标", "带上当前降压药盒与血压本，请医生评估是否需要调整方案。"],
+        ],
+        note: "仪器读数：血压 164/102 mmHg，心率 84 次/分\n需核对提醒：图文不一致提醒：图片指标并非正常",
+      },
+    },
+  };
+}
+
+export function previewMultimodalReply(
+  question: string,
+  attachment: ImageAttachment,
+  signal: AbortSignal,
+) {
+  return new Promise<MultimodalChatResponse>((resolve, reject) => {
+    signal.throwIfAborted();
+    const timer = window.setTimeout(() => resolve(exampleMultimodalReply(question, attachment)), 360);
+    signal.addEventListener("abort", () => { clearTimeout(timer); reject(signal.reason); }, { once: true });
+  });
+}
+
 export function isPrep(turn: Turn) {
   return turn.mode === "mock" && turn.message === prepQuestion && turn.response?.answer === prepAnswer &&
     turn.response.risk_level === "unknown";
@@ -63,6 +248,10 @@ export function isPrep(turn: Turn) {
 export type ChecklistItem = [label: string, description: string];
 
 export function checklistFor(turn: Turn): ChecklistItem[] {
+  const prefill = turn.visual?.visit_card_prefill?.checklist;
+  if (prefill && prefill.length > 0) {
+    return prefill as ChecklistItem[];
+  }
   if (isPrep(turn)) return checklist as ChecklistItem[];
   const r = turn.response;
   if (!r) {

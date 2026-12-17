@@ -8,6 +8,7 @@ from typing import Any
 
 from agent.harness import HarnessFactory, load_harness_config
 from agent.model_client import OpenAICompatibleModelClient
+from agent.multimodal import OpenAICompatibleVLMClient
 from agent.orchestrator import MedicalAgentOrchestrator
 from agent.router import LLMMedicalRouter, RuleBasedMedicalRouter
 from agent.safety import MedicalSafetyChecker
@@ -32,6 +33,7 @@ class ApplicationRuntime:
     model_client: Any
     retriever: Any = None
     harness_runtime: Any = None
+    vlm_client: Any = None
 
     @property
     def ready(self) -> bool:
@@ -242,4 +244,5 @@ def create_application_runtime(
         model_client=raw_model_client,
         retriever=raw_retriever,
         harness_runtime=harness_runtime,
+        vlm_client=OpenAICompatibleVLMClient.from_env(),
     )

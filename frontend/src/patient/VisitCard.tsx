@@ -9,9 +9,10 @@ export function VisitCard({ turn, previous, close, change, temporary }: {
   change: (turnId: string, card?: Visit) => void;
 }) {
   const prep = isPrep(turn);
+  const prefill = turn.visual?.visit_card_prefill;
   const items = checklistFor(turn);
   const [who, setWho] = useState(previous?.who ?? (prep ? "妈妈" : ""));
-  const [note, setNote] = useState(previous?.note ?? "");
+  const [note, setNote] = useState(previous?.note ?? prefill?.note ?? "");
   const [checked, setChecked] = useState(previous?.checked ?? []);
   const [confirm, setConfirm] = useState(false);
   const [copied, setCopied] = useState<"" | "ok" | "fail">("");
@@ -48,6 +49,7 @@ export function VisitCard({ turn, previous, close, change, temporary }: {
     </div> : <>
       <div className="dialog-body">
         <div className="quote"><FileText size={18}/><span>{turn.message}</span></div>
+        {prefill?.note && !previous && <div className="prefill-badge">已根据图片解析结果自动预填清单与备注</div>}
         <label className="labeled">为谁准备
           <input maxLength={20} value={who} placeholder="例如：自己、妈妈（请用称呼）"
             onChange={e => setWho(e.target.value)}/>

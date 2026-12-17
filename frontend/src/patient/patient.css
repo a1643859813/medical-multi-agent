@@ -93,10 +93,54 @@ svg { flex-shrink: 0; stroke-width: 1.72; }
 .follow button { text-align: left; border: 1px solid #dce0dc; border-radius: 14px; color: #283431; }
 .follow button svg { color: #58635e; }
 .follow button:not(:disabled):hover, .welcome button:hover { background: #f1f7f3; border-color: #b9d6c8; color: var(--pine); }
-.write-area { padding-top: 10px; flex-shrink: 0; background: white; }
-.write-box { align-items: flex-end; border: 1px solid #ccd4cf; border-radius: 28px; gap: 12px; padding: 8px 10px 8px 20px;
+.write-area { padding-top: 10px; flex-shrink: 0; background: white; position: relative; }
+.write-box { align-items: flex-end; border: 1px solid #ccd4cf; border-radius: 28px; gap: 10px; padding: 8px 10px 8px 12px;
   background: #fff; box-shadow: 0 3px 14px #1f463807; transition: box-shadow .2s, border-color .2s; }
 .write-box:focus-within { border-color: #72a994; box-shadow: 0 0 0 3px #eff6f2; }
+.attach-btn {
+  display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0;
+  border-radius: 50%; color: #4b5953; background: transparent;
+}
+.attach-btn:not(:disabled):hover { background: var(--pale); color: var(--pine); }
+.attach-preview {
+  display: flex; align-items: center; gap: 11px; margin-bottom: 8px; padding: 8px 10px;
+  border-radius: 14px; border: 1px solid var(--edge); background: var(--fog);
+}
+.attach-preview img { width: 52px; height: 38px; object-fit: cover; border-radius: 8px; border: 1px solid #d8e0dc; flex-shrink: 0; }
+.attach-meta { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.attach-meta strong { font-size: 13.5px; color: var(--ink); }
+.attach-meta span { font-size: 12px; color: var(--subtle); }
+.attach-menu {
+  position: absolute; left: 0; bottom: calc(100% - 4px); z-index: 15;
+  width: min(360px, 100%); background: #fff; border: 1px solid var(--edge);
+  border-radius: 15px; padding: 8px; box-shadow: 0 12px 40px #10261c1f; display: grid; gap: 4px;
+}
+.attach-menu-label { font-size: 12px; color: var(--subtle); padding: 6px 10px 2px; border-top: 1px solid #eef0ed; margin-top: 4px; }
+.attach-menu button {
+  display: flex; align-items: center; gap: 10px; text-align: left; width: 100%;
+  padding: 9px 10px; border-radius: 10px; font-size: 13.5px; color: var(--ink);
+}
+.attach-menu button:hover { background: var(--pale); color: var(--pine); }
+.attach-menu button svg { color: var(--pine); }
+.attach-menu button small { display: block; font-size: 12px; color: var(--subtle); font-weight: 400; }
+.ask-attach { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--pine); background: #e6f0eb; padding: 3px 10px; border-radius: 999px; margin-bottom: 6px; }
+.visual-chip {
+  display: flex; align-items: flex-start; gap: 8px; margin-bottom: 12px; padding: 9px 13px;
+  border-radius: 11px; background: var(--pale); border: 1px solid #d2e4db; font-size: 13.5px; color: #22463a; line-height: 1.6;
+}
+.visual-chip svg { color: var(--pine); margin-top: 3px; }
+.conflict-banner {
+  display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; padding: 12px 14px;
+  border-radius: 11px; background: #fff7eb; border-left: 4px solid #cc7a16; color: #7a4508; font-size: 14px; line-height: 1.65;
+}
+.conflict-banner svg { color: #c77410; margin-top: 3px; }
+.conflict-item + .conflict-item { margin-top: 8px; padding-top: 8px; border-top: 1px solid #f2dfc2; }
+.conflict-item strong { display: block; font-size: 14.5px; color: #683904; }
+.conflict-item p { margin: 2px 0 0; font-size: 13.5px; }
+.prefill-badge {
+  margin-top: 10px; padding: 6px 10px; border-radius: 9px; font-size: 12.5px;
+  color: var(--pine); background: var(--pale); border: 1px solid #cde2d7;
+}
 .write-box textarea { flex: 1; min-width: 0; height: 40px; min-height: 40px; max-height: 152px; resize: none; outline: none;
   padding: 7px 0; font-size: 16px; line-height: 26px; overflow-y: auto; }
 .write-box textarea::placeholder { color: #757d78; }

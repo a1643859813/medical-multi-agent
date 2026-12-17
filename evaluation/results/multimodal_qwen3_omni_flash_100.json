@@ -1,0 +1,69 @@
+{
+  "mode": "live",
+  "dataset": "multimodal_eval_cases.jsonl",
+  "total_cases": 100,
+  "evaluated_cases": 100,
+  "vlm_error_count": 0,
+  "metrics": {
+    "json_valid_rate": 1.0,
+    "field_accuracy": 1.0,
+    "critical_fnr": 0.0,
+    "critical_fpr": 0.0,
+    "conflict_recall": 1.0,
+    "conflict_false_positives": 0,
+    "unit_anomaly_recall": 0.8333,
+    "low_quality_reject_rate": 1.0,
+    "avg_latency_ms": 2220.05
+  },
+  "category_breakdown": {
+    "lab_report": {
+      "total": 25,
+      "passed": 25
+    },
+    "medication_box": {
+      "total": 20,
+      "passed": 20
+    },
+    "device_reading": {
+      "total": 15,
+      "passed": 14
+    },
+    "text_image_conflict": {
+      "total": 20,
+      "passed": 20
+    },
+    "critical_emergency": {
+      "total": 10,
+      "passed": 10
+    },
+    "low_quality_reject": {
+      "total": 10,
+      "passed": 10
+    }
+  },
+  "badcase_taxonomy": {
+    "unit_anomaly_missed": 1
+  },
+  "badcase_count": 1,
+  "badcases": [
+    {
+      "id": "mm_device_reading_015",
+      "category": "device_reading",
+      "error_types": [
+        "unit_anomaly_missed",
+        "expected_code_mismatch"
+      ],
+      "missing_fields": [],
+      "expected_codes": [
+        "UNIT_OR_VALUE_ANOMALY"
+      ],
+      "got_codes": [
+        "LOW_IMAGE_QUALITY"
+      ],
+      "quality": "unreadable",
+      "summary": "电子体温计屏幕显示体温读数为386°C，但标注小数点疑似丢失，数值明显异常。",
+      "latency_ms": 2158.6
+    }
+  ],
+  "passed": true
+}
