@@ -103,3 +103,50 @@ class HealthResponse(_StrictModel):
 class ReadinessResponse(_StrictModel):
     ready: bool
     rag_initialized: bool
+
+
+class MemoryConsentResponse(_StrictModel):
+    user_id: str
+    memory_enabled: bool
+    allow_profile: bool
+    allow_health_context: bool
+    allow_goals: bool
+    allow_episodes: bool
+
+
+class MemoryConsentUpdateRequest(_StrictModel):
+    user_id: str = Field(max_length=128)
+    memory_enabled: bool | None = None
+    allow_profile: bool | None = None
+    allow_health_context: bool | None = None
+    allow_goals: bool | None = None
+    allow_episodes: bool | None = None
+
+    @field_validator("user_id", mode="before")
+    @classmethod
+    def normalize_uid(cls, value: object) -> str:
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("user_id must be a non-blank string")
+        return value.strip()
+
+
+class MemoryRecordItem(_StrictModel):
+    memory_id: str
+    memory_type: str
+    key: str
+    value: str
+    source_type: str
+    sensitivity: str
+    status: str
+    updated_at: str = ""
+
+
+class MemoryListResponse(_StrictModel):
+    user_id: str
+    memory_enabled: bool
+    records: list[MemoryRecordItem]
+
+
+class MemoryDeleteResponse(_StrictModel):
+    user_id: str
+    deleted: bool

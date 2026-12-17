@@ -90,7 +90,10 @@ function Exchange({ turn, chat, openVisit }: {
         <TriangleAlert size={18}/>
         <span>{error.code === "NETWORK_ERROR" ? "问答服务暂时无法连接，请稍后再试。" : error.message}</span>
         <button disabled={chat.busy} onClick={() => chat.send(turn.message)}><RotateCcw size={15}/>重试</button>
-      </div> : <div className="pending" role="status"><LoaderCircle size={17}/>正在整理回答…</div>}
+      </div> : <div className="pending-wrap">
+        {chat.streamPreview[turn.id] && <div className="prose-answer">{chat.streamPreview[turn.id]}</div>}
+        <div className="pending" role="status"><LoaderCircle size={17}/>{chat.streamStage[turn.id] || "正在整理回答…"}</div>
+      </div>}
     </div>
   </article>;
 }

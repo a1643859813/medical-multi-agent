@@ -132,6 +132,79 @@ export async function postChat(input: ChatRequest, signal: AbortSignal): Promise
   return data;
 }
 
+export interface StreamHandlers {
+  onStage?: (stage: string, label: string) => void;
+  onDelta?: (text: string) => void;
+}
+
+export async function postChatStream(
+  input: ChatRequest,
+  signal: AbortSignal,
+  handlers: StreamHandlers = {},
+): Promise<ChatResponse> {
+  const resp = await fetch("/v1/chat/stream", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
+    body: JSON.stringify(payload(input)),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(120_000)]),
+  });
+  const headerId = resp.headers.get("X-Request-ID");
+  if (!resp.ok) {
+    const errData: unknown = await resp.json().catch(() => null);
+    throw apiError(resp.status, errData, headerId);
+  }
+  if (!resp.body) {
+    return postChat(input, signal);
+  }
+  const reader = resp.body.getReader();
+  const decoder = new TextDecoder("utf-8");
+  let buffer = "";
+  let finalResponse: ChatResponse | null = null;
+
+  function processBlock(block: string) {
+    const lines = block.split(/\r?\n/);
+    let eventName = "message";
+    const dataLines: string[] = [];
+    for (const line of lines) {
+      if (line.startsWith("event:")) eventName = line.slice(6).trim();
+      else if (line.startsWith("data:")) dataLines.push(line.slice(5).trim());
+    }
+    if (!dataLines.length) return;
+    let parsed: unknown;
+    try { parsed = JSON.parse(dataLines.join("\n")); }
+    catch { return; }
+    if (eventName === "stage" && isObject(parsed)) {
+      handlers.onStage?.(String(parsed.stage ?? ""), String(parsed.label ?? ""));
+    } else if (eventName === "delta" && isObject(parsed) && typeof parsed.text === "string") {
+      handlers.onDelta?.(parsed.text);
+    } else if (eventName === "done" && isChat(parsed)) {
+      finalResponse = parsed;
+    } else if (eventName === "error" && isObject(parsed)) {
+      throw new ChatError(
+        String(parsed.code ?? "STREAM_ERROR"),
+        String(parsed.message ?? "流式响应中断，请稍后重试。"),
+        String(parsed.request_id ?? headerId ?? ""),
+      );
+    }
+  }
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const parts = buffer.split(/\r?\n\r?\n/);
+    buffer = parts.pop() ?? "";
+    for (const part of parts) {
+      if (part.trim()) processBlock(part);
+    }
+  }
+  if (buffer.trim()) processBlock(buffer);
+  if (!finalResponse) {
+    throw new ChatError("INVALID_RESPONSE", "流式响应未返回完整结果，请重试。", headerId || "");
+  }
+  return finalResponse;
+}
+
 export async function postMultimodalChat(
   input: MultimodalChatRequest,
   signal: AbortSignal,

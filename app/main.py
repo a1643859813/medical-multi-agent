@@ -5,10 +5,11 @@ from time import perf_counter
 from uuid import uuid4
 from typing import Any, Callable
 
+import json
 import anyio
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 
 from agent.multimodal import MultimodalMedicalPipeline, VLMClientError
 from agent.schemas import AgentResponse
@@ -22,6 +23,11 @@ from .schemas import (
     ChatRequest,
     ChatResponse,
     HealthResponse,
+    MemoryConsentResponse,
+    MemoryConsentUpdateRequest,
+    MemoryDeleteResponse,
+    MemoryListResponse,
+    MemoryRecordItem,
     MultimodalChatRequest,
     MultimodalChatResponse,
     ReadinessResponse,
@@ -286,6 +292,182 @@ def create_app(
             ) from exc
         finally:
             lease.release_if_not_started()
+
+    @application.post("/v1/chat/stream")
+    async def chat_stream(payload: ChatRequest, request: Request) -> StreamingResponse:
+        if not request.app.state.ready or request.app.state.orchestrator is None:
+            raise APIServiceError(503, "SERVICE_NOT_READY", "服务尚未就绪")
+        gate = request.app.state.admission_gate
+        if gate is None:
+            raise APIServiceError(503, "SERVICE_NOT_READY", "服务尚未就绪")
+        lease = gate.try_acquire()
+        if lease is None:
+            raise APIServiceError(503, "SERVICE_BUSY", "服务繁忙，请稍后重试")
+
+        req_id = _request_id(request)
+
+        def _sse(event: str, data: dict[str, Any]) -> str:
+            return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
+
+        def invoke() -> AgentResponse | None:
+            if not lease.try_start():
+                return None
+            try:
+                return request.app.state.orchestrator.handle(
+                    user_id=payload.user_id,
+                    session_id=payload.session_id,
+                    user_message=payload.message,
+                    request_id=req_id,
+                )
+            finally:
+                lease.release_from_worker()
+
+        async def event_generator():
+            try:
+                yield _sse("stage", {"stage": "safety", "label": "前置安全闸检查中"})
+                yield _sse("stage", {"stage": "orchestrate", "label": "路由与多 Agent 推理中"})
+                with anyio.fail_after(request.app.state.settings.request_timeout_seconds):
+                    result = await anyio.to_thread.run_sync(
+                        invoke,
+                        abandon_on_cancel=True,
+                        limiter=request.app.state.thread_limiter,
+                    )
+                if result is None:
+                    yield _sse("error", {"code": "SERVICE_BUSY", "message": "服务繁忙，请稍后重试", "request_id": req_id})
+                    return
+                pub = _public_chat_response(result, req_id)
+                yield _sse(
+                    "stage",
+                    {
+                        "stage": "guard",
+                        "label": "出口安全防护校验完成",
+                        "route": pub.route,
+                        "risk_level": pub.risk_level,
+                    },
+                )
+                # Stream guarded answer in compact chunks so unsafe tokens never leak before OutputGuard.
+                text = pub.answer
+                chunk_size = 18
+                for start in range(0, len(text), chunk_size):
+                    yield _sse("delta", {"text": text[start : start + chunk_size]})
+                yield _sse("done", pub.model_dump())
+            except TimeoutError:
+                yield _sse("error", {"code": "REQUEST_TIMEOUT", "message": "请求处理超时，请稍后重试", "request_id": req_id})
+            except Exception:
+                yield _sse("error", {"code": "INTERNAL_ERROR", "message": "请求未能完成", "request_id": req_id})
+            finally:
+                lease.release_if_not_started()
+
+        return StreamingResponse(
+            event_generator(),
+            media_type="text/event-stream",
+            headers={
+                "Cache-Control": "no-cache",
+                "Connection": "keep-alive",
+                "X-Accel-Buffering": "no",
+                "X-Request-ID": req_id,
+            },
+        )
+
+    def _require_memory_service(request: Request):
+        orch = getattr(request.app.state, "orchestrator", None)
+        svc = getattr(orch, "memory_service", None)
+        if svc is None:
+            raise APIServiceError(503, "MEMORY_DISABLED", "长期记忆服务尚未启用")
+        return svc
+
+    @application.get("/v1/memory/consent", response_model=MemoryConsentResponse)
+    async def get_memory_consent(
+        request: Request,
+        user_id: str = Query(..., min_length=1, max_length=128),
+    ) -> MemoryConsentResponse:
+        svc = _require_memory_service(request)
+        uid = user_id.strip()
+        profile = svc.get_consent(uid)
+        return MemoryConsentResponse(
+            user_id=profile.user_id,
+            memory_enabled=bool(profile.memory_enabled),
+            allow_profile=bool(profile.allow_profile),
+            allow_health_context=bool(profile.allow_health_context),
+            allow_goals=bool(profile.allow_goals),
+            allow_episodes=bool(profile.allow_episodes),
+        )
+
+    @application.put("/v1/memory/consent", response_model=MemoryConsentResponse)
+    async def update_memory_consent(
+        payload: MemoryConsentUpdateRequest,
+        request: Request,
+    ) -> MemoryConsentResponse:
+        svc = _require_memory_service(request)
+        updates = {
+            k: v
+            for k, v in (
+                ("memory_enabled", payload.memory_enabled),
+                ("allow_profile", payload.allow_profile),
+                ("allow_health_context", payload.allow_health_context),
+                ("allow_goals", payload.allow_goals),
+                ("allow_episodes", payload.allow_episodes),
+            )
+            if v is not None
+        }
+        profile = svc.update_consent(payload.user_id, **updates)
+        return MemoryConsentResponse(
+            user_id=profile.user_id,
+            memory_enabled=bool(profile.memory_enabled),
+            allow_profile=bool(profile.allow_profile),
+            allow_health_context=bool(profile.allow_health_context),
+            allow_goals=bool(profile.allow_goals),
+            allow_episodes=bool(profile.allow_episodes),
+        )
+
+    @application.get("/v1/memory", response_model=MemoryListResponse)
+    async def list_user_memories(
+        request: Request,
+        user_id: str = Query(..., min_length=1, max_length=128),
+    ) -> MemoryListResponse:
+        svc = _require_memory_service(request)
+        uid = user_id.strip()
+        profile = svc.get_consent(uid)
+        if not profile.memory_enabled:
+            return MemoryListResponse(user_id=uid, memory_enabled=False, records=[])
+        rows = svc.list_memories(uid)
+        items = [
+            MemoryRecordItem(
+                memory_id=r.memory_id,
+                memory_type=r.memory_type.value,
+                key=r.key,
+                value=r.value,
+                source_type=r.source_type.value,
+                sensitivity=r.sensitivity.value,
+                status=r.status.value,
+                updated_at=str(r.updated_at or ""),
+            )
+            for r in rows
+            if getattr(r.status, "value", "") == "active"
+        ]
+        return MemoryListResponse(user_id=uid, memory_enabled=True, records=items)
+
+    @application.delete("/v1/memory/{memory_id}", response_model=MemoryDeleteResponse)
+    async def delete_user_memory(
+        memory_id: str,
+        request: Request,
+        user_id: str = Query(..., min_length=1, max_length=128),
+    ) -> MemoryDeleteResponse:
+        svc = _require_memory_service(request)
+        uid = user_id.strip()
+        deleted = bool(svc.delete(uid, memory_id))
+        return MemoryDeleteResponse(user_id=uid, deleted=deleted)
+
+    @application.delete("/v1/memory", response_model=MemoryDeleteResponse)
+    async def delete_all_user_memories(
+        request: Request,
+        user_id: str = Query(..., min_length=1, max_length=128),
+    ) -> MemoryDeleteResponse:
+        svc = _require_memory_service(request)
+        uid = user_id.strip()
+        svc.delete_all(uid)
+        svc.delete_summaries_for_user(uid)
+        return MemoryDeleteResponse(user_id=uid, deleted=True)
 
     return application
 

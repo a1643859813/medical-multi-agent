@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { failureOf, payload, postChat, postMultimodalChat, type ImageAttachment, type Mode } from "../api";
+import { failureOf, payload, postChat, postChatStream, postMultimodalChat, type ImageAttachment, type Mode } from "../api";
 import { interrupted, type Turn } from "../store";
 import { conversationTitle, emptyChat, keyFor, loadLibrary, previewMultimodalReply, previewReply, removeChat, type Visit } from "./data";
 
 // Each source has its own library, conversation IDs, controller set and draft buffer.
-export function useConversations(mode: Mode) {
+export function useConversations(mode: Mode, options: { stream?: boolean } = {}) {
+  const useStream = Boolean(options.stream);
   const [{ data, writable }] = useState(() => loadLibrary(mode));
   const [library, setLibrary] = useState(data);
   const { active, sessions } = library;
   const current = sessions.find(s => s.id === active)!;
   const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [streamStage, setStreamStage] = useState<Record<string, string>>({});
+  const [streamPreview, setStreamPreview] = useState<Record<string, string>>({});
   const [notSaved, setNotSaved] = useState(!writable);
   const running = useRef(new Map<string, AbortController>());
   const busy = current.turns.some(t => !t.response && !t.error);
@@ -88,6 +91,18 @@ export function useConversations(mode: Mode) {
           : await previewMultimodalReply(input.message, attachment, controller.signal);
         const { visual_extraction, ...chatResp } = mmResp;
         result = { response: chatResp, visual: visual_extraction };
+      } else if (mode === "live" && useStream) {
+        let acc = "";
+        const response = await postChatStream(input, controller.signal, {
+          onStage: (_stage, label) => {
+            if (label) setStreamStage(prev => ({ ...prev, [turn.id]: label }));
+          },
+          onDelta: chunk => {
+            acc += chunk;
+            setStreamPreview(prev => ({ ...prev, [turn.id]: acc }));
+          },
+        });
+        result = { response };
       } else {
         const response = mode === "live" ? await postChat(input, controller.signal) :
           await previewReply(input.message, controller.signal);
@@ -98,12 +113,14 @@ export function useConversations(mode: Mode) {
     }
     if (running.current.get(active) !== controller) return;
     running.current.delete(active);
+    setStreamStage(prev => { const n = { ...prev }; delete n[turn.id]; return n; });
+    setStreamPreview(prev => { const n = { ...prev }; delete n[turn.id]; return n; });
     setLibrary(l => ({ ...l, sessions: l.sessions.map(s => s.id !== active ? s : {
       ...s, turns: s.turns.map(t => t.id === turn.id ? { ...turn, ...result } : t),
     }) }));
   }
 
-  return { library, current, mode, busy, notSaved, select, start, remove, toggle, changeCard, send,
+  return { library, current, mode, busy, notSaved, streamStage, streamPreview, select, start, remove, toggle, changeCard, send,
     stop: () => running.current.get(active)?.abort(),
     draft: drafts[active] ?? "",
     write: (value: string) => setDrafts(d => ({ ...d, [active]: value })),

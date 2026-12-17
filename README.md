@@ -173,6 +173,13 @@ python -B evaluation/multimodal_eval.py --mode offline
 python -B evaluation/multimodal_eval.py --mode live --model qwen3-omni-flash
 ```
 
+### MCP Server、SSE 流式与长期记忆 API
+
+- **MCP 标准协议服务（JSON-RPC 2.0 stdio）**：零额外 SDK 依赖，直接运行 `python -m mcp_server.server`，向 Claude Desktop / Cursor / Antigravity / ADK 暴露 4 个确定性工具（`check_safety_redflags`、`lookup_icd10_candidates`、`evaluate_multimodal_consistency`、`compress_medical_history`）。
+- **SSE 安全流式问答**：`POST /v1/chat/stream`（沿用严格 3 字段 `ChatRequest`），先推送实时阶段事件（`safety → orchestrate → guard`），通过出口安全防护后再分段流式推送 `delta` 与最终 `done` 载荷（避免未校验文本中途泄露）。
+- **长期记忆控制 API（默认 opt-in）**：提供 `GET/PUT /v1/memory/consent`、`GET /v1/memory`、`DELETE /v1/memory/{memory_id}`、`DELETE /v1/memory`；支持 5 类结构化临床槽位（`allergy / chronic_condition / medication / vitals / population`）冲突覆写与否定清除，并在注入上下文时自动剥离 `[n]` 标记防止冒充 RAG 权威引用。
+- **单卡 24G VLM QLoRA 微调套件**：见 [training/vlm_qlora/README.md](training/vlm_qlora/README.md)（含 106 例 `ms-swift` / `LLaMA-Factory` 数据生成脚本、4-bit QLoRA 训练脚本及 Base vs QLoRA A/B 报告工具）。
+
 ### 完整服务
 
 需要 OpenAI 兼容的模型端点（vLLM / SGLang 均可）：
@@ -222,6 +229,9 @@ agent/                       编排核心
   ├─ multimodal/             视觉结构化抽取（VLM 客户端）与确定性跨模态安全护栏
   ├─ harness/                YAML 能力边界加载与校验
   └─ tooling/                工具定义与执行
+mcp_server/                  MCP (JSON-RPC 2.0 stdio) 标准工具服务端
+training/vlm_qlora/          单卡 24G Qwen2.5-VL-7B QLoRA 微调与 A/B 对比套件
+frontend/                    React + Vite 双入口前端（/ 患者版 + /workbench 工作台）
 rag/                         检索层：切分、向量化、召回、重排
 tools/icd10/                 ICD-10 加载与检索
 config/                      运行配置

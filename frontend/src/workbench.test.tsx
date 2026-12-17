@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { analyze, pipeline, routeName } from "./analysis";
 import { Answer } from "./Answer";
-import { failureOf, isChat, payload, postChat, probe } from "./api";
+import { failureOf, isChat, payload, postChat, postChatStream, probe } from "./api";
 import { simulate, scenarios } from "./mock";
 import { createSession, restore } from "./store";
 
@@ -45,6 +45,34 @@ describe("minimal API", () => {
   it("rejects malformed successful responses", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ answer: "incomplete" })));
     await expect(postChat(input, signal())).rejects.toMatchObject({ code: "INVALID_RESPONSE" });
+  });
+  it("parses SSE stage, delta, and done events from /v1/chat/stream", async () => {
+    const out = simulate("什么是高血压？");
+    const sseBody = [
+      `event: stage\ndata: ${JSON.stringify({ stage: "safety", label: "前置安全闸检查中" })}\n\n`,
+      `event: delta\ndata: ${JSON.stringify({ text: "高血压是指" })}\n\n`,
+      `event: delta\ndata: ${JSON.stringify({ text: "动脉血压偏高。" })}\n\n`,
+      `event: done\ndata: ${JSON.stringify(out)}\n\n`,
+    ].join("");
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode(sseBody));
+        controller.close();
+      },
+    });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(stream, {
+      status: 200,
+      headers: { "Content-Type": "text/event-stream" },
+    })));
+    const stages: string[] = [];
+    const deltas: string[] = [];
+    const result = await postChatStream(input, signal(), {
+      onStage: (_s, label) => stages.push(label),
+      onDelta: chunk => deltas.push(chunk),
+    });
+    expect(stages).toEqual(["前置安全闸检查中"]);
+    expect(deltas.join("")).toBe("高血压是指动脉血压偏高。");
+    expect(result).toEqual(out);
   });
   it.each([[true, false], [true, true], [false, null]] as const)(
     "distinguishes readiness %s from RAG %s", async (ready, rag) => {
