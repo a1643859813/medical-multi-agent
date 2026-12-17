@@ -276,6 +276,7 @@ class EvidenceRAGSkill:
                     build,
                     hits,
                     initial_max_chars=PROMPT_EVIDENCE_BLOCK_CHARS,
+                    requested_max_tokens=getattr(self.model_client, "max_tokens", None),
                 )
                 messages, context = fit.messages, fit.rag_context
                 hits = fit.kept_hits

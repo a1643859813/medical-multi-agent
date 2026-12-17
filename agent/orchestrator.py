@@ -131,6 +131,7 @@ class MedicalAgentOrchestrator:
         self.memory_service = memory_service
         self.summarizer = summarizer
         self.summary_threshold_turns = summary_threshold_turns
+        self._session_summaries: dict[tuple[str, str], str] = {}
         if supervisor is not None and supervisor_legacy_medical_qa_skill is not None:
             try:
                 supervisor.legacy_medical_qa_skill = supervisor_legacy_medical_qa_skill
@@ -497,16 +498,14 @@ class MedicalAgentOrchestrator:
     ) -> str | None:
         """Optionally compress long history into a rolling summary.
 
-        This is a no-op unless BOTH a summarizer and a memory service are
-        configured AND the history exceeds ``summary_threshold_turns``. The
-        summary is read/written through the memory service, which enforces the
-        opt-in consent gate, so unauthorized users never trigger persistence.
-        Returns the summary text (or ``None``) for injection as context; the
-        ``history`` list is trimmed in place to the recent window.
+        Works both with a consent-gated ``memory_service`` (persisted across
+        restarts when the user has opted in) and standalone in-session when
+        ``memory_service`` is not configured. Returns the summary text (or
+        ``None``) for injection as context; the ``history`` list is trimmed in
+        place to the recent verbatim window.
         """
         if (
             self.summarizer is None
-            or self.memory_service is None
             or self.summary_threshold_turns is None
         ):
             return None
@@ -514,14 +513,24 @@ class MedicalAgentOrchestrator:
             user_turns = sum(1 for m in history if m.role is MessageRole.USER)
             if user_turns <= self.summary_threshold_turns:
                 return None
-            previous = self.memory_service.get_summary(user_id, session_id)
-            previous_text = (previous or {}).get("summary", "") if isinstance(previous, dict) else (previous or "")
+            if self.memory_service is not None:
+                previous = self.memory_service.get_summary(user_id, session_id)
+                previous_text = (
+                    (previous or {}).get("summary", "")
+                    if isinstance(previous, dict)
+                    else (previous or "")
+                )
+            else:
+                previous_text = self._session_summaries.get((user_id, session_id), "")
             result = self.summarizer.summarize(history, previous_summary=previous_text)
             # Trim the history in place to the recent verbatim window.
             history[:] = result.recent_messages
-            self.memory_service.upsert_summary(
-                user_id, session_id, result.summary, result.compressed_turn_count
-            )
+            if self.memory_service is not None:
+                self.memory_service.upsert_summary(
+                    user_id, session_id, result.summary, result.compressed_turn_count
+                )
+            else:
+                self._session_summaries[(user_id, session_id)] = result.summary
             trace.add_event("history_summarized")
             return result.summary
         except Exception:

@@ -243,6 +243,7 @@ class MedicalQASkill:
                         build,
                         bounded_hits,
                         initial_max_chars=PROMPT_EVIDENCE_BLOCK_CHARS,
+                        requested_max_tokens=getattr(self.model_client, "max_tokens", None),
                     )
                     messages, rag_context = fit.messages, fit.rag_context
                     bounded_hits = fit.kept_hits

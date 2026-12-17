@@ -208,10 +208,13 @@ def create_application_runtime(
         model_client, retriever=retriever, icd10_index=icd10_index
     ).build(harness_config)
     session_store = _build_session_store(selected.session, project_root)
-    summarizer = None
-    if selected.session.summary_threshold_turns is not None:
-        from agent.memory.summarizer import ConversationSummarizer
-        summarizer = ConversationSummarizer(recent_turns=4)
+    summary_threshold_turns = (
+        selected.session.summary_threshold_turns
+        if selected.session.summary_threshold_turns is not None
+        else 6
+    )
+    from agent.memory.summarizer import ConversationSummarizer
+    summarizer = ConversationSummarizer(recent_turns=4)
     orchestrator = MedicalAgentOrchestrator(
         router=LLMMedicalRouter(model_client, RuleBasedMedicalRouter()),
         safety_checker=MedicalSafetyChecker(),
@@ -226,7 +229,7 @@ def create_application_runtime(
         supervisor_icd10_index=icd10_index,
         memory_service=harness_runtime.memory_service,
         summarizer=summarizer,
-        summary_threshold_turns=selected.session.summary_threshold_turns,
+        summary_threshold_turns=summary_threshold_turns,
     )
     # Keep the legacy inspection attribute identical to the raw retriever;
     # the already-injected Supervisor and Skill dependencies retain the
