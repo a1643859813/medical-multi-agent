@@ -9,6 +9,8 @@
 # ============================================================
 data/*
 !data/icd10/
+training/vlm_qlora/data/
+output/
 checkpoints/
 *.safetensors
 *.bin
