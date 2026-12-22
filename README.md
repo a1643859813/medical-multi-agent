@@ -137,11 +137,22 @@ Agent 是**薄适配器**：检查路由是否在授权范围内 → 从注册�
   2. **离线哈希向量无真实语义与缩写表征**：第 5 例（`htest_016` `DILI/RUCAM`）因离线哈希编码器不编码英文缩写，将正例压至 Dense 第 16 位，拖累融合排名。
   3. **口语/同义改写暴露 BM25 词汇鸿沟**：切到口语改写集后 BM25 `Chunk Hit@1` 从 `100%` 跌至 `66.7%`（如“老糖友脚烂发黑怎么分轻重”漏掉 `Wagner`），需在真实神经向量索引上验证 Hybrid 互补收益。
 
-#### 2. 外部真实向量索引（实验室 `core39` 2,605 片 FAISS，待实验室实测回填）
+#### 2. 外部真实向量索引实测基线（实验室 `core39` 2,605 片 `text-embedding-v4` FAISS，RRF `k=60` 未调参）
 
-- 复现脚本：`bash scripts/run_lab_core39_hybrid_ab.sh`
-- 评测集：① `evaluation/datasets/chunking_core39_cases.jsonl`（88 题正式集，`--cache-only` 零 API 成本）；② `evaluation/datasets/core39_colloquial_eval.jsonl`（30 题语义改写/同义词/口语化 + 无答案题）。
-- 当前状态：**本机无 gitignored 的 `data/rag/index/embedding_v4_core39_faiss`，尚未在实验室运行**；运行后结果将独立归档至 `evaluation/results/agent_upgrade_v1/core39_{formal88,colloquial30}/`。
+- 复现脚本：`bash scripts/run_lab_core39_hybrid_ab.sh`（原始基线完整归档见 [core39_baseline_summary.md](evaluation/results/agent_upgrade_v1/core39_baseline_summary.md)）
+- 评测环境：实验室本地 `embedding_v4_core39_faiss`（2,605 chunks，39 份临床指南）+ 百炼 `text-embedding-v4` SQLite 缓存（`formal88` 0 API 调用；`colloquial30` 新增 30 条实时向量化后入缓存）。
+
+| 真实 `core39` 题集 | 题型特征 | A. Dense Only (`text-embedding-v4`) | B. BM25 Only | C. Hybrid RRF (`k=60`) |
+|---|---|---:|---:|---:|
+| **`pilot30` (`n=30`)** | 规范临床医学提问 | Hit@1 **70.0%** (21/30) / MRR@3 **0.750**<br>Recall@5 **0.867** / 误拒 **3.3%** | Hit@1 **83.3%** (25/30) / MRR@3 **0.856**<br>Recall@5 **0.933** / 误拒 **0.0%** | Hit@1 **83.3%** (25/30) / MRR@3 **0.850**<br>Recall@5 **0.900** / 误拒 **0.0%** |
+| **`colloquial30` (`n=24+6`)** | 患者口语/同义改写 + 6 无答案 | Hit@1 **66.7%** (16/24) / MRR@3 **0.715**<br>Recall@5 **0.833** / 无答案拒答 **100% (6/6)**<br>有答案误拒 **16.7% (4/24)** | Hit@1 **33.3%** (8/24) / MRR@3 **0.417**<br>Recall@5 **0.667** / 无答案拒答 **0.0% (0/6)**<br>有答案误拒 **0.0% (0/24)** | Hit@1 **62.5%** (15/24) / MRR@3 **0.681**<br>Recall@5 **0.833** / 无答案拒答 **33.3% (2/6)**<br>有答案误拒 **0.0% (0/24)** |
+| **`cov58` (`n=58`)** | 原文双引号精确子串覆盖 | Hit@1 **15.5%** (9/58) / MRR@3 **0.325**<br>Recall@5 **0.690** / 误拒 **0.0%** | Hit@1 **74.1%** (43/58) / MRR@3 **0.750**<br>Recall@5 **0.759** / 误拒 **0.0%** | Hit@1 **46.6%** (27/58) / MRR@3 **0.586**<br>Recall@5 **0.741** / 误拒 **0.0%** |
+| **`formal88` (`n=88`)** | `pilot30 + cov58` 合并 | Hit@1 **34.1%** (30/88) / MRR@3 **0.470**<br>Recall@5 **0.750** / 误拒 **1.1%** | Hit@1 **77.3%** (68/88) / MRR@3 **0.786**<br>Recall@5 **0.818** / 误拒 **0.0%** | Hit@1 **59.1%** (52/88) / MRR@3 **0.676**<br>Recall@5 **0.796** / 误拒 **0.0%** |
+
+- **真实索引负结果与工程归因（保留原始基线，不改 `k=60`）**：
+  1. **混合检索跨题型综合最优**：标准 RRF (`k=60`) 在 `pilot30` 追平 BM25（比纯 Dense **+13.3pp**），在 `colloquial30` 比纯 BM25 **+29.2pp Hit@1 / +16.7pp Recall@5** 且将纯 Dense 的 **16.7%** 误拒压至 **0%**，缓存命中后 P50 仅 **4.99 ms**。
+  2. **BM25 跨语料规模拒答阈值漂移（负结果）**：36 片离线 Dev 标定的 `min_bm25_score=10.0` 迁移到 2,605 片 `core39` 后因 IDF 随 $\log(N)$ 放大失效，导致 `colloquial30` 上 BM25 无答案拒答跌至 **0/6**、Hybrid 跌至 **2/6**，而尺度不变的 Dense 余弦相似度仍保持 **6/6 (100%)**。
+  3. **纯 Dense 口语误拒（`4/24`）与切片边界漏检（`chunk_ret_004/011`）**：口语提问避开指南专有名词触发严格 `overlap>=2` 误拒；`LDL-C` 与 `HBV DNA` 两例三路全漏，归因于切片边界切散双证据词。
 
 ### 多模态视觉感知与跨模态安全护栏（100 例评测 + VL vs Omni 实测 A/B）
 
