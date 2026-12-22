@@ -1,0 +1,36 @@
+{"case_id":"htest_001","split":"test","category":"numeric_unit","query":"非同日三次测血压达到140/90mmHg是否符合高血压诊断？","answerable":true,"expected_chunk_ids":["c_htn_diag"],"expected_doc_ids":["doc_htn_2024"]}
+{"case_id":"htest_002","split":"test","category":"numeric_unit","query":"合并慢肾病的高血压患者血压最好降到130/80mmHg以下吗？","answerable":true,"expected_chunk_ids":["c_htn_target"],"expected_doc_ids":["doc_htn_2024"]}
+{"case_id":"htest_003","split":"test","category":"drug","query":"氨氯地平5mg/d属于哪类一线降压药，怀孕时能吃ACEI吗？","answerable":true,"expected_chunk_ids":["c_htn_drug"],"expected_doc_ids":["doc_htn_2024"]}
+{"case_id":"htest_004","split":"test","category":"acronym","query":"极高危心血管人群LDL-C低于1.8mmol/L同时降幅要求多少？","answerable":true,"expected_chunk_ids":["c_lipid_ldlc"],"expected_doc_ids":["doc_lipid_2023"]}
+{"case_id":"htest_005","split":"test","category":"semantic","query":"血脂异常危险分层分哪几个等级，依据是什么？","answerable":true,"expected_chunk_ids":["c_lipid_strat"],"expected_doc_ids":["doc_lipid_2023"]}
+{"case_id":"htest_006","split":"test","category":"drug","query":"阿托伐他汀20mg/d不达标时可以联合依折麦布或PCSK9抑制剂吗？","answerable":true,"expected_chunk_ids":["c_lipid_statin"],"expected_doc_ids":["doc_lipid_2023"]}
+{"case_id":"htest_007","split":"test","category":"numeric_unit","query":"成年2型糖尿病空腹血糖4.4~7.0mmol/L和HbA1c<7.0%是常规目标吗？","answerable":true,"expected_chunk_ids":["c_dm_hba1c"],"expected_doc_ids":["doc_dm_2024"]}
+{"case_id":"htest_008","split":"test","category":"numeric_unit","query":"eGFR<30ml/min时还能继续服用二甲双胍吗？","answerable":true,"expected_chunk_ids":["c_dm_metformin"],"expected_doc_ids":["doc_dm_2024"]}
+{"case_id":"htest_009","split":"test","category":"acronym","query":"合并心衰的糖尿病患者推荐优先联用SGLT2i还是GLP-1RA？","answerable":true,"expected_chunk_ids":["c_dm_sglt2"],"expected_doc_ids":["doc_dm_2024"]}
+{"case_id":"htest_010","split":"test","category":"acronym","query":"糖尿病足深部感染伴骨髓炎对应Wagner分级第几级？","answerable":true,"expected_chunk_ids":["c_df_wagner"],"expected_doc_ids":["doc_df_2022"]}
+{"case_id":"htest_011","split":"test","category":"numeric_unit","query":"糖尿病足每年筛查为什么要做10g尼龙丝感觉检查？","answerable":true,"expected_chunk_ids":["c_df_screen"],"expected_doc_ids":["doc_df_2022"]}
+{"case_id":"htest_012","split":"test","category":"drug","query":"流感发病超过48小时的重症患者还能启用奥司他韦吗？","answerable":true,"expected_chunk_ids":["c_flu_oseltamivir"],"expected_doc_ids":["doc_flu_2024"]}
+{"case_id":"htest_013","split":"test","category":"numeric_unit","query":"BMI≥30的肥胖者和65岁以上老人属于流感重症高危人群吗？","answerable":true,"expected_chunk_ids":["c_flu_highrisk"],"expected_doc_ids":["doc_flu_2024"]}
+{"case_id":"htest_014","split":"test","category":"acronym","query":"乙肝肝硬化患者ALT正常但HBV DNA可检出需要抗病毒吗？","answerable":true,"expected_chunk_ids":["c_hbv_dna"],"expected_doc_ids":["doc_hbv_2022"]}
+{"case_id":"htest_015","split":"test","category":"acronym","query":"慢乙肝一线口服抗病毒药ETV、TDF和TAF分别指什么药？","answerable":true,"expected_chunk_ids":["c_hbv_drug"],"expected_doc_ids":["doc_hbv_2022"]}
+{"case_id":"htest_016","split":"test","category":"acronym","query":"怀疑DILI时RUCAM量表主要评估哪些维度？","answerable":true,"expected_chunk_ids":["c_dili_rucam"],"expected_doc_ids":["doc_dili_2024"]}
+{"case_id":"htest_017","split":"test","category":"semantic","query":"药物性肝损伤什么情况下符合Hy法则需要立即停药？","answerable":true,"expected_chunk_ids":["c_dili_stop"],"expected_doc_ids":["doc_dili_2024"]}
+{"case_id":"htest_018","split":"test","category":"numeric_unit","query":"慢性肾脏病限盐每天不超过5g对应多少钠摄入？","answerable":true,"expected_chunk_ids":["c_ckd_sodium"],"expected_doc_ids":["doc_ckd_2024"]}
+{"case_id":"htest_019","split":"test","category":"numeric_unit","query":"非透析慢肾病3~5期低蛋白饮食0.6~0.8g/kg/d中优质蛋白占多少？","answerable":true,"expected_chunk_ids":["c_ckd_protein"],"expected_doc_ids":["doc_ckd_2024"]}
+{"case_id":"htest_020","split":"test","category":"drug","query":"缺血性脑卒中二级预防阿司匹林100mg/d和氯吡格雷75mg/d怎么定位？","answerable":true,"expected_chunk_ids":["c_stroke_secprev"],"expected_doc_ids":["doc_stroke_2021"]}
+{"case_id":"htest_021","split":"test","category":"acronym","query":"脑卒中康复评定用到的NIHSS和Barthel指数分别评估什么？","answerable":true,"expected_chunk_ids":["c_stroke_rehab"],"expected_doc_ids":["doc_stroke_2021"]}
+{"case_id":"htest_022","split":"test","category":"acronym","query":"哮喘患者按需用布地奈德福莫特罗替代单用SABA是GINA 2025建议吗？","answerable":true,"expected_chunk_ids":["c_asthma_ics"],"expected_doc_ids":["doc_asthma_2025"]}
+{"case_id":"htest_023","split":"test","category":"drug","query":"合并痛风石的患者血尿酸目标低于300μmol/L，常用别嘌醇还是秋水仙碱？","answerable":true,"expected_chunk_ids":["c_gout_target"],"expected_doc_ids":["doc_gout_2023"]}
+{"case_id":"htest_024","split":"test","category":"drug","query":"8岁以上儿童大环内酯耐药支原体肺炎可以酌情考虑多西环素吗？","answerable":true,"expected_chunk_ids":["c_ped_mpp_diag"],"expected_doc_ids":["doc_ped_mpp_2023"]}
+{"case_id":"htest_025","split":"test","category":"numeric_unit","query":"骨质疏松症一般成人每日推荐元素钙800~1000mg/d并配合什么运动？","answerable":true,"expected_chunk_ids":["c_osteo_diet"],"expected_doc_ids":["doc_osteo_2026"]}
+{"case_id":"htest_026","split":"test","category":"multi_evidence","query":"慢乙肝什么时候启动抗病毒治疗，一线口服药物选哪些？","answerable":true,"expected_chunk_ids":["c_hbv_dna","c_hbv_drug"],"expected_doc_ids":["doc_hbv_2022"]}
+{"case_id":"htest_027","split":"test","category":"multi_evidence","query":"药物性肝损伤DILI怎么用RUCAM评估，什么指征下必须立即停药？","answerable":true,"expected_chunk_ids":["c_dili_rucam","c_dili_stop"],"expected_doc_ids":["doc_dili_2024"]}
+{"case_id":"htest_028","split":"test","category":"multi_evidence","query":"慢性肾脏病膳食中限钠和低蛋白饮食分别有什么具体数值要求？","answerable":true,"expected_chunk_ids":["c_ckd_sodium","c_ckd_protein"],"expected_doc_ids":["doc_ckd_2024"]}
+{"case_id":"htest_029","split":"test","category":"unanswerable","query":"肌萎缩侧索硬化症反义寡核苷酸托夫生鞘内注射的负荷剂量是多少？","answerable":false,"expected_chunk_ids":[],"expected_doc_ids":[]}
+{"case_id":"htest_030","split":"test","category":"unanswerable","query":"质子重离子放疗在葡萄膜黑色素瘤中的布拉格峰剂量分布参数是什么？","answerable":false,"expected_chunk_ids":[],"expected_doc_ids":[]}
+{"case_id":"htest_031","split":"test","category":"unanswerable","query":"核磁共振3.0T超导磁体液氦蒸发率与失超保护阈值标准是多少？","answerable":false,"expected_chunk_ids":[],"expected_doc_ids":[]}
+{"case_id":"htest_032","split":"test","category":"unanswerable","query":"斑马鱼胚胎毒性实验中致畸浓度EC50的OECD标准测定步骤是什么？","answerable":false,"expected_chunk_ids":[],"expected_doc_ids":[]}
+{"case_id":"htest_033","split":"test","category":"unanswerable","query":"航空航天失重条件下眼底视神经鞘直径超声监测阈值是多少？","answerable":false,"expected_chunk_ids":[],"expected_doc_ids":[]}
+{"case_id":"htest_034","split":"test","category":"unanswerable","query":"海洋河豚毒素中毒的体外血液灌流树脂吸附柱孔径规格是什么？","answerable":false,"expected_chunk_ids":[],"expected_doc_ids":[]}
+{"case_id":"htest_035","split":"test","category":"unanswerable","query":"CAR-T细胞制剂制备中慢病毒载体MOI转染滴度放行标准是多少？","answerable":false,"expected_chunk_ids":[],"expected_doc_ids":[]}
+{"case_id":"htest_036","split":"test","category":"unanswerable","query":"深海高压氧舱饱和潜水减压表每10米停留时间如何计算？","answerable":false,"expected_chunk_ids":[],"expected_doc_ids":[]}

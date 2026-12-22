@@ -1,0 +1,24 @@
+{"case_id":"hdev_001","split":"dev","category":"numeric_unit","query":"高血压诊室诊断标准140/90mmHg具体怎么测？","answerable":true,"expected_chunk_ids":["c_htn_diag"],"expected_doc_ids":["doc_htn_2024"]}
+{"case_id":"hdev_002","split":"dev","category":"acronym","query":"血脂管理中LDL-C是什么，极高危目标是多少？","answerable":true,"expected_chunk_ids":["c_lipid_ldlc"],"expected_doc_ids":["doc_lipid_2023"]}
+{"case_id":"hdev_003","split":"dev","category":"acronym","query":"2型糖尿病HbA1c控制目标一般低于多少？","answerable":true,"expected_chunk_ids":["c_dm_hba1c"],"expected_doc_ids":["doc_dm_2024"]}
+{"case_id":"hdev_004","split":"dev","category":"drug","query":"二甲双胍在eGFR低于多少时需要减量或禁用？","answerable":true,"expected_chunk_ids":["c_dm_metformin"],"expected_doc_ids":["doc_dm_2024"]}
+{"case_id":"hdev_005","split":"dev","category":"acronym","query":"糖尿病足Wagner分级法怎么分0到5级？","answerable":true,"expected_chunk_ids":["c_df_wagner"],"expected_doc_ids":["doc_df_2022"]}
+{"case_id":"hdev_006","split":"dev","category":"drug","query":"奥司他韦用于流感抗病毒治疗最佳启动时间是多久？","answerable":true,"expected_chunk_ids":["c_flu_oseltamivir"],"expected_doc_ids":["doc_flu_2024"]}
+{"case_id":"hdev_007","split":"dev","category":"acronym","query":"HBV DNA阳性合并肝硬化要不要抗病毒治疗？","answerable":true,"expected_chunk_ids":["c_hbv_dna"],"expected_doc_ids":["doc_hbv_2022"]}
+{"case_id":"hdev_008","split":"dev","category":"acronym","query":"DILI因果关系评估推荐使用什么量表RUCAM？","answerable":true,"expected_chunk_ids":["c_dili_rucam"],"expected_doc_ids":["doc_dili_2024"]}
+{"case_id":"hdev_009","split":"dev","category":"numeric_unit","query":"慢性肾脏病患者每日食盐和钠摄入应该控制在多少？","answerable":true,"expected_chunk_ids":["c_ckd_sodium"],"expected_doc_ids":["doc_ckd_2024"]}
+{"case_id":"hdev_010","split":"dev","category":"drug","query":"缺血性脑卒中二级预防常用阿司匹林还是氯吡格雷？","answerable":true,"expected_chunk_ids":["c_stroke_secprev"],"expected_doc_ids":["doc_stroke_2021"]}
+{"case_id":"hdev_011","split":"dev","category":"acronym","query":"GINA 2025为什么不推荐单独用SABA治哮喘？","answerable":true,"expected_chunk_ids":["c_asthma_ics"],"expected_doc_ids":["doc_asthma_2025"]}
+{"case_id":"hdev_012","split":"dev","category":"numeric_unit","query":"痛风患者降尿酸目标血尿酸要控制在多少以下？","answerable":true,"expected_chunk_ids":["c_gout_target"],"expected_doc_ids":["doc_gout_2023"]}
+{"case_id":"hdev_013","split":"dev","category":"semantic","query":"妊娠期高血压不能用哪些常用降压药？","answerable":true,"expected_chunk_ids":["c_htn_drug"],"expected_doc_ids":["doc_htn_2024"]}
+{"case_id":"hdev_014","split":"dev","category":"semantic","query":"哪些人感染流感后容易发展成重症？","answerable":true,"expected_chunk_ids":["c_flu_highrisk"],"expected_doc_ids":["doc_flu_2024"]}
+{"case_id":"hdev_015","split":"dev","category":"multi_evidence","query":"高血压的诊断阈值和合并糖尿病时的降压目标分别是什么？","answerable":true,"expected_chunk_ids":["c_htn_diag","c_htn_target"],"expected_doc_ids":["doc_htn_2024"]}
+{"case_id":"hdev_016","split":"dev","category":"multi_evidence","query":"血脂管理中LDL-C目标和初始首选他汀方案是什么？","answerable":true,"expected_chunk_ids":["c_lipid_ldlc","c_lipid_statin"],"expected_doc_ids":["doc_lipid_2023"]}
+{"case_id":"hdev_017","split":"dev","category":"semantic","query":"儿童支原体肺炎首选哪类抗生素？","answerable":true,"expected_chunk_ids":["c_ped_mpp_diag"],"expected_doc_ids":["doc_ped_mpp_2023"]}
+{"case_id":"hdev_018","split":"dev","category":"semantic","query":"骨质疏松症日常钙摄入和运动建议有哪些？","answerable":true,"expected_chunk_ids":["c_osteo_diet"],"expected_doc_ids":["doc_osteo_2026"]}
+{"case_id":"hdev_019","split":"dev","category":"unanswerable","query":"达芬奇Xi手术机器人在前列腺癌根治术中的机械臂扭矩参数是多少？","answerable":false,"expected_chunk_ids":[],"expected_doc_ids":[]}
+{"case_id":"hdev_020","split":"dev","category":"unanswerable","query":"法布雷病特效酶替代疗法阿加糖酶β的静脉滴注速率是多少？","answerable":false,"expected_chunk_ids":[],"expected_doc_ids":[]}
+{"case_id":"hdev_021","split":"dev","category":"unanswerable","query":"宠物犬细小病毒肠炎的单克隆抗体给药方案是什么？","answerable":false,"expected_chunk_ids":[],"expected_doc_ids":[]}
+{"case_id":"hdev_022","split":"dev","category":"unanswerable","query":"量子点荧光探针在脑胶质瘤术中导航的发射波长是多少纳米？","answerable":false,"expected_chunk_ids":[],"expected_doc_ids":[]}
+{"case_id":"hdev_023","split":"dev","category":"unanswerable","query":"2026年火星宇航员微重力环境下骨流失离心机训练协议内容是什么？","answerable":false,"expected_chunk_ids":[],"expected_doc_ids":[]}
+{"case_id":"hdev_024","split":"dev","category":"unanswerable","query":"罕见病戈谢病底物减少疗法艾格司他CYP2D6代谢分型剂量表怎么查？","answerable":false,"expected_chunk_ids":[],"expected_doc_ids":[]}

@@ -30,6 +30,9 @@ def create_retriever(
     embedding_model_path: str | Path,
     device: str = "cpu",
     batch_size: int = 16,
+    *,
+    retrieval_mode: str = "dense",
+    rrf_k: int = 60,
 ) -> Retriever:
     """Load a compatible FAISS index and its explicitly local embedding model."""
 
@@ -67,7 +70,12 @@ def create_retriever(
     )
     if embedder.dimension != manifest.embedding_dimension:
         raise RAGRuntimeError("local embedding model dimension does not match persisted index")
-    return Retriever(embedder, store)
+    return Retriever(
+        embedder,
+        store,
+        retrieval_mode=retrieval_mode,
+        rrf_k=rrf_k,
+    )
 
 
 def create_openai_compatible_retriever(
@@ -84,6 +92,8 @@ def create_openai_compatible_retriever(
     reranker: Reranker | None = None,
     reranker_candidate_k: int = 20,
     cache_only: bool = False,
+    retrieval_mode: str = "dense",
+    rrf_k: int = 60,
 ) -> Retriever:
     """Load a persisted FAISS index backed by an embedding API.
 
@@ -142,4 +152,6 @@ def create_openai_compatible_retriever(
         store,
         reranker=reranker,
         reranker_candidate_k=reranker_candidate_k,
+        retrieval_mode=retrieval_mode,
+        rrf_k=rrf_k,
     )
