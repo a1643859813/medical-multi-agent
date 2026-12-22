@@ -34,6 +34,7 @@ from rag.vector_store import FaissVectorStore, InMemoryVectorStore
 DEFAULT_CORPUS_PATH = PROJECT_ROOT / "evaluation" / "datasets" / "hybrid_retrieval_corpus.jsonl"
 DEFAULT_DEV_PATH = PROJECT_ROOT / "evaluation" / "datasets" / "hybrid_retrieval_dev.jsonl"
 DEFAULT_TEST_PATH = PROJECT_ROOT / "evaluation" / "datasets" / "hybrid_retrieval_test.jsonl"
+DEFAULT_PARAPHRASE_PATH = PROJECT_ROOT / "evaluation" / "datasets" / "hybrid_retrieval_paraphrase_test.jsonl"
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "evaluation" / "results" / "agent_upgrade_v1"
 
 
@@ -403,7 +404,12 @@ def run_offline_evaluation(
     top_k: int = 5,
     output_dir: Path = DEFAULT_OUTPUT_DIR,
 ) -> dict[str, Any]:
-    cases_path = DEFAULT_DEV_PATH if split == "dev" else DEFAULT_TEST_PATH
+    split_map = {
+        "dev": DEFAULT_DEV_PATH,
+        "test": DEFAULT_TEST_PATH,
+        "paraphrase": DEFAULT_PARAPHRASE_PATH,
+    }
+    cases_path = split_map[split]
     cases = _load_jsonl(cases_path)
     retriever = _build_offline_retriever(DEFAULT_CORPUS_PATH, rrf_k=rrf_k)
     corpus_count = retriever.bm25_store.count if retriever.bm25_store else 0
@@ -531,7 +537,7 @@ def run_external_evaluation(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Hybrid RAG (Dense / BM25 / RRF) Evaluator")
     parser.add_argument("--mode", choices=["offline", "external"], default="offline")
-    parser.add_argument("--split", choices=["dev", "test"], default="test")
+    parser.add_argument("--split", choices=["dev", "test", "paraphrase"], default="test")
     parser.add_argument("--index-dir", type=str, default=None)
     parser.add_argument("--cases", type=str, default=None)
     parser.add_argument("--embedding-model-path", type=str, default=None)

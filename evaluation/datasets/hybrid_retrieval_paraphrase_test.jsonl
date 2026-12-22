@@ -1,0 +1,16 @@
+{"case_id":"hpara_001","split":"paraphrase","category":"colloquial","query":"怀了宝宝血压高，哪些常见降压药绝对不能碰？","answerable":true,"expected_chunk_ids":["c_htn_drug"],"expected_doc_ids":["doc_htn_2024"]}
+{"case_id":"hpara_002","split":"paraphrase","category":"synonym","query":"体检说坏胆固醇高，高危人群得压到多少以下？","answerable":true,"expected_chunk_ids":["c_lipid_ldlc"],"expected_doc_ids":["doc_lipid_2023"]}
+{"case_id":"hpara_003","split":"paraphrase","category":"colloquial","query":"肾功能差到什么地步就不能再吃二甲双胍了？","answerable":true,"expected_chunk_ids":["c_dm_metformin"],"expected_doc_ids":["doc_dm_2024"]}
+{"case_id":"hpara_004","split":"paraphrase","category":"colloquial","query":"老糖友脚烂出洞甚至发黑，医院怎么分轻重级别？","answerable":true,"expected_chunk_ids":["c_df_wagner"],"expected_doc_ids":["doc_df_2022"]}
+{"case_id":"hpara_005","split":"paraphrase","category":"colloquial","query":"得了流行性感冒老人小孩孕妇胖人是不是更容易变重症？","answerable":true,"expected_chunk_ids":["c_flu_highrisk"],"expected_doc_ids":["doc_flu_2024"]}
+{"case_id":"hpara_006","split":"paraphrase","category":"synonym","query":"乙肝已经肝硬化了，就算肝功正常还要不要吃抗病毒药？","answerable":true,"expected_chunk_ids":["c_hbv_dna"],"expected_doc_ids":["doc_hbv_2022"]}
+{"case_id":"hpara_007","split":"paraphrase","category":"colloquial","query":"吃中药保健品把肝吃坏了，转氨酶高到几倍必须马上停药？","answerable":true,"expected_chunk_ids":["c_dili_stop"],"expected_doc_ids":["doc_dili_2024"]}
+{"case_id":"hpara_008","split":"paraphrase","category":"colloquial","query":"肾不好平时做菜每天最多能放几克盐？","answerable":true,"expected_chunk_ids":["c_ckd_sodium"],"expected_doc_ids":["doc_ckd_2024"]}
+{"case_id":"hpara_009","split":"paraphrase","category":"synonym","query":"得过脑梗怕复发，吃阿司匹林和管血压降血脂都要坚持吗？","answerable":true,"expected_chunk_ids":["c_stroke_secprev"],"expected_doc_ids":["doc_stroke_2021"]}
+{"case_id":"hpara_010","split":"paraphrase","category":"colloquial","query":"哮喘发作老靠单喷沙丁胺醇行不行，现在新指南推荐什么吸入剂？","answerable":true,"expected_chunk_ids":["c_asthma_ics"],"expected_doc_ids":["doc_asthma_2025"]}
+{"case_id":"hpara_011","split":"paraphrase","category":"colloquial","query":"脚趾关节长了痛风石，尿酸得降到多少以下才算达标？","answerable":true,"expected_chunk_ids":["c_gout_target"],"expected_doc_ids":["doc_gout_2023"]}
+{"case_id":"hpara_012","split":"paraphrase","category":"colloquial","query":"年纪大了骨头疏松平时补钙吃多少，做什么锻炼能保骨密度？","answerable":true,"expected_chunk_ids":["c_osteo_diet"],"expected_doc_ids":["doc_osteo_2026"]}
+{"case_id":"hpara_013","split":"paraphrase","category":"unanswerable","query":"家里的狗得了细小病毒拉血该打什么单抗？","answerable":false,"expected_chunk_ids":[],"expected_doc_ids":[]}
+{"case_id":"hpara_014","split":"paraphrase","category":"unanswerable","query":"深海潜水员高压氧舱减压停留时间表怎么算？","answerable":false,"expected_chunk_ids":[],"expected_doc_ids":[]}
+{"case_id":"hpara_015","split":"paraphrase","category":"unanswerable","query":"医院3.0T核磁共振液氦挥发率和失超阀压力标准是多少？","answerable":false,"expected_chunk_ids":[],"expected_doc_ids":[]}
+{"case_id":"hpara_016","split":"paraphrase","category":"unanswerable","query":"手术机器人做前列腺切除时机械臂力矩参数怎么调？","answerable":false,"expected_chunk_ids":[],"expected_doc_ids":[]}

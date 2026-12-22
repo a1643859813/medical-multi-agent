@@ -174,6 +174,19 @@ class HybridEvalDatasetAndRunnerTests(unittest.TestCase):
                 self.assertIsNotNone(grp["answer_refusal_gate_metrics"]["answerable_false_refusal_rate"])
             self.assertEqual(report["groups"]["D_hybrid_reranker"]["status"], "skipped")
 
+    def test_colloquial_and_paraphrase_datasets_are_valid(self) -> None:
+        from project_paths import PROJECT_ROOT
+
+        core39_col = PROJECT_ROOT / "evaluation" / "datasets" / "core39_colloquial_eval.jsonl"
+        rows = [json.loads(l) for l in core39_col.read_text(encoding="utf-8").splitlines() if l.strip()]
+        self.assertEqual(len(rows), 30)
+        self.assertEqual(sum(1 for r in rows if r["answerable"]), 24)
+        self.assertEqual(sum(1 for r in rows if not r["answerable"]), 6)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            para = run_offline_evaluation(split="paraphrase", rrf_k=60, output_dir=Path(tmp))
+            self.assertEqual(para["groups"]["C_hybrid_rrf"]["denominators"]["total_cases"], 16)
+
 
 if __name__ == "__main__":
     unittest.main()
