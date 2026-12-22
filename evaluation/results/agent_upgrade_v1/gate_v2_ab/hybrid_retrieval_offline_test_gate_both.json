@@ -1,0 +1,458 @@
+{
+  "eval_mode": "offline_self_contained",
+  "split": "test",
+  "gate_version": "both",
+  "dataset_label": "evaluation\\datasets\\hybrid_retrieval_test.jsonl",
+  "corpus_chunk_count": 36,
+  "rrf_k": 60,
+  "top_k": 5,
+  "command": "python -m evaluation.hybrid_retrieval_eval --mode offline --split test --rrf-k 60 --gate-version both",
+  "groups": {
+    "A_dense_only": {
+      "mode": "dense",
+      "gate_version": "both",
+      "status": "completed",
+      "denominators": {
+        "total_cases": 36,
+        "answerable_cases": 28,
+        "unanswerable_cases": 8
+      },
+      "retrieval_metrics": {
+        "chunk_hit_at_1": 0.6429,
+        "chunk_hit_at_1_count": "18/28",
+        "recall_at_5": 0.9643,
+        "mrr_at_3": 0.7798,
+        "full_evidence_coverage": 0.9643,
+        "full_evidence_coverage_count": "27/28",
+        "latency_p50_ms": 1.766,
+        "latency_p95_ms": 1.923
+      },
+      "answer_refusal_gate_metrics": {
+        "unanswerable_refusal_rate": 1.0,
+        "unanswerable_refusal_count": "8/8",
+        "answerable_false_refusal_rate": 0.0357,
+        "answerable_false_refusal_count": "1/28"
+      },
+      "failure_count": 11,
+      "failure_cases": [
+        {
+          "case_id": "htest_004",
+          "failure_type": "chunk_miss_top1",
+          "query": "极高危心血管人群LDL-C低于1.8mmol/L同时降幅要求多少？",
+          "expected_chunk_ids": [
+            "c_lipid_ldlc"
+          ],
+          "retrieved_chunk_ids": [
+            "c_lipid_overview",
+            "c_lipid_ldlc",
+            "c_lipid_strat",
+            "c_lipid_statin",
+            "c_stroke_secprev"
+          ],
+          "provenance": {
+            "c_lipid_overview": "dense",
+            "c_lipid_ldlc": "dense",
+            "c_lipid_strat": "dense"
+          }
+        },
+        {
+          "case_id": "htest_005",
+          "failure_type": "chunk_miss_top1",
+          "query": "血脂异常危险分层分哪几个等级，依据是什么？",
+          "expected_chunk_ids": [
+            "c_lipid_strat"
+          ],
+          "retrieved_chunk_ids": [
+            "c_lipid_overview",
+            "c_lipid_strat",
+            "c_lipid_ldlc",
+            "c_lipid_statin",
+            "c_dm_sglt2"
+          ],
+          "provenance": {
+            "c_lipid_overview": "dense",
+            "c_lipid_strat": "dense",
+            "c_lipid_ldlc": "dense"
+          }
+        },
+        {
+          "case_id": "htest_009",
+          "failure_type": "chunk_miss_top1",
+          "query": "合并心衰的糖尿病患者推荐优先联用SGLT2i还是GLP-1RA？",
+          "expected_chunk_ids": [
+            "c_dm_sglt2"
+          ],
+          "retrieved_chunk_ids": [
+            "c_dm_hba1c",
+            "c_dm_metformin",
+            "c_dm_overview",
+            "c_dm_sglt2",
+            "c_df_overview"
+          ],
+          "provenance": {
+            "c_dm_hba1c": "dense",
+            "c_dm_metformin": "dense",
+            "c_dm_overview": "dense"
+          }
+        },
+        {
+          "case_id": "htest_010",
+          "failure_type": "chunk_miss_top1",
+          "query": "糖尿病足深部感染伴骨髓炎对应Wagner分级第几级？",
+          "expected_chunk_ids": [
+            "c_df_wagner"
+          ],
+          "retrieved_chunk_ids": [
+            "c_df_overview",
+            "c_df_wagner",
+            "c_df_screen",
+            "c_dm_hba1c",
+            "c_dm_metformin"
+          ],
+          "provenance": {
+            "c_df_overview": "dense",
+            "c_df_wagner": "dense",
+            "c_df_screen": "dense"
+          }
+        },
+        {
+          "case_id": "htest_012",
+          "failure_type": "chunk_miss_top1",
+          "query": "流感发病超过48小时的重症患者还能启用奥司他韦吗？",
+          "expected_chunk_ids": [
+            "c_flu_oseltamivir"
+          ],
+          "retrieved_chunk_ids": [
+            "c_flu_overview",
+            "c_flu_oseltamivir",
+            "c_flu_highrisk",
+            "c_lipid_ldlc",
+            "c_hbv_drug"
+          ],
+          "provenance": {
+            "c_flu_overview": "dense",
+            "c_flu_oseltamivir": "dense",
+            "c_flu_highrisk": "dense"
+          }
+        },
+        {
+          "case_id": "htest_013",
+          "failure_type": "chunk_miss_top1",
+          "query": "BMI≥30的肥胖者和65岁以上老人属于流感重症高危人群吗？",
+          "expected_chunk_ids": [
+            "c_flu_highrisk"
+          ],
+          "retrieved_chunk_ids": [
+            "c_flu_overview",
+            "c_flu_highrisk",
+            "c_flu_oseltamivir",
+            "c_hbv_dna",
+            "c_hbv_overview"
+          ],
+          "provenance": {
+            "c_flu_overview": "dense",
+            "c_flu_highrisk": "dense",
+            "c_flu_oseltamivir": "dense"
+          }
+        },
+        {
+          "case_id": "htest_016",
+          "failure_type": "answerable_false_refusal",
+          "query": "怀疑DILI时RUCAM量表主要评估哪些维度？",
+          "top_chunk_id": "c_osteo_diet",
+          "top_score": 0.1762
+        },
+        {
+          "case_id": "htest_016",
+          "failure_type": "incomplete_evidence_top5",
+          "query": "怀疑DILI时RUCAM量表主要评估哪些维度？",
+          "expected_chunk_ids": [
+            "c_dili_rucam"
+          ],
+          "retrieved_chunk_ids": [
+            "c_osteo_diet",
+            "c_htn_target",
+            "c_stroke_overview",
+            "c_lipid_ldlc",
+            "c_htn_diag"
+          ],
+          "provenance": {
+            "c_osteo_diet": "dense",
+            "c_htn_target": "dense",
+            "c_stroke_overview": "dense"
+          }
+        },
+        {
+          "case_id": "htest_017",
+          "failure_type": "chunk_miss_top1",
+          "query": "药物性肝损伤什么情况下符合Hy法则需要立即停药？",
+          "expected_chunk_ids": [
+            "c_dili_stop"
+          ],
+          "retrieved_chunk_ids": [
+            "c_dili_overview",
+            "c_dili_stop",
+            "c_dili_rucam",
+            "c_dm_metformin",
+            "c_htn_target"
+          ],
+          "provenance": {
+            "c_dili_overview": "dense",
+            "c_dili_stop": "dense",
+            "c_dili_rucam": "dense"
+          }
+        },
+        {
+          "case_id": "htest_018",
+          "failure_type": "chunk_miss_top1",
+          "query": "慢性肾脏病限盐每天不超过5g对应多少钠摄入？",
+          "expected_chunk_ids": [
+            "c_ckd_sodium"
+          ],
+          "retrieved_chunk_ids": [
+            "c_ckd_overview",
+            "c_ckd_protein",
+            "c_ckd_sodium",
+            "c_lipid_strat",
+            "c_htn_target"
+          ],
+          "provenance": {
+            "c_ckd_overview": "dense",
+            "c_ckd_protein": "dense",
+            "c_ckd_sodium": "dense"
+          }
+        },
+        {
+          "case_id": "htest_028",
+          "failure_type": "chunk_miss_top1",
+          "query": "慢性肾脏病膳食中限钠和低蛋白饮食分别有什么具体数值要求？",
+          "expected_chunk_ids": [
+            "c_ckd_sodium",
+            "c_ckd_protein"
+          ],
+          "retrieved_chunk_ids": [
+            "c_ckd_overview",
+            "c_ckd_protein",
+            "c_ckd_sodium",
+            "c_dm_sglt2",
+            "c_htn_target"
+          ],
+          "provenance": {
+            "c_ckd_overview": "dense",
+            "c_ckd_protein": "dense",
+            "c_ckd_sodium": "dense"
+          }
+        }
+      ],
+      "answer_refusal_gate_v2_metrics": {
+        "unanswerable_refusal_rate": 1.0,
+        "unanswerable_refusal_count": "8/8",
+        "answerable_false_refusal_rate": 0.0357,
+        "answerable_false_refusal_count": "1/28",
+        "gate_v2_failure_count": 1,
+        "gate_v2_failure_cases": [
+          {
+            "case_id": "htest_016",
+            "failure_type": "answerable_false_refusal",
+            "query": "怀疑DILI时RUCAM量表主要评估哪些维度？",
+            "top_chunk_id": "c_osteo_diet",
+            "top_score": 0.1762
+          }
+        ]
+      }
+    },
+    "B_bm25_only": {
+      "mode": "bm25",
+      "gate_version": "both",
+      "status": "completed",
+      "denominators": {
+        "total_cases": 36,
+        "answerable_cases": 28,
+        "unanswerable_cases": 8
+      },
+      "retrieval_metrics": {
+        "chunk_hit_at_1": 1.0,
+        "chunk_hit_at_1_count": "28/28",
+        "recall_at_5": 1.0,
+        "mrr_at_3": 1.0,
+        "full_evidence_coverage": 1.0,
+        "full_evidence_coverage_count": "28/28",
+        "latency_p50_ms": 0.346,
+        "latency_p95_ms": 0.373
+      },
+      "answer_refusal_gate_metrics": {
+        "unanswerable_refusal_rate": 1.0,
+        "unanswerable_refusal_count": "8/8",
+        "answerable_false_refusal_rate": 0.0,
+        "answerable_false_refusal_count": "0/28"
+      },
+      "failure_count": 0,
+      "failure_cases": [],
+      "answer_refusal_gate_v2_metrics": {
+        "unanswerable_refusal_rate": 1.0,
+        "unanswerable_refusal_count": "8/8",
+        "answerable_false_refusal_rate": 0.0,
+        "answerable_false_refusal_count": "0/28",
+        "gate_v2_failure_count": 0,
+        "gate_v2_failure_cases": []
+      }
+    },
+    "C_hybrid_rrf": {
+      "mode": "hybrid",
+      "gate_version": "both",
+      "status": "completed",
+      "denominators": {
+        "total_cases": 36,
+        "answerable_cases": 28,
+        "unanswerable_cases": 8
+      },
+      "retrieval_metrics": {
+        "chunk_hit_at_1": 0.8214,
+        "chunk_hit_at_1_count": "23/28",
+        "recall_at_5": 1.0,
+        "mrr_at_3": 0.9048,
+        "full_evidence_coverage": 1.0,
+        "full_evidence_coverage_count": "28/28",
+        "latency_p50_ms": 3.258,
+        "latency_p95_ms": 3.684
+      },
+      "answer_refusal_gate_metrics": {
+        "unanswerable_refusal_rate": 1.0,
+        "unanswerable_refusal_count": "8/8",
+        "answerable_false_refusal_rate": 0.0357,
+        "answerable_false_refusal_count": "1/28"
+      },
+      "failure_count": 6,
+      "failure_cases": [
+        {
+          "case_id": "htest_005",
+          "failure_type": "chunk_miss_top1",
+          "query": "血脂异常危险分层分哪几个等级，依据是什么？",
+          "expected_chunk_ids": [
+            "c_lipid_strat"
+          ],
+          "retrieved_chunk_ids": [
+            "c_lipid_overview",
+            "c_lipid_strat",
+            "c_lipid_ldlc",
+            "c_lipid_statin",
+            "c_stroke_overview"
+          ],
+          "provenance": {
+            "c_lipid_overview": "both",
+            "c_lipid_strat": "both",
+            "c_lipid_ldlc": "both"
+          }
+        },
+        {
+          "case_id": "htest_009",
+          "failure_type": "chunk_miss_top1",
+          "query": "合并心衰的糖尿病患者推荐优先联用SGLT2i还是GLP-1RA？",
+          "expected_chunk_ids": [
+            "c_dm_sglt2"
+          ],
+          "retrieved_chunk_ids": [
+            "c_dm_hba1c",
+            "c_dm_sglt2",
+            "c_dm_metformin",
+            "c_df_overview",
+            "c_dm_overview"
+          ],
+          "provenance": {
+            "c_dm_hba1c": "both",
+            "c_dm_sglt2": "both",
+            "c_dm_metformin": "both"
+          }
+        },
+        {
+          "case_id": "htest_010",
+          "failure_type": "chunk_miss_top1",
+          "query": "糖尿病足深部感染伴骨髓炎对应Wagner分级第几级？",
+          "expected_chunk_ids": [
+            "c_df_wagner"
+          ],
+          "retrieved_chunk_ids": [
+            "c_df_overview",
+            "c_df_wagner",
+            "c_df_screen",
+            "c_dm_hba1c",
+            "c_dm_overview"
+          ],
+          "provenance": {
+            "c_df_overview": "both",
+            "c_df_wagner": "both",
+            "c_df_screen": "both"
+          }
+        },
+        {
+          "case_id": "htest_016",
+          "failure_type": "answerable_false_refusal",
+          "query": "怀疑DILI时RUCAM量表主要评估哪些维度？",
+          "top_chunk_id": "c_stroke_overview",
+          "top_score": 0.0317
+        },
+        {
+          "case_id": "htest_016",
+          "failure_type": "chunk_miss_top1",
+          "query": "怀疑DILI时RUCAM量表主要评估哪些维度？",
+          "expected_chunk_ids": [
+            "c_dili_rucam"
+          ],
+          "retrieved_chunk_ids": [
+            "c_stroke_overview",
+            "c_dili_stop",
+            "c_dili_rucam",
+            "c_df_screen",
+            "c_osteo_diet"
+          ],
+          "provenance": {
+            "c_stroke_overview": "both",
+            "c_dili_stop": "both",
+            "c_dili_rucam": "both"
+          }
+        },
+        {
+          "case_id": "htest_018",
+          "failure_type": "chunk_miss_top1",
+          "query": "慢性肾脏病限盐每天不超过5g对应多少钠摄入？",
+          "expected_chunk_ids": [
+            "c_ckd_sodium"
+          ],
+          "retrieved_chunk_ids": [
+            "c_ckd_overview",
+            "c_ckd_sodium",
+            "c_ckd_protein",
+            "c_htn_target",
+            "c_lipid_strat"
+          ],
+          "provenance": {
+            "c_ckd_overview": "both",
+            "c_ckd_sodium": "both",
+            "c_ckd_protein": "both"
+          }
+        }
+      ],
+      "answer_refusal_gate_v2_metrics": {
+        "unanswerable_refusal_rate": 1.0,
+        "unanswerable_refusal_count": "8/8",
+        "answerable_false_refusal_rate": 0.0357,
+        "answerable_false_refusal_count": "1/28",
+        "gate_v2_failure_count": 1,
+        "gate_v2_failure_cases": [
+          {
+            "case_id": "htest_016",
+            "failure_type": "answerable_false_refusal",
+            "query": "怀疑DILI时RUCAM量表主要评估哪些维度？",
+            "top_chunk_id": "c_stroke_overview",
+            "top_score": 0.0317
+          }
+        ]
+      }
+    },
+    "D_hybrid_reranker": {
+      "mode": "hybrid+reranker",
+      "status": "skipped",
+      "reason": "no_local_reranker_configured"
+    }
+  }
+}

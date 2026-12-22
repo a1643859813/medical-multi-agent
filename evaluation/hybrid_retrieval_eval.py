@@ -57,14 +57,30 @@ _SEMANTIC_TOPIC_GROUPS: tuple[tuple[str, ...], ...] = (
     ("骨质疏松", "骨密度", "元素钙", "维生素", "破骨细胞", "抗阻", "负重"),
 )
 
-# Dev-calibrated refusal gate thresholds (calibrated strictly on Dev, NEVER on Test).
-# Note: RRF scores are rank-based and discard absolute relevance magnitude, so
-# hybrid refusal checks provenance channel scores (dense_score / bm25_score)
-# alongside medical token overlap (aligned with Stage 10 query-overlap gate).
+# Dev-calibrated refusal gate V1 (legacy — preserved intact for side-by-side comparison).
+# Note: V1 allows raw unnormalized BM25 >= 10.0 to pass hybrid gate, which drifts
+# upward with log(N) when moving from 36 chunks to 2,605-chunk core39.
 DEV_CALIBRATED_GATE: dict[str, dict[str, float]] = {
     "dense": {"min_score": 0.52, "min_overlap_tokens": 2},
     "bm25": {"min_score": 10.0, "min_overlap_tokens": 2},
     "hybrid": {"min_dense_score": 0.52, "min_bm25_score": 10.0, "min_overlap_tokens": 2},
+}
+
+# Dev-calibrated refusal gate V2 (scale-invariant, calibrated STRICTLY on Dev).
+# - Dense / Hybrid: gates on scale-invariant Dense cosine similarity ([-1, 1]) +
+#   lexical overlap / query-token coverage; raw BM25 score can NEVER bypass a
+#   failing semantic floor, and high-confidence semantic hits (>= 0.58) relax
+#   exact lexical overlap so colloquial queries are not falsely refused.
+# - BM25-only: gates on corpus-size-invariant query_token_coverage in [0, 1]
+#   rather than raw log(N)-dependent BM25 scores.
+# - Reranker (when active): gates on scale-invariant cross-encoder score floor.
+DEV_CALIBRATED_GATE_V2: dict[str, float] = {
+    "dense_hard_floor": 0.52,
+    "dense_high_floor": 0.58,
+    "dense_semantic_pass_floor": 0.62,
+    "min_overlap_borderline": 2,
+    "min_query_coverage": 0.12,
+    "rerank_floor": 0.0,
 }
 
 
@@ -145,13 +161,13 @@ def _chunk_matches_case(chunk: DocumentChunk, case: dict[str, Any]) -> bool:
     return all(str(t).lower() in text_lower for t in terms)
 
 
-def _should_refuse(
+def _should_refuse_v1(
     query: str,
     hits: list[SearchHit],
     mode: str,
     provenance: dict[str, dict[str, Any]] | None = None,
 ) -> bool:
-    """Retrieval-stage relevance gate (separate from raw ranking metrics)."""
+    """Legacy refusal gate V1 (preserved for side-by-side comparison)."""
     if not hits:
         return True
     gate = DEV_CALIBRATED_GATE.get(mode, DEV_CALIBRATED_GATE["hybrid"])
@@ -170,12 +186,74 @@ def _should_refuse(
     return overlap < int(gate["min_overlap_tokens"])
 
 
+def _should_refuse_v2(
+    query: str,
+    hits: list[SearchHit],
+    mode: str,
+    provenance: dict[str, dict[str, Any]] | None = None,
+    *,
+    reranker_applied: bool = False,
+) -> bool:
+    """Scale-invariant refusal gate V2 (Dense/Reranker floor + query-token coverage)."""
+    if not hits:
+        return True
+    cfg = DEV_CALIBRATED_GATE_V2
+    top = hits[0]
+
+    if reranker_applied:
+        return top.score < cfg["rerank_floor"]
+
+    q_tokens = set(tokenize_medical(query))
+    c_tokens = set(tokenize_medical(f"{top.chunk.title} {top.chunk.text}"))
+    overlap = len(q_tokens & c_tokens)
+    q_cov = (overlap / len(q_tokens)) if q_tokens else 0.0
+
+    if mode == "bm25":
+        return overlap < int(cfg["min_overlap_borderline"]) or q_cov < cfg["min_query_coverage"]
+
+    # Dense or Hybrid: anchor on scale-invariant Dense cosine similarity (top-3 max)
+    dense_candidates: list[float] = []
+    for h in hits[:3]:
+        prov = (provenance or {}).get(h.chunk.chunk_id, {})
+        ds = prov.get("dense_score")
+        if ds is not None:
+            dense_candidates.append(float(ds))
+    if not dense_candidates and mode == "dense":
+        dense_candidates.append(float(top.score))
+    max_dense = max(dense_candidates, default=0.0)
+
+    if max_dense < cfg["dense_hard_floor"]:
+        return True
+    if max_dense >= cfg["dense_semantic_pass_floor"]:
+        return False
+    if max_dense >= cfg["dense_high_floor"]:
+        return overlap < 1
+    return overlap < int(cfg["min_overlap_borderline"]) or q_cov < cfg["min_query_coverage"]
+
+
+def _should_refuse(
+    query: str,
+    hits: list[SearchHit],
+    mode: str,
+    provenance: dict[str, dict[str, Any]] | None = None,
+    *,
+    gate_version: str = "v1",
+    reranker_applied: bool = False,
+) -> bool:
+    if gate_version == "v2":
+        return _should_refuse_v2(
+            query, hits, mode, provenance, reranker_applied=reranker_applied
+        )
+    return _should_refuse_v1(query, hits, mode, provenance)
+
+
 def evaluate_retriever_mode(
     retriever: Retriever,
     cases: list[dict[str, Any]],
     *,
     mode: str,
     top_k: int = 5,
+    gate_version: str = "v1",
 ) -> dict[str, Any]:
     """Evaluate one retrieval mode, separating retrieval metrics & refusal gate metrics."""
     answerable_cases = [c for c in cases if c.get("answerable", True)]
@@ -189,7 +267,12 @@ def evaluate_retriever_mode(
 
     unanswerable_refused = 0
     answerable_false_refused = 0
+    unanswerable_refused_v2 = 0
+    answerable_false_refused_v2 = 0
     failure_cases: list[dict[str, Any]] = []
+    failure_cases_v2: list[dict[str, Any]] = []
+
+    active_gate = "v2" if gate_version == "v2" else "v1"
 
     for case in cases:
         query = str(case["query"])
@@ -201,7 +284,26 @@ def evaluate_retriever_mode(
         latencies_ms.append(elapsed_ms)
 
         hits = res.chunks
-        refused = _should_refuse(query, hits, mode, res.provenance)
+        refused = _should_refuse(
+            query,
+            hits,
+            mode,
+            res.provenance,
+            gate_version=active_gate,
+            reranker_applied=res.reranker_applied,
+        )
+        refused_v2 = (
+            _should_refuse(
+                query,
+                hits,
+                mode,
+                res.provenance,
+                gate_version="v2",
+                reranker_applied=res.reranker_applied,
+            )
+            if gate_version == "both"
+            else refused
+        )
 
         if not is_answerable:
             if refused:
@@ -216,12 +318,36 @@ def evaluate_retriever_mode(
                         "top_score": round(hits[0].score, 4) if hits else None,
                     }
                 )
+            if gate_version == "both":
+                if refused_v2:
+                    unanswerable_refused_v2 += 1
+                else:
+                    failure_cases_v2.append(
+                        {
+                            "case_id": case["case_id"],
+                            "failure_type": "unanswerable_not_refused",
+                            "query": query,
+                            "top_chunk_id": hits[0].chunk.chunk_id if hits else None,
+                            "top_score": round(hits[0].score, 4) if hits else None,
+                        }
+                    )
             continue
 
         # Answerable case: refusal gate metric
         if refused:
             answerable_false_refused += 1
             failure_cases.append(
+                {
+                    "case_id": case["case_id"],
+                    "failure_type": "answerable_false_refusal",
+                    "query": query,
+                    "top_chunk_id": hits[0].chunk.chunk_id if hits else None,
+                    "top_score": round(hits[0].score, 4) if hits else None,
+                }
+            )
+        if gate_version == "both" and refused_v2:
+            answerable_false_refused_v2 += 1
+            failure_cases_v2.append(
                 {
                     "case_id": case["case_id"],
                     "failure_type": "answerable_false_refusal",
@@ -277,8 +403,9 @@ def evaluate_retriever_mode(
     n_ans = len(answerable_cases)
     n_unans = len(unanswerable_cases)
 
-    return {
+    out = {
         "mode": mode,
+        "gate_version": gate_version,
         "status": "completed",
         "denominators": {
             "total_cases": len(cases),
@@ -308,6 +435,20 @@ def evaluate_retriever_mode(
         "failure_count": len(failure_cases),
         "failure_cases": failure_cases,
     }
+    if gate_version == "both":
+        out["answer_refusal_gate_v2_metrics"] = {
+            "unanswerable_refusal_rate": (
+                round(unanswerable_refused_v2 / n_unans, 4) if n_unans else None
+            ),
+            "unanswerable_refusal_count": f"{unanswerable_refused_v2}/{n_unans}",
+            "answerable_false_refusal_rate": (
+                round(answerable_false_refused_v2 / n_ans, 4) if n_ans else None
+            ),
+            "answerable_false_refusal_count": f"{answerable_false_refused_v2}/{n_ans}",
+            "gate_v2_failure_count": len(failure_cases_v2),
+            "gate_v2_failure_cases": failure_cases_v2,
+        }
+    return out
 
 
 def _build_offline_retriever(
@@ -383,6 +524,29 @@ def _format_markdown_report(report: dict[str, Any]) -> str:
         )
         lines.append(f"| {group_name} | {unans} | {ans_fp} | {res['failure_count']} |")
 
+    has_v2 = any(
+        isinstance(res, dict) and "answer_refusal_gate_v2_metrics" in res
+        for res in report["groups"].values()
+    )
+    if has_v2:
+        lines.extend([
+            "",
+            "## 2B. 尺度不变拒答门控 V2 对照（Dense/Reranker + 词面覆盖率，Dev 校准）",
+            "",
+            "| 实验组 | V1 无答案拒答率 → V2 无答案拒答率 | V1 有答案误拒率 → V2 有答案误拒率 | V2 门控失败数 |",
+            "|---|---:|---:|---:|",
+        ])
+        for group_name, res in report["groups"].items():
+            if res.get("status") != "completed" or "answer_refusal_gate_v2_metrics" not in res:
+                continue
+            g1 = res["answer_refusal_gate_metrics"]
+            g2 = res["answer_refusal_gate_v2_metrics"]
+            u1 = f"{g1['unanswerable_refusal_rate']:.1%} ({g1['unanswerable_refusal_count']})" if g1["unanswerable_refusal_rate"] is not None else "N/A"
+            u2 = f"{g2['unanswerable_refusal_rate']:.1%} ({g2['unanswerable_refusal_count']})" if g2["unanswerable_refusal_rate"] is not None else "N/A"
+            a1 = f"{g1['answerable_false_refusal_rate']:.1%} ({g1['answerable_false_refusal_count']})" if g1["answerable_false_refusal_rate"] is not None else "N/A"
+            a2 = f"{g2['answerable_false_refusal_rate']:.1%} ({g2['answerable_false_refusal_count']})" if g2["answerable_false_refusal_rate"] is not None else "N/A"
+            lines.append(f"| {group_name} | {u1} → **{u2}** | {a1} → **{a2}** | {g2['gate_v2_failure_count']} |")
+
     lines.extend(["", "## 3. 失败案例摘要（前 10 条）", ""])
     for group_name, res in report["groups"].items():
         if res.get("status") != "completed":
@@ -402,6 +566,7 @@ def run_offline_evaluation(
     split: str = "test",
     rrf_k: int = 60,
     top_k: int = 5,
+    gate_version: str = "v1",
     output_dir: Path = DEFAULT_OUTPUT_DIR,
 ) -> dict[str, Any]:
     split_map = {
@@ -415,9 +580,9 @@ def run_offline_evaluation(
     corpus_count = retriever.bm25_store.count if retriever.bm25_store else 0
 
     groups: dict[str, Any] = {
-        "A_dense_only": evaluate_retriever_mode(retriever, cases, mode="dense", top_k=top_k),
-        "B_bm25_only": evaluate_retriever_mode(retriever, cases, mode="bm25", top_k=top_k),
-        "C_hybrid_rrf": evaluate_retriever_mode(retriever, cases, mode="hybrid", top_k=top_k),
+        "A_dense_only": evaluate_retriever_mode(retriever, cases, mode="dense", top_k=top_k, gate_version=gate_version),
+        "B_bm25_only": evaluate_retriever_mode(retriever, cases, mode="bm25", top_k=top_k, gate_version=gate_version),
+        "C_hybrid_rrf": evaluate_retriever_mode(retriever, cases, mode="hybrid", top_k=top_k, gate_version=gate_version),
         "D_hybrid_reranker": {
             "mode": "hybrid+reranker",
             "status": "skipped",
@@ -427,16 +592,18 @@ def run_offline_evaluation(
     report = {
         "eval_mode": "offline_self_contained",
         "split": split,
+        "gate_version": gate_version,
         "dataset_label": str(cases_path.relative_to(PROJECT_ROOT)),
         "corpus_chunk_count": corpus_count,
         "rrf_k": rrf_k,
         "top_k": top_k,
-        "command": f"python -m evaluation.hybrid_retrieval_eval --mode offline --split {split} --rrf-k {rrf_k}",
+        "command": f"python -m evaluation.hybrid_retrieval_eval --mode offline --split {split} --rrf-k {rrf_k} --gate-version {gate_version}",
         "groups": groups,
     }
     output_dir.mkdir(parents=True, exist_ok=True)
-    json_path = output_dir / f"hybrid_retrieval_offline_{split}.json"
-    md_path = output_dir / f"hybrid_retrieval_offline_{split}.md"
+    suffix = "" if gate_version == "v1" else f"_gate_{gate_version}"
+    json_path = output_dir / f"hybrid_retrieval_offline_{split}{suffix}.json"
+    md_path = output_dir / f"hybrid_retrieval_offline_{split}{suffix}.md"
     json_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     md_path.write_text(_format_markdown_report(report), encoding="utf-8")
     return report
@@ -455,6 +622,7 @@ def run_external_evaluation(
     cache_only: bool = True,
     rrf_k: int = 60,
     top_k: int = 5,
+    gate_version: str = "v1",
     output_dir: Path = DEFAULT_OUTPUT_DIR,
 ) -> dict[str, Any]:
     """Run A/B/C(/D) on an external persisted FAISS index; reported separately."""
@@ -492,16 +660,16 @@ def run_external_evaluation(
     has_dense = retriever.embedder is not None and retriever.vector_store is not None
     groups: dict[str, Any] = {}
     if has_dense:
-        groups["A_dense_only"] = evaluate_retriever_mode(retriever, cases, mode="dense", top_k=top_k)
+        groups["A_dense_only"] = evaluate_retriever_mode(retriever, cases, mode="dense", top_k=top_k, gate_version=gate_version)
     else:
         groups["A_dense_only"] = {
             "mode": "dense",
             "status": "skipped",
             "reason": "no_embedder_configured_for_external_index",
         }
-    groups["B_bm25_only"] = evaluate_retriever_mode(retriever, cases, mode="bm25", top_k=top_k)
+    groups["B_bm25_only"] = evaluate_retriever_mode(retriever, cases, mode="bm25", top_k=top_k, gate_version=gate_version)
     if has_dense:
-        groups["C_hybrid_rrf"] = evaluate_retriever_mode(retriever, cases, mode="hybrid", top_k=top_k)
+        groups["C_hybrid_rrf"] = evaluate_retriever_mode(retriever, cases, mode="hybrid", top_k=top_k, gate_version=gate_version)
     else:
         groups["C_hybrid_rrf"] = {
             "mode": "hybrid",
@@ -518,17 +686,19 @@ def run_external_evaluation(
     report = {
         "eval_mode": "external_persisted_index",
         "split": "external",
+        "gate_version": gate_version,
         "dataset_label": str(resolved_cases),
         "index_dir": str(resolved_index),
         "corpus_chunk_count": corpus_count,
         "rrf_k": rrf_k,
         "top_k": top_k,
-        "command": f"python -m evaluation.hybrid_retrieval_eval --mode external --index-dir {index_dir} --cases {cases_path} --rrf-k {rrf_k}",
+        "command": f"python -m evaluation.hybrid_retrieval_eval --mode external --index-dir {index_dir} --cases {cases_path} --rrf-k {rrf_k} --gate-version {gate_version}",
         "groups": groups,
     }
     output_dir.mkdir(parents=True, exist_ok=True)
-    json_path = output_dir / "hybrid_retrieval_external.json"
-    md_path = output_dir / "hybrid_retrieval_external.md"
+    suffix = "" if gate_version == "v1" else f"_gate_{gate_version}"
+    json_path = output_dir / f"hybrid_retrieval_external{suffix}.json"
+    md_path = output_dir / f"hybrid_retrieval_external{suffix}.md"
     json_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     md_path.write_text(_format_markdown_report(report), encoding="utf-8")
     return report
@@ -549,6 +719,7 @@ def main() -> None:
     parser.add_argument("--live-embedding", action="store_true")
     parser.add_argument("--rrf-k", type=int, default=60)
     parser.add_argument("--top-k", type=int, default=5)
+    parser.add_argument("--gate-version", choices=["v1", "v2", "both"], default="v1")
     parser.add_argument("--output-dir", type=str, default=str(DEFAULT_OUTPUT_DIR))
     args = parser.parse_args()
 
@@ -558,6 +729,7 @@ def main() -> None:
             split=args.split,
             rrf_k=args.rrf_k,
             top_k=args.top_k,
+            gate_version=args.gate_version,
             output_dir=out_dir,
         )
     else:
@@ -575,6 +747,7 @@ def main() -> None:
             cache_only=not args.live_embedding,
             rrf_k=args.rrf_k,
             top_k=args.top_k,
+            gate_version=args.gate_version,
             output_dir=out_dir,
         )
     print(_format_markdown_report(report))

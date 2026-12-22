@@ -187,6 +187,68 @@ class HybridEvalDatasetAndRunnerTests(unittest.TestCase):
             para = run_offline_evaluation(split="paraphrase", rrf_k=60, output_dir=Path(tmp))
             self.assertEqual(para["groups"]["C_hybrid_rrf"]["denominators"]["total_cases"], 16)
 
+    def test_gate_v2_prevents_bm25_scale_drift_and_unseen_set_is_disjoint(self) -> None:
+        from evaluation.hybrid_retrieval_eval import _should_refuse_v1, _should_refuse_v2
+        from project_paths import PROJECT_ROOT
+
+        # Simulate a 2605-chunk corpus where an unanswerable query gets an inflated
+        # BM25 score (28.0 > 10.0) and 2 stray token overlaps, while Dense cosine is low (0.35).
+        chunk = _make_chunk(
+            "c_noise",
+            "d_noise",
+            "指南",
+            "参数与标准在临床管理中需结合风险评估确定。",
+        )
+        hit = SearchHit(chunk, 0.032, 1)
+        prov = {"c_noise": {"source": "both", "dense_score": 0.35, "bm25_score": 28.0}}
+        unans_q = "达芬奇手术机器人前列腺根治术机械臂扭矩标定参数和标准是多少？"
+
+        # Legacy V1 fails to refuse because bm25_score >= 10.0 and overlap >= 2!
+        self.assertFalse(_should_refuse_v1(unans_q, [hit], "hybrid", prov))
+        # Scale-invariant V2 refuses because Dense cosine 0.35 < 0.52 (and BM25 coverage < 0.12)!
+        self.assertTrue(_should_refuse_v2(unans_q, [hit], "hybrid", prov))
+        self.assertTrue(_should_refuse_v2(unans_q, [hit], "bm25", prov))
+
+        # High-confidence colloquial Dense hit (0.65 cosine, 0 lexical overlap) is NOT falsely refused in V2.
+        col_chunk = _make_chunk("c_wagner", "d_df", "糖尿病足指南", "糖尿病足Wagner分级法分为0到5级。")
+        col_hit = SearchHit(col_chunk, 0.65, 1)
+        col_prov = {"c_wagner": {"source": "dense", "dense_score": 0.65, "bm25_score": None}}
+        self.assertFalse(_should_refuse_v2("老糖友脚烂发黑怎么分轻重？", [col_hit], "dense", col_prov))
+
+        # Unseen core39 refusal test set has zero query overlap with existing core39 sets.
+        unseen = [
+            json.loads(l)
+            for l in (PROJECT_ROOT / "evaluation/datasets/core39_refusal_unseen_test.jsonl")
+            .read_text(encoding="utf-8")
+            .splitlines()
+            if l.strip()
+        ]
+        col30 = [
+            json.loads(l)
+            for l in (PROJECT_ROOT / "evaluation/datasets/core39_colloquial_eval.jsonl")
+            .read_text(encoding="utf-8")
+            .splitlines()
+            if l.strip()
+        ]
+        formal88 = [
+            json.loads(l)
+            for l in (PROJECT_ROOT / "evaluation/datasets/chunking_core39_cases.jsonl")
+            .read_text(encoding="utf-8")
+            .splitlines()
+            if l.strip()
+        ]
+        self.assertEqual(len(unseen), 24)
+        self.assertEqual(sum(1 for r in unseen if r["answerable"]), 16)
+        self.assertEqual(sum(1 for r in unseen if not r["answerable"]), 8)
+        unseen_q = {r["query"] for r in unseen}
+        self.assertEqual(unseen_q & {r["query"] for r in col30}, set())
+        self.assertEqual(unseen_q & {r["query"] for r in formal88}, set())
+
+        # Side-by-side gate_version="both" preserves retrieval metrics and reports V1 + V2.
+        with tempfile.TemporaryDirectory() as tmp:
+            rep = run_offline_evaluation(split="test", rrf_k=60, gate_version="both", output_dir=Path(tmp))
+            self.assertIn("answer_refusal_gate_v2_metrics", rep["groups"]["C_hybrid_rrf"])
+
 
 if __name__ == "__main__":
     unittest.main()

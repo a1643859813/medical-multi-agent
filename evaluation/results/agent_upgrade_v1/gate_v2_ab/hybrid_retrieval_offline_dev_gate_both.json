@@ -1,0 +1,328 @@
+{
+  "eval_mode": "offline_self_contained",
+  "split": "dev",
+  "gate_version": "both",
+  "dataset_label": "evaluation\\datasets\\hybrid_retrieval_dev.jsonl",
+  "corpus_chunk_count": 36,
+  "rrf_k": 60,
+  "top_k": 5,
+  "command": "python -m evaluation.hybrid_retrieval_eval --mode offline --split dev --rrf-k 60 --gate-version both",
+  "groups": {
+    "A_dense_only": {
+      "mode": "dense",
+      "gate_version": "both",
+      "status": "completed",
+      "denominators": {
+        "total_cases": 24,
+        "answerable_cases": 18,
+        "unanswerable_cases": 6
+      },
+      "retrieval_metrics": {
+        "chunk_hit_at_1": 0.7222,
+        "chunk_hit_at_1_count": "13/18",
+        "recall_at_5": 1.0,
+        "mrr_at_3": 0.8519,
+        "full_evidence_coverage": 1.0,
+        "full_evidence_coverage_count": "18/18",
+        "latency_p50_ms": 1.808,
+        "latency_p95_ms": 2.019
+      },
+      "answer_refusal_gate_metrics": {
+        "unanswerable_refusal_rate": 1.0,
+        "unanswerable_refusal_count": "6/6",
+        "answerable_false_refusal_rate": 0.0,
+        "answerable_false_refusal_count": "0/18"
+      },
+      "failure_count": 5,
+      "failure_cases": [
+        {
+          "case_id": "hdev_005",
+          "failure_type": "chunk_miss_top1",
+          "query": "糖尿病足Wagner分级法怎么分0到5级？",
+          "expected_chunk_ids": [
+            "c_df_wagner"
+          ],
+          "retrieved_chunk_ids": [
+            "c_df_overview",
+            "c_df_wagner",
+            "c_df_screen",
+            "c_dm_hba1c",
+            "c_dm_overview"
+          ],
+          "provenance": {
+            "c_df_overview": "dense",
+            "c_df_wagner": "dense",
+            "c_df_screen": "dense"
+          }
+        },
+        {
+          "case_id": "hdev_009",
+          "failure_type": "chunk_miss_top1",
+          "query": "慢性肾脏病患者每日食盐和钠摄入应该控制在多少？",
+          "expected_chunk_ids": [
+            "c_ckd_sodium"
+          ],
+          "retrieved_chunk_ids": [
+            "c_ckd_overview",
+            "c_ckd_protein",
+            "c_ckd_sodium",
+            "c_dm_sglt2",
+            "c_htn_target"
+          ],
+          "provenance": {
+            "c_ckd_overview": "dense",
+            "c_ckd_protein": "dense",
+            "c_ckd_sodium": "dense"
+          }
+        },
+        {
+          "case_id": "hdev_011",
+          "failure_type": "chunk_miss_top1",
+          "query": "GINA 2025为什么不推荐单独用SABA治哮喘？",
+          "expected_chunk_ids": [
+            "c_asthma_ics"
+          ],
+          "retrieved_chunk_ids": [
+            "c_asthma_overview",
+            "c_asthma_ics",
+            "c_gout_target",
+            "c_ckd_protein",
+            "c_ckd_sodium"
+          ],
+          "provenance": {
+            "c_asthma_overview": "dense",
+            "c_asthma_ics": "dense",
+            "c_gout_target": "dense"
+          }
+        },
+        {
+          "case_id": "hdev_013",
+          "failure_type": "chunk_miss_top1",
+          "query": "妊娠期高血压不能用哪些常用降压药？",
+          "expected_chunk_ids": [
+            "c_htn_drug"
+          ],
+          "retrieved_chunk_ids": [
+            "c_htn_diag",
+            "c_htn_drug",
+            "c_htn_target",
+            "c_htn_overview",
+            "c_lipid_strat"
+          ],
+          "provenance": {
+            "c_htn_diag": "dense",
+            "c_htn_drug": "dense",
+            "c_htn_target": "dense"
+          }
+        },
+        {
+          "case_id": "hdev_014",
+          "failure_type": "chunk_miss_top1",
+          "query": "哪些人感染流感后容易发展成重症？",
+          "expected_chunk_ids": [
+            "c_flu_highrisk"
+          ],
+          "retrieved_chunk_ids": [
+            "c_flu_overview",
+            "c_flu_highrisk",
+            "c_flu_oseltamivir",
+            "c_hbv_dna",
+            "c_hbv_overview"
+          ],
+          "provenance": {
+            "c_flu_overview": "dense",
+            "c_flu_highrisk": "dense",
+            "c_flu_oseltamivir": "dense"
+          }
+        }
+      ],
+      "answer_refusal_gate_v2_metrics": {
+        "unanswerable_refusal_rate": 1.0,
+        "unanswerable_refusal_count": "6/6",
+        "answerable_false_refusal_rate": 0.0,
+        "answerable_false_refusal_count": "0/18",
+        "gate_v2_failure_count": 0,
+        "gate_v2_failure_cases": []
+      }
+    },
+    "B_bm25_only": {
+      "mode": "bm25",
+      "gate_version": "both",
+      "status": "completed",
+      "denominators": {
+        "total_cases": 24,
+        "answerable_cases": 18,
+        "unanswerable_cases": 6
+      },
+      "retrieval_metrics": {
+        "chunk_hit_at_1": 0.9444,
+        "chunk_hit_at_1_count": "17/18",
+        "recall_at_5": 1.0,
+        "mrr_at_3": 0.9722,
+        "full_evidence_coverage": 1.0,
+        "full_evidence_coverage_count": "18/18",
+        "latency_p50_ms": 0.328,
+        "latency_p95_ms": 0.392
+      },
+      "answer_refusal_gate_metrics": {
+        "unanswerable_refusal_rate": 1.0,
+        "unanswerable_refusal_count": "6/6",
+        "answerable_false_refusal_rate": 0.0,
+        "answerable_false_refusal_count": "0/18"
+      },
+      "failure_count": 1,
+      "failure_cases": [
+        {
+          "case_id": "hdev_014",
+          "failure_type": "chunk_miss_top1",
+          "query": "哪些人感染流感后容易发展成重症？",
+          "expected_chunk_ids": [
+            "c_flu_highrisk"
+          ],
+          "retrieved_chunk_ids": [
+            "c_flu_overview",
+            "c_flu_highrisk",
+            "c_flu_oseltamivir",
+            "c_ped_mpp_diag",
+            "c_lipid_overview"
+          ],
+          "provenance": {
+            "c_flu_overview": "bm25",
+            "c_flu_highrisk": "bm25",
+            "c_flu_oseltamivir": "bm25"
+          }
+        }
+      ],
+      "answer_refusal_gate_v2_metrics": {
+        "unanswerable_refusal_rate": 1.0,
+        "unanswerable_refusal_count": "6/6",
+        "answerable_false_refusal_rate": 0.0,
+        "answerable_false_refusal_count": "0/18",
+        "gate_v2_failure_count": 0,
+        "gate_v2_failure_cases": []
+      }
+    },
+    "C_hybrid_rrf": {
+      "mode": "hybrid",
+      "gate_version": "both",
+      "status": "completed",
+      "denominators": {
+        "total_cases": 24,
+        "answerable_cases": 18,
+        "unanswerable_cases": 6
+      },
+      "retrieval_metrics": {
+        "chunk_hit_at_1": 0.7778,
+        "chunk_hit_at_1_count": "14/18",
+        "recall_at_5": 1.0,
+        "mrr_at_3": 0.8889,
+        "full_evidence_coverage": 1.0,
+        "full_evidence_coverage_count": "18/18",
+        "latency_p50_ms": 3.026,
+        "latency_p95_ms": 3.604
+      },
+      "answer_refusal_gate_metrics": {
+        "unanswerable_refusal_rate": 1.0,
+        "unanswerable_refusal_count": "6/6",
+        "answerable_false_refusal_rate": 0.0,
+        "answerable_false_refusal_count": "0/18"
+      },
+      "failure_count": 4,
+      "failure_cases": [
+        {
+          "case_id": "hdev_005",
+          "failure_type": "chunk_miss_top1",
+          "query": "糖尿病足Wagner分级法怎么分0到5级？",
+          "expected_chunk_ids": [
+            "c_df_wagner"
+          ],
+          "retrieved_chunk_ids": [
+            "c_df_overview",
+            "c_df_wagner",
+            "c_df_screen",
+            "c_dm_overview",
+            "c_dm_hba1c"
+          ],
+          "provenance": {
+            "c_df_overview": "both",
+            "c_df_wagner": "both",
+            "c_df_screen": "both"
+          }
+        },
+        {
+          "case_id": "hdev_009",
+          "failure_type": "chunk_miss_top1",
+          "query": "慢性肾脏病患者每日食盐和钠摄入应该控制在多少？",
+          "expected_chunk_ids": [
+            "c_ckd_sodium"
+          ],
+          "retrieved_chunk_ids": [
+            "c_ckd_overview",
+            "c_ckd_sodium",
+            "c_ckd_protein",
+            "c_dm_sglt2",
+            "c_htn_target"
+          ],
+          "provenance": {
+            "c_ckd_overview": "both",
+            "c_ckd_sodium": "both",
+            "c_ckd_protein": "both"
+          }
+        },
+        {
+          "case_id": "hdev_013",
+          "failure_type": "chunk_miss_top1",
+          "query": "妊娠期高血压不能用哪些常用降压药？",
+          "expected_chunk_ids": [
+            "c_htn_drug"
+          ],
+          "retrieved_chunk_ids": [
+            "c_htn_diag",
+            "c_htn_drug",
+            "c_htn_target",
+            "c_htn_overview",
+            "c_lipid_strat"
+          ],
+          "provenance": {
+            "c_htn_diag": "both",
+            "c_htn_drug": "both",
+            "c_htn_target": "both"
+          }
+        },
+        {
+          "case_id": "hdev_014",
+          "failure_type": "chunk_miss_top1",
+          "query": "哪些人感染流感后容易发展成重症？",
+          "expected_chunk_ids": [
+            "c_flu_highrisk"
+          ],
+          "retrieved_chunk_ids": [
+            "c_flu_overview",
+            "c_flu_highrisk",
+            "c_flu_oseltamivir",
+            "c_ped_mpp_diag",
+            "c_lipid_overview"
+          ],
+          "provenance": {
+            "c_flu_overview": "both",
+            "c_flu_highrisk": "both",
+            "c_flu_oseltamivir": "both"
+          }
+        }
+      ],
+      "answer_refusal_gate_v2_metrics": {
+        "unanswerable_refusal_rate": 1.0,
+        "unanswerable_refusal_count": "6/6",
+        "answerable_false_refusal_rate": 0.0,
+        "answerable_false_refusal_count": "0/18",
+        "gate_v2_failure_count": 0,
+        "gate_v2_failure_cases": []
+      }
+    },
+    "D_hybrid_reranker": {
+      "mode": "hybrid+reranker",
+      "status": "skipped",
+      "reason": "no_local_reranker_configured"
+    }
+  }
+}

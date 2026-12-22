@@ -1,0 +1,549 @@
+{
+  "eval_mode": "offline_self_contained",
+  "split": "paraphrase",
+  "gate_version": "both",
+  "dataset_label": "evaluation\\datasets\\hybrid_retrieval_paraphrase_test.jsonl",
+  "corpus_chunk_count": 36,
+  "rrf_k": 60,
+  "top_k": 5,
+  "command": "python -m evaluation.hybrid_retrieval_eval --mode offline --split paraphrase --rrf-k 60 --gate-version both",
+  "groups": {
+    "A_dense_only": {
+      "mode": "dense",
+      "gate_version": "both",
+      "status": "completed",
+      "denominators": {
+        "total_cases": 16,
+        "answerable_cases": 12,
+        "unanswerable_cases": 4
+      },
+      "retrieval_metrics": {
+        "chunk_hit_at_1": 0.5,
+        "chunk_hit_at_1_count": "6/12",
+        "recall_at_5": 0.75,
+        "mrr_at_3": 0.6111,
+        "full_evidence_coverage": 0.75,
+        "full_evidence_coverage_count": "9/12",
+        "latency_p50_ms": 1.62,
+        "latency_p95_ms": 1.811
+      },
+      "answer_refusal_gate_metrics": {
+        "unanswerable_refusal_rate": 1.0,
+        "unanswerable_refusal_count": "4/4",
+        "answerable_false_refusal_rate": 0.3333,
+        "answerable_false_refusal_count": "4/12"
+      },
+      "failure_count": 10,
+      "failure_cases": [
+        {
+          "case_id": "hpara_001",
+          "failure_type": "chunk_miss_top1",
+          "query": "怀了宝宝血压高，哪些常见降压药绝对不能碰？",
+          "expected_chunk_ids": [
+            "c_htn_drug"
+          ],
+          "retrieved_chunk_ids": [
+            "c_htn_diag",
+            "c_htn_drug",
+            "c_htn_overview",
+            "c_htn_target",
+            "c_stroke_overview"
+          ],
+          "provenance": {
+            "c_htn_diag": "dense",
+            "c_htn_drug": "dense",
+            "c_htn_overview": "dense"
+          }
+        },
+        {
+          "case_id": "hpara_003",
+          "failure_type": "answerable_false_refusal",
+          "query": "肾功能差到什么地步就不能再吃二甲双胍了？",
+          "top_chunk_id": "c_dm_metformin",
+          "top_score": 0.4742
+        },
+        {
+          "case_id": "hpara_004",
+          "failure_type": "answerable_false_refusal",
+          "query": "老糖友脚烂出洞甚至发黑，医院怎么分轻重级别？",
+          "top_chunk_id": "c_hbv_dna",
+          "top_score": 0.2066
+        },
+        {
+          "case_id": "hpara_004",
+          "failure_type": "incomplete_evidence_top5",
+          "query": "老糖友脚烂出洞甚至发黑，医院怎么分轻重级别？",
+          "expected_chunk_ids": [
+            "c_df_wagner"
+          ],
+          "retrieved_chunk_ids": [
+            "c_hbv_dna",
+            "c_flu_oseltamivir",
+            "c_stroke_overview",
+            "c_stroke_rehab",
+            "c_ped_mpp_diag"
+          ],
+          "provenance": {
+            "c_hbv_dna": "dense",
+            "c_flu_oseltamivir": "dense",
+            "c_stroke_overview": "dense"
+          }
+        },
+        {
+          "case_id": "hpara_005",
+          "failure_type": "answerable_false_refusal",
+          "query": "得了流行性感冒老人小孩孕妇胖人是不是更容易变重症？",
+          "top_chunk_id": "c_ckd_protein",
+          "top_score": 0.2262
+        },
+        {
+          "case_id": "hpara_005",
+          "failure_type": "incomplete_evidence_top5",
+          "query": "得了流行性感冒老人小孩孕妇胖人是不是更容易变重症？",
+          "expected_chunk_ids": [
+            "c_flu_highrisk"
+          ],
+          "retrieved_chunk_ids": [
+            "c_ckd_protein",
+            "c_asthma_ics",
+            "c_dm_sglt2",
+            "c_osteo_diet",
+            "c_ckd_overview"
+          ],
+          "provenance": {
+            "c_ckd_protein": "dense",
+            "c_asthma_ics": "dense",
+            "c_dm_sglt2": "dense"
+          }
+        },
+        {
+          "case_id": "hpara_007",
+          "failure_type": "chunk_miss_top1",
+          "query": "吃中药保健品把肝吃坏了，转氨酶高到几倍必须马上停药？",
+          "expected_chunk_ids": [
+            "c_dili_stop"
+          ],
+          "retrieved_chunk_ids": [
+            "c_dili_overview",
+            "c_dili_rucam",
+            "c_dili_stop",
+            "c_ped_mpp_diag",
+            "c_df_screen"
+          ],
+          "provenance": {
+            "c_dili_overview": "dense",
+            "c_dili_rucam": "dense",
+            "c_dili_stop": "dense"
+          }
+        },
+        {
+          "case_id": "hpara_008",
+          "failure_type": "answerable_false_refusal",
+          "query": "肾不好平时做菜每天最多能放几克盐？",
+          "top_chunk_id": "c_hbv_drug",
+          "top_score": 0.1409
+        },
+        {
+          "case_id": "hpara_008",
+          "failure_type": "incomplete_evidence_top5",
+          "query": "肾不好平时做菜每天最多能放几克盐？",
+          "expected_chunk_ids": [
+            "c_ckd_sodium"
+          ],
+          "retrieved_chunk_ids": [
+            "c_hbv_drug",
+            "c_osteo_diet",
+            "c_dili_rucam",
+            "c_ped_mpp_diag",
+            "c_gout_target"
+          ],
+          "provenance": {
+            "c_hbv_drug": "dense",
+            "c_osteo_diet": "dense",
+            "c_dili_rucam": "dense"
+          }
+        },
+        {
+          "case_id": "hpara_010",
+          "failure_type": "chunk_miss_top1",
+          "query": "哮喘发作老靠单喷沙丁胺醇行不行，现在新指南推荐什么吸入剂？",
+          "expected_chunk_ids": [
+            "c_asthma_ics"
+          ],
+          "retrieved_chunk_ids": [
+            "c_asthma_overview",
+            "c_asthma_ics",
+            "c_gout_target",
+            "c_ckd_protein",
+            "c_flu_highrisk"
+          ],
+          "provenance": {
+            "c_asthma_overview": "dense",
+            "c_asthma_ics": "dense",
+            "c_gout_target": "dense"
+          }
+        }
+      ],
+      "answer_refusal_gate_v2_metrics": {
+        "unanswerable_refusal_rate": 1.0,
+        "unanswerable_refusal_count": "4/4",
+        "answerable_false_refusal_rate": 0.3333,
+        "answerable_false_refusal_count": "4/12",
+        "gate_v2_failure_count": 4,
+        "gate_v2_failure_cases": [
+          {
+            "case_id": "hpara_003",
+            "failure_type": "answerable_false_refusal",
+            "query": "肾功能差到什么地步就不能再吃二甲双胍了？",
+            "top_chunk_id": "c_dm_metformin",
+            "top_score": 0.4742
+          },
+          {
+            "case_id": "hpara_004",
+            "failure_type": "answerable_false_refusal",
+            "query": "老糖友脚烂出洞甚至发黑，医院怎么分轻重级别？",
+            "top_chunk_id": "c_hbv_dna",
+            "top_score": 0.2066
+          },
+          {
+            "case_id": "hpara_005",
+            "failure_type": "answerable_false_refusal",
+            "query": "得了流行性感冒老人小孩孕妇胖人是不是更容易变重症？",
+            "top_chunk_id": "c_ckd_protein",
+            "top_score": 0.2262
+          },
+          {
+            "case_id": "hpara_008",
+            "failure_type": "answerable_false_refusal",
+            "query": "肾不好平时做菜每天最多能放几克盐？",
+            "top_chunk_id": "c_hbv_drug",
+            "top_score": 0.1409
+          }
+        ]
+      }
+    },
+    "B_bm25_only": {
+      "mode": "bm25",
+      "gate_version": "both",
+      "status": "completed",
+      "denominators": {
+        "total_cases": 16,
+        "answerable_cases": 12,
+        "unanswerable_cases": 4
+      },
+      "retrieval_metrics": {
+        "chunk_hit_at_1": 0.6667,
+        "chunk_hit_at_1_count": "8/12",
+        "recall_at_5": 0.9167,
+        "mrr_at_3": 0.7778,
+        "full_evidence_coverage": 0.9167,
+        "full_evidence_coverage_count": "11/12",
+        "latency_p50_ms": 0.259,
+        "latency_p95_ms": 0.478
+      },
+      "answer_refusal_gate_metrics": {
+        "unanswerable_refusal_rate": 1.0,
+        "unanswerable_refusal_count": "4/4",
+        "answerable_false_refusal_rate": 0.1667,
+        "answerable_false_refusal_count": "2/12"
+      },
+      "failure_count": 6,
+      "failure_cases": [
+        {
+          "case_id": "hpara_004",
+          "failure_type": "answerable_false_refusal",
+          "query": "老糖友脚烂出洞甚至发黑，医院怎么分轻重级别？",
+          "top_chunk_id": "c_dm_overview",
+          "top_score": 4.1581
+        },
+        {
+          "case_id": "hpara_004",
+          "failure_type": "incomplete_evidence_top5",
+          "query": "老糖友脚烂出洞甚至发黑，医院怎么分轻重级别？",
+          "expected_chunk_ids": [
+            "c_df_wagner"
+          ],
+          "retrieved_chunk_ids": [
+            "c_dm_overview",
+            "c_dm_metformin"
+          ],
+          "provenance": {
+            "c_dm_overview": "bm25",
+            "c_dm_metformin": "bm25"
+          }
+        },
+        {
+          "case_id": "hpara_005",
+          "failure_type": "chunk_miss_top1",
+          "query": "得了流行性感冒老人小孩孕妇胖人是不是更容易变重症？",
+          "expected_chunk_ids": [
+            "c_flu_highrisk"
+          ],
+          "retrieved_chunk_ids": [
+            "c_flu_overview",
+            "c_flu_highrisk",
+            "c_ped_mpp_diag",
+            "c_flu_oseltamivir"
+          ],
+          "provenance": {
+            "c_flu_overview": "bm25",
+            "c_flu_highrisk": "bm25",
+            "c_ped_mpp_diag": "bm25"
+          }
+        },
+        {
+          "case_id": "hpara_007",
+          "failure_type": "chunk_miss_top1",
+          "query": "吃中药保健品把肝吃坏了，转氨酶高到几倍必须马上停药？",
+          "expected_chunk_ids": [
+            "c_dili_stop"
+          ],
+          "retrieved_chunk_ids": [
+            "c_dili_overview",
+            "c_dili_rucam",
+            "c_dili_stop",
+            "c_hbv_overview"
+          ],
+          "provenance": {
+            "c_dili_overview": "bm25",
+            "c_dili_rucam": "bm25",
+            "c_dili_stop": "bm25"
+          }
+        },
+        {
+          "case_id": "hpara_008",
+          "failure_type": "answerable_false_refusal",
+          "query": "肾不好平时做菜每天最多能放几克盐？",
+          "top_chunk_id": "c_ckd_sodium",
+          "top_score": 4.4136
+        },
+        {
+          "case_id": "hpara_011",
+          "failure_type": "chunk_miss_top1",
+          "query": "脚趾关节长了痛风石，尿酸得降到多少以下才算达标？",
+          "expected_chunk_ids": [
+            "c_gout_target"
+          ],
+          "retrieved_chunk_ids": [
+            "c_gout_overview",
+            "c_gout_target",
+            "c_lipid_statin"
+          ],
+          "provenance": {
+            "c_gout_overview": "bm25",
+            "c_gout_target": "bm25",
+            "c_lipid_statin": "bm25"
+          }
+        }
+      ],
+      "answer_refusal_gate_v2_metrics": {
+        "unanswerable_refusal_rate": 1.0,
+        "unanswerable_refusal_count": "4/4",
+        "answerable_false_refusal_rate": 0.1667,
+        "answerable_false_refusal_count": "2/12",
+        "gate_v2_failure_count": 2,
+        "gate_v2_failure_cases": [
+          {
+            "case_id": "hpara_004",
+            "failure_type": "answerable_false_refusal",
+            "query": "老糖友脚烂出洞甚至发黑，医院怎么分轻重级别？",
+            "top_chunk_id": "c_dm_overview",
+            "top_score": 4.1581
+          },
+          {
+            "case_id": "hpara_008",
+            "failure_type": "answerable_false_refusal",
+            "query": "肾不好平时做菜每天最多能放几克盐？",
+            "top_chunk_id": "c_ckd_sodium",
+            "top_score": 4.4136
+          }
+        ]
+      }
+    },
+    "C_hybrid_rrf": {
+      "mode": "hybrid",
+      "gate_version": "both",
+      "status": "completed",
+      "denominators": {
+        "total_cases": 16,
+        "answerable_cases": 12,
+        "unanswerable_cases": 4
+      },
+      "retrieval_metrics": {
+        "chunk_hit_at_1": 0.5833,
+        "chunk_hit_at_1_count": "7/12",
+        "recall_at_5": 0.9167,
+        "mrr_at_3": 0.7222,
+        "full_evidence_coverage": 0.9167,
+        "full_evidence_coverage_count": "11/12",
+        "latency_p50_ms": 3.324,
+        "latency_p95_ms": 3.772
+      },
+      "answer_refusal_gate_metrics": {
+        "unanswerable_refusal_rate": 1.0,
+        "unanswerable_refusal_count": "4/4",
+        "answerable_false_refusal_rate": 0.1667,
+        "answerable_false_refusal_count": "2/12"
+      },
+      "failure_count": 7,
+      "failure_cases": [
+        {
+          "case_id": "hpara_001",
+          "failure_type": "chunk_miss_top1",
+          "query": "怀了宝宝血压高，哪些常见降压药绝对不能碰？",
+          "expected_chunk_ids": [
+            "c_htn_drug"
+          ],
+          "retrieved_chunk_ids": [
+            "c_htn_diag",
+            "c_htn_drug",
+            "c_htn_overview",
+            "c_htn_target",
+            "c_stroke_overview"
+          ],
+          "provenance": {
+            "c_htn_diag": "both",
+            "c_htn_drug": "both",
+            "c_htn_overview": "both"
+          }
+        },
+        {
+          "case_id": "hpara_004",
+          "failure_type": "answerable_false_refusal",
+          "query": "老糖友脚烂出洞甚至发黑，医院怎么分轻重级别？",
+          "top_chunk_id": "c_dm_overview",
+          "top_score": 0.0164
+        },
+        {
+          "case_id": "hpara_004",
+          "failure_type": "incomplete_evidence_top5",
+          "query": "老糖友脚烂出洞甚至发黑，医院怎么分轻重级别？",
+          "expected_chunk_ids": [
+            "c_df_wagner"
+          ],
+          "retrieved_chunk_ids": [
+            "c_dm_overview",
+            "c_hbv_dna",
+            "c_dm_metformin",
+            "c_flu_oseltamivir",
+            "c_stroke_overview"
+          ],
+          "provenance": {
+            "c_dm_overview": "bm25",
+            "c_hbv_dna": "dense",
+            "c_dm_metformin": "bm25"
+          }
+        },
+        {
+          "case_id": "hpara_005",
+          "failure_type": "chunk_miss_top1",
+          "query": "得了流行性感冒老人小孩孕妇胖人是不是更容易变重症？",
+          "expected_chunk_ids": [
+            "c_flu_highrisk"
+          ],
+          "retrieved_chunk_ids": [
+            "c_flu_overview",
+            "c_ped_mpp_diag",
+            "c_flu_highrisk",
+            "c_ckd_protein",
+            "c_asthma_ics"
+          ],
+          "provenance": {
+            "c_flu_overview": "both",
+            "c_ped_mpp_diag": "both",
+            "c_flu_highrisk": "both"
+          }
+        },
+        {
+          "case_id": "hpara_007",
+          "failure_type": "chunk_miss_top1",
+          "query": "吃中药保健品把肝吃坏了，转氨酶高到几倍必须马上停药？",
+          "expected_chunk_ids": [
+            "c_dili_stop"
+          ],
+          "retrieved_chunk_ids": [
+            "c_dili_overview",
+            "c_dili_rucam",
+            "c_dili_stop",
+            "c_hbv_overview",
+            "c_ped_mpp_diag"
+          ],
+          "provenance": {
+            "c_dili_overview": "both",
+            "c_dili_rucam": "both",
+            "c_dili_stop": "both"
+          }
+        },
+        {
+          "case_id": "hpara_008",
+          "failure_type": "answerable_false_refusal",
+          "query": "肾不好平时做菜每天最多能放几克盐？",
+          "top_chunk_id": "c_ckd_sodium",
+          "top_score": 0.0307
+        },
+        {
+          "case_id": "hpara_011",
+          "failure_type": "chunk_miss_top1",
+          "query": "脚趾关节长了痛风石，尿酸得降到多少以下才算达标？",
+          "expected_chunk_ids": [
+            "c_gout_target"
+          ],
+          "retrieved_chunk_ids": [
+            "c_gout_overview",
+            "c_gout_target",
+            "c_lipid_statin",
+            "c_df_wagner",
+            "c_dm_metformin"
+          ],
+          "provenance": {
+            "c_gout_overview": "both",
+            "c_gout_target": "both",
+            "c_lipid_statin": "both"
+          }
+        }
+      ],
+      "answer_refusal_gate_v2_metrics": {
+        "unanswerable_refusal_rate": 1.0,
+        "unanswerable_refusal_count": "4/4",
+        "answerable_false_refusal_rate": 0.3333,
+        "answerable_false_refusal_count": "4/12",
+        "gate_v2_failure_count": 4,
+        "gate_v2_failure_cases": [
+          {
+            "case_id": "hpara_003",
+            "failure_type": "answerable_false_refusal",
+            "query": "肾功能差到什么地步就不能再吃二甲双胍了？",
+            "top_chunk_id": "c_dm_metformin",
+            "top_score": 0.0328
+          },
+          {
+            "case_id": "hpara_004",
+            "failure_type": "answerable_false_refusal",
+            "query": "老糖友脚烂出洞甚至发黑，医院怎么分轻重级别？",
+            "top_chunk_id": "c_dm_overview",
+            "top_score": 0.0164
+          },
+          {
+            "case_id": "hpara_005",
+            "failure_type": "answerable_false_refusal",
+            "query": "得了流行性感冒老人小孩孕妇胖人是不是更容易变重症？",
+            "top_chunk_id": "c_flu_overview",
+            "top_score": 0.0311
+          },
+          {
+            "case_id": "hpara_008",
+            "failure_type": "answerable_false_refusal",
+            "query": "肾不好平时做菜每天最多能放几克盐？",
+            "top_chunk_id": "c_ckd_sodium",
+            "top_score": 0.0307
+          }
+        ]
+      }
+    },
+    "D_hybrid_reranker": {
+      "mode": "hybrid+reranker",
+      "status": "skipped",
+      "reason": "no_local_reranker_configured"
+    }
+  }
+}
