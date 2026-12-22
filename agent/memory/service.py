@@ -31,16 +31,35 @@ class MemoryService:
         for c in candidates:
             rec,status=self.manager.write_candidate(user_id,c); results.append({"status":status,"memory_id":getattr(rec,"memory_id",None)})
         return {"written":any(x["status"]=="ok" for x in results),"results":results,"candidate_count":len(candidates)}
+    def _allowed_types_for_user(self, user_id) -> set[MemoryType]:
+        c = self.consent.get_consent(user_id)
+        if not c.memory_enabled:
+            return set()
+        consent_map = {
+            MemoryType.PROFILE: c.allow_profile,
+            MemoryType.HEALTH_CONTEXT: c.allow_health_context,
+            MemoryType.GOAL: c.allow_goals,
+            MemoryType.EPISODIC: c.allow_episodes,
+        }
+        return {t for t in self.enabled_types if consent_map.get(t, False)}
+
     def retrieve_for_agent(self,user_id,agent_name,query=""):
-        # Opt-in gate: reading memories is only permitted after explicit consent.
-        if not self.consent.get_consent(user_id).memory_enabled: return []
+        # Opt-in & category consent gate: reading memories requires both global
+        # opt-in and per-category authorization to match MemoryPolicy on write.
+        allowed = self._allowed_types_for_user(user_id)
+        if not allowed: return []
         views={"symptom_risk":(MemoryType.HEALTH_CONTEXT,MemoryType.EPISODIC),"health_consultation":(MemoryType.HEALTH_CONTEXT,MemoryType.GOAL,MemoryType.PROFILE,MemoryType.EPISODIC),"medical_research":(MemoryType.HEALTH_CONTEXT,),"supervisor":()}
-        types=tuple(t for t in views.get(agent_name,()) if t in self.enabled_types)
+        types=tuple(t for t in views.get(agent_name,()) if t in allowed)
         rows=self.retriever.retrieve(user_id,query,types,int(self.config.get("max_retrieved_memories",5))) if types else []
         return rows
     def build_context(self,user_id,agent_name,query=""):
         rows=self.retrieve_for_agent(user_id,agent_name,query); return build_context(rows,int(self.config.get("max_retrieved_memories",5)),int(self.config.get("max_context_chars",1200)))
     def list_memories(self,user_id): return self.store.list_memories(user_id)
+    def list_authorized_memories(self,user_id):
+        allowed = self._allowed_types_for_user(user_id)
+        if not allowed:
+            return []
+        return [r for r in self.store.list_memories(user_id) if r.memory_type in allowed]
     def delete(self,user_id,memory_id): return self.manager.delete(user_id,memory_id)
     def delete_by_key(self,user_id,memory_type,key): return self.store.delete_by_key(user_id,memory_type,key)
     def delete_all(self,user_id): return self.store.delete_all(user_id)

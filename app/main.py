@@ -430,7 +430,11 @@ def create_app(
         profile = svc.get_consent(uid)
         if not profile.memory_enabled:
             return MemoryListResponse(user_id=uid, memory_enabled=False, records=[])
-        rows = svc.list_memories(uid)
+        rows = (
+            svc.list_authorized_memories(uid)
+            if hasattr(svc, "list_authorized_memories")
+            else svc.list_memories(uid)
+        )
         items = [
             MemoryRecordItem(
                 memory_id=r.memory_id,
