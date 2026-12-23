@@ -41,6 +41,8 @@ def create_app(
     settings: AppSettings | Settings | None = None,
     vlm_client: Any | None = None,
     memory_auth_verifier: Callable[[Request, str], bool] | None = None,
+    auth_verifier: Callable[[Request, str], bool] | None = None,
+    require_auth_for_memory: bool = False,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(application: FastAPI):
@@ -171,10 +173,16 @@ def create_app(
             rag_initialized=request.app.state.rag_initialized,
         )
 
+    def _verify_user_ownership(request: Request, target_user_id: str) -> None:
+        verifier = auth_verifier or memory_auth_verifier
+        if verifier is not None and not verifier(request, target_user_id):
+            raise APIServiceError(403, "AUTH_FORBIDDEN", "无权访问该用户的会话或数据")
+
     @application.post("/v1/chat", response_model=ChatResponse)
     async def chat(payload: ChatRequest, request: Request) -> ChatResponse:
         if not request.app.state.ready or request.app.state.orchestrator is None:
             raise APIServiceError(503, "SERVICE_NOT_READY", "服务尚未就绪")
+        _verify_user_ownership(request, payload.user_id)
         gate = request.app.state.admission_gate
         if gate is None:
             raise APIServiceError(503, "SERVICE_NOT_READY", "服务尚未就绪")
@@ -235,6 +243,7 @@ def create_app(
     ) -> MultimodalChatResponse:
         if not request.app.state.ready or request.app.state.orchestrator is None:
             raise APIServiceError(503, "SERVICE_NOT_READY", "服务尚未就绪")
+        _verify_user_ownership(request, payload.user_id)
         active_vlm = getattr(request.app.state, "vlm_client", None)
         if active_vlm is None:
             raise APIServiceError(
@@ -298,6 +307,7 @@ def create_app(
     async def chat_stream(payload: ChatRequest, request: Request) -> StreamingResponse:
         if not request.app.state.ready or request.app.state.orchestrator is None:
             raise APIServiceError(503, "SERVICE_NOT_READY", "服务尚未就绪")
+        _verify_user_ownership(request, payload.user_id)
         gate = request.app.state.admission_gate
         if gate is None:
             raise APIServiceError(503, "SERVICE_NOT_READY", "服务尚未就绪")
@@ -375,8 +385,11 @@ def create_app(
         svc = getattr(orch, "memory_service", None)
         if svc is None:
             raise APIServiceError(503, "MEMORY_DISABLED", "长期记忆服务尚未启用")
-        if memory_auth_verifier is not None and target_user_id is not None:
-            if not memory_auth_verifier(request, target_user_id):
+        verifier = memory_auth_verifier or auth_verifier
+        if require_auth_for_memory and verifier is None:
+            raise APIServiceError(403, "MEMORY_FORBIDDEN", "未配置身份归属校验，长期记忆接口已安全关闭")
+        if verifier is not None and target_user_id is not None:
+            if not verifier(request, target_user_id):
                 raise APIServiceError(403, "MEMORY_FORBIDDEN", "无权访问该用户的长期记忆数据")
         return svc
 
@@ -538,6 +551,13 @@ def _close_runtime_memory(runtime: Any, orchestrator: Any = None) -> None:
     if callable(close):
         try:
             close()
+        except Exception:
+            pass
+    task_mgr = getattr(orchestrator, "task_state_manager", None)
+    close_ts = getattr(task_mgr, "close", None)
+    if callable(close_ts):
+        try:
+            close_ts()
         except Exception:
             pass
 

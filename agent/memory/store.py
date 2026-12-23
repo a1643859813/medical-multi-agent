@@ -139,7 +139,10 @@ class SQLiteMemoryStore:
             self._record_audit(user_id,subject_id or "self",None,MemoryType(memory_type).value,key,"delete_by_key",None,None,"user_reported")
         return rc
     def delete_all(self,user_id):
-        with self._lock,self._db: return self._db.execute("UPDATE memories SET status=? WHERE user_id=? AND status!=?",(MemoryStatus.DELETED.value,user_id,MemoryStatus.DELETED.value)).rowcount
+        with self._lock,self._db:
+            rc=self._db.execute("UPDATE memories SET status=? WHERE user_id=? AND status!=?",(MemoryStatus.DELETED.value,user_id,MemoryStatus.DELETED.value)).rowcount
+            self._db.execute("DELETE FROM conversation_summaries WHERE user_id=?",(user_id,))
+        return rc
     def expire_memories(self,now=None):
         now=now or self._now()
         with self._lock,self._db: return self._db.execute("UPDATE memories SET status=? WHERE status=? AND expires_at IS NOT NULL AND expires_at<=?",(MemoryStatus.EXPIRED.value,MemoryStatus.ACTIVE.value,now)).rowcount

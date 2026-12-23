@@ -49,11 +49,36 @@ _FACT_KEY_MAP: dict[str, tuple[str, float]] = {
 }
 
 
+_CLAUSE_SPLIT_RE = re.compile(r"[，,。；;！？!?\n]+")
+_EXPLICIT_SELF_RE = re.compile(r"(?:我自己|本人|我(?!妈|母亲|爸|父亲|孩子|儿子|女儿|爱人|妻子|老婆|丈夫|老公|爷爷|奶奶|外公|外婆))")
+
+
+def _split_clauses_with_subjects(text: str) -> list[tuple[str, str]]:
+    """Split text into clauses and assign each clause its own health subject.
+
+    Prevents multi-subject sentences like ``我对青霉素过敏，我妈有高血压`` from
+    attributing self facts to ``family:mother``.
+    """
+    raw_clauses = [c.strip() for c in _CLAUSE_SPLIT_RE.split(text) if c.strip()]
+    if not raw_clauses:
+        return [(text.strip(), detect_health_subject(text))]
+    result: list[tuple[str, str]] = []
+    current_subject = "self"
+    for clause in raw_clauses:
+        detected = detect_health_subject(clause)
+        if detected != "self":
+            current_subject = detected
+        elif _EXPLICIT_SELF_RE.search(clause):
+            current_subject = "self"
+        result.append((clause, current_subject))
+    return result
+
+
 class CandidateExtractor:
     def extract(self, text: str) -> list[MemoryCandidate]:
         if not isinstance(text, str) or not text.strip():
             return []
-        subject_id = detect_health_subject(text)
+        clauses = _split_clauses_with_subjects(text)
 
         if _FORGET_ALL_RE.search(text):
             return [
@@ -69,22 +94,23 @@ class CandidateExtractor:
             ]
 
         out: list[MemoryCandidate] = []
-        deleted_keys: set[str] = set()
-        for pattern, slot_key in _DELETE_SLOT_CUES:
-            if pattern.search(text):
-                deleted_keys.add(slot_key)
-                out.append(
-                    MemoryCandidate(
-                        MemoryType.HEALTH_CONTEXT,
-                        slot_key,
-                        text.strip(),
-                        SourceType.USER_REPORTED,
-                        Sensitivity.HIGH,
-                        0.9,
-                        requested_action=RequestedAction.DELETE,
-                        subject_id=subject_id,
+        deleted_keys: set[tuple[str, str]] = set()
+        for clause, clause_subject in clauses:
+            for pattern, slot_key in _DELETE_SLOT_CUES:
+                if pattern.search(clause):
+                    deleted_keys.add((clause_subject, slot_key))
+                    out.append(
+                        MemoryCandidate(
+                            MemoryType.HEALTH_CONTEXT,
+                            slot_key,
+                            clause,
+                            SourceType.USER_REPORTED,
+                            Sensitivity.HIGH,
+                            0.9,
+                            requested_action=RequestedAction.DELETE,
+                            subject_id=clause_subject,
+                        )
                     )
-                )
 
         explicit = any(cue in text for cue in _EXPLICIT_SAVE_CUES)
         if not explicit:
@@ -102,47 +128,60 @@ class CandidateExtractor:
                     Sensitivity.LOW,
                     0.5,
                     requested_action=action,
+                    subject_id="self",
                 )
             )
 
-        # Fine-grained structured clinical slots via P0 deterministic extractor.
-        facts = extract_clinical_facts([ChatMessage(MessageRole.USER, text)])
-        for bucket, items in facts.items():
-            mapped = _FACT_KEY_MAP.get(bucket)
-            if not mapped or not items:
-                continue
-            slot_key, importance = mapped
-            if slot_key in deleted_keys:
-                continue
+        # Clause-scoped structured clinical slots via P0 deterministic extractor.
+        grouped_facts: dict[tuple[str, str], list[str]] = {}
+        grouped_importance: dict[str, float] = {}
+        any_facts = False
+        for clause, clause_subject in clauses:
+            facts = extract_clinical_facts([ChatMessage(MessageRole.USER, clause)])
+            for bucket, items in facts.items():
+                mapped = _FACT_KEY_MAP.get(bucket)
+                if not mapped or not items:
+                    continue
+                any_facts = True
+                slot_key, importance = mapped
+                if (clause_subject, slot_key) in deleted_keys:
+                    continue
+                grouped_facts.setdefault((clause_subject, slot_key), []).extend(items)
+                grouped_importance[slot_key] = importance
+
+        for (clause_subject, slot_key), items in grouped_facts.items():
+            deduped = list(dict.fromkeys(items))
             out.append(
                 MemoryCandidate(
                     MemoryType.HEALTH_CONTEXT,
                     slot_key,
-                    "；".join(items),
+                    "；".join(deduped),
                     SourceType.USER_REPORTED,
                     Sensitivity.HIGH,
-                    importance,
+                    grouped_importance[slot_key],
                     requested_action=action,
-                    subject_id=subject_id,
+                    subject_id=clause_subject,
                 )
             )
 
         # Fallback generic health slot when explicit medical keywords appear without a matched bucket.
-        if not facts and any(
-            k in text for k in ("医生确诊", "医生诊断", "长期服用", "过敏", "过敏史")
-        ) and "allergy" not in deleted_keys:
-            out.append(
-                MemoryCandidate(
-                    MemoryType.HEALTH_CONTEXT,
-                    "user_reported_health",
-                    text.strip(),
-                    SourceType.USER_REPORTED,
-                    Sensitivity.HIGH,
-                    0.8,
-                    requested_action=action,
-                    subject_id=subject_id,
-                )
-            )
+        if not any_facts:
+            for clause, clause_subject in clauses:
+                if any(
+                    k in clause for k in ("医生确诊", "医生诊断", "长期服用", "过敏", "过敏史")
+                ) and (clause_subject, "allergy") not in deleted_keys:
+                    out.append(
+                        MemoryCandidate(
+                            MemoryType.HEALTH_CONTEXT,
+                            "user_reported_health",
+                            clause,
+                            SourceType.USER_REPORTED,
+                            Sensitivity.HIGH,
+                            0.8,
+                            requested_action=action,
+                            subject_id=clause_subject,
+                        )
+                    )
 
         if any(k in text for k in ("目标", "减重", "减盐", "改善睡眠")):
             out.append(
@@ -154,6 +193,7 @@ class CandidateExtractor:
                     Sensitivity.MEDIUM,
                     0.7,
                     requested_action=action,
+                    subject_id="self",
                 )
             )
         return out

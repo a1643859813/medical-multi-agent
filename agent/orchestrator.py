@@ -226,10 +226,18 @@ class MedicalAgentOrchestrator:
             trace.error_type = type(exc).__name__
             trace.add_event("history_load_failed")
         summary_context = self._summarize_history(user_id, session_id, history, trace)
+        memory_write_res = None
         if self.memory_service is not None:
             try:
-                self.memory_service.process_write_intent(user_id, user_message)
+                memory_write_res = self.memory_service.process_write_intent(user_id, user_message)
                 trace.add_event("memory_write_processed")
+                if isinstance(memory_write_res, dict) and (
+                    memory_write_res.get("memory_disabled")
+                    or memory_write_res.get("deleted")
+                ):
+                    for key in [k for k in self._session_summaries if k[0] == user_id]:
+                        self._session_summaries.pop(key, None)
+                    summary_context = None
             except Exception:
                 trace.add_event("memory_write_failed")
         memory_context = None
@@ -334,6 +342,10 @@ class MedicalAgentOrchestrator:
                 self._unsupported_answer(route_result.route), session_id,
                 route_result.route, RiskLevel.UNKNOWN, None, trace,
             )
+        if isinstance(memory_write_res, dict) and memory_write_res.get("pending_count", 0) > 0:
+            confirm_tip = "检测到与已有健康记录存在冲突，已暂存为待确认更新；如需生效请回复“确认更新记忆”，否则回复“取消更新记忆”。"
+            if confirm_tip not in response.follow_up_questions:
+                response.follow_up_questions.append(confirm_tip)
         if task_transition is not None and getattr(task_transition, "resume_prompt", None):
             if task_transition.resume_prompt not in response.follow_up_questions:
                 response.follow_up_questions.append(task_transition.resume_prompt)

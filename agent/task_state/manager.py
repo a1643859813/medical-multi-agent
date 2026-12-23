@@ -55,6 +55,17 @@ def detect_health_subject(text: str) -> str:
     return "self"
 
 
+_EXPLICIT_SELF_RE = re.compile(
+    r"(?:我自己|本人|我(?!妈|母亲|爸|父亲|孩子|儿子|女儿|爱人|妻子|老婆|丈夫|老公|爷爷|奶奶|外公|外婆))"
+)
+
+
+def has_explicit_subject_mention(text: str) -> bool:
+    if not isinstance(text, str) or not text.strip():
+        return False
+    if detect_health_subject(text) != "self":
+        return True
+    return bool(_EXPLICIT_SELF_RE.search(text))
 class SubjectDetector:
     @staticmethod
     def detect(text: str) -> str:
@@ -320,6 +331,32 @@ class TaskStateManager:
         t = text.strip()
         return any(cue in t for cue in _RESUME_CUES) and len(t) <= 30
 
+    def _find_latest_active_subject(
+        self,
+        user_id: str,
+        session_id: str,
+        *,
+        now: datetime | None = None,
+    ) -> str | None:
+        with self._lock:
+            rows = self._db.execute(
+                """SELECT * FROM task_states
+                   WHERE user_id=? AND session_id=? AND state IN (?,?,?)
+                   ORDER BY updated_at DESC, version DESC""",
+                (
+                    user_id,
+                    session_id,
+                    TaskState.COLLECTING_SLOTS.value,
+                    TaskState.SUSPENDED.value,
+                    TaskState.RESUMABLE.value,
+                ),
+            ).fetchall()
+            for row in rows:
+                rec = self._row_to_record(row)
+                if not self._is_expired(rec, now=now):
+                    return rec.subject_id
+        return None
+
     def process_turn(
         self,
         *,
@@ -332,12 +369,22 @@ class TaskStateManager:
         now: datetime | None = None,
     ) -> TaskTransitionResult:
         """Advance the lightweight task state machine for one non-emergency turn."""
-        active_subject = subject_id or detect_health_subject(user_message)
         current_time = self._now(now)
         ts = current_time.isoformat()
         exp = (current_time + timedelta(seconds=self.default_ttl_seconds)).isoformat()
 
         with self._lock:
+            if subject_id is not None:
+                active_subject = subject_id
+            elif has_explicit_subject_mention(user_message):
+                active_subject = detect_health_subject(user_message)
+            else:
+                # Subject omitted (e.g. "继续刚才", "取消", or side question like "布洛芬副作用"):
+                # bind to the most recently active non-expired task in this session if one exists.
+                active_subject = (
+                    self._find_latest_active_subject(user_id, session_id, now=current_time)
+                    or "self"
+                )
             rec = self.get(user_id, session_id, active_subject, now=current_time)
 
             # 1. Duplicate request_id idempotency check

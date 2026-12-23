@@ -193,6 +193,8 @@ def create_application_runtime(
             reranker=reranker,
             reranker_candidate_k=selected.rag.reranker_candidate_k,
             cache_only=selected.rag.cache_only,
+            retrieval_mode=selected.rag.retrieval_mode,
+            rrf_k=selected.rag.rrf_k,
         )
     retriever = MeasuredRetriever(raw_retriever) if raw_retriever is not None else None
 
@@ -217,6 +219,15 @@ def create_application_runtime(
     )
     from agent.memory.summarizer import ConversationSummarizer
     summarizer = ConversationSummarizer(recent_turns=4)
+    task_state_manager = None
+    if selected.task_state.enabled:
+        from agent.task_state import TaskStateManager
+        ts_path = selected.task_state.db_path or "data/memory/task_states.db"
+        task_state_manager = TaskStateManager(
+            db_path=ts_path,
+            default_ttl_seconds=selected.task_state.ttl_seconds,
+            project_root=project_root,
+        )
     orchestrator = MedicalAgentOrchestrator(
         router=LLMMedicalRouter(model_client, RuleBasedMedicalRouter()),
         safety_checker=MedicalSafetyChecker(),
@@ -232,6 +243,7 @@ def create_application_runtime(
         memory_service=harness_runtime.memory_service,
         summarizer=summarizer,
         summary_threshold_turns=summary_threshold_turns,
+        task_state_manager=task_state_manager,
     )
     # Keep the legacy inspection attribute identical to the raw retriever;
     # the already-injected Supervisor and Skill dependencies retain the

@@ -20,7 +20,7 @@ class MemoryService:
     def get_consent(self,user_id): return self.consent.get_consent(user_id)
     def update_consent(self,user_id,**kwargs):
         profile = self.consent.update_consent(user_id,**kwargs)
-        if kwargs.get("memory_enabled") is False:
+        if kwargs.get("memory_enabled") is False or kwargs.get("allow_health_context") is False:
             self.store.delete_summaries_for_user(user_id)
         return profile
     def disable_memory(self,user_id): return self.update_consent(user_id,memory_enabled=False)
@@ -30,11 +30,23 @@ class MemoryService:
     def process_write_intent(self,user_id,text):
         if isinstance(text, str) and any(x in text for x in ("\u4ee5\u540e\u4e0d\u8981\u4fdd\u5b58", "\u4e0d\u8981\u4fdd\u5b58\u6211\u7684\u4fe1\u606f", "\u5173\u95ed\u957f\u671f\u8bb0\u5fc6", "\u4e0d\u8981\u8bb0\u4f4f")):
             self.disable_memory(user_id)
-            return {"written": False, "results": [], "candidate_count": 0, "memory_disabled": True}
+            return {"written": False, "results": [], "candidate_count": 0, "memory_disabled": True, "deleted": False, "pending_count": 0}
+        if isinstance(text, str) and any(x in text for x in ("确认更新记忆", "确认保存记忆", "确认更新")):
+            pending = self.list_pending_memories(user_id)
+            confirmed = [self.confirm_pending(user_id, p.memory_id) for p in pending]
+            confirmed_ids = [r.memory_id for r in confirmed if r is not None]
+            return {"written": bool(confirmed_ids), "results": [{"status": "confirmed_pending", "memory_id": mid} for mid in confirmed_ids], "candidate_count": len(pending), "confirmed_pending": confirmed_ids, "deleted": False, "pending_count": 0}
+        if isinstance(text, str) and any(x in text for x in ("取消更新记忆", "拒绝更新记忆", "拒绝更新")):
+            pending = self.list_pending_memories(user_id)
+            rejected = [p.memory_id for p in pending if self.reject_pending(user_id, p.memory_id)]
+            return {"written": False, "results": [{"status": "rejected_pending", "memory_id": mid} for mid in rejected], "candidate_count": len(pending), "rejected_pending": rejected, "deleted": False, "pending_count": 0}
+        require_confirm = bool(self.config.get("require_confirmation_on_conflict", False))
         candidates=[c for c in self.extract_candidates(text) if c.memory_type in self.enabled_types]; results=[]
         for c in candidates:
-            rec,status=self.manager.write_candidate(user_id,c); results.append({"status":status,"memory_id":getattr(rec,"memory_id",None)})
-        return {"written":any(x["status"]=="ok" for x in results),"results":results,"candidate_count":len(candidates)}
+            rec,status=self.manager.write_candidate(user_id,c,require_confirmation_on_conflict=require_confirm); results.append({"status":status,"memory_id":getattr(rec,"memory_id",None)})
+        pending_count = sum(1 for x in results if x["status"] == "pending_confirmation")
+        deleted = any(x["status"] == "deleted" for x in results)
+        return {"written":any(x["status"]=="ok" for x in results),"results":results,"candidate_count":len(candidates),"pending_count":pending_count,"deleted":deleted}
     def _allowed_types_for_user(self, user_id) -> set[MemoryType]:
         c = self.consent.get_consent(user_id)
         if not c.memory_enabled:

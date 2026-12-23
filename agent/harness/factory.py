@@ -248,6 +248,7 @@ class HarnessFactory:
                 config={
                     "max_retrieved_memories": config.memory.max_retrieved_memories,
                     "max_context_chars": config.memory.max_context_chars,
+                    "require_confirmation_on_conflict": True,
                     "write_requires_explicit_opt_in": config.memory.write_requires_explicit_opt_in,
                     "enable_profile": config.memory.enable_profile,
                     "enable_health_context": config.memory.enable_health_context,

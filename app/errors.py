@@ -16,6 +16,7 @@ _PUBLIC_ERRORS = {
     "VLM_UNAVAILABLE": (503, "多模态视觉服务暂时不可用"),
     "MEMORY_DISABLED": (503, "长期记忆服务尚未启用"),
     "MEMORY_FORBIDDEN": (403, "无权访问该用户的长期记忆数据"),
+    "AUTH_FORBIDDEN": (403, "无权访问该用户的会话或数据"),
     "NOT_FOUND": (404, "未找到对应记录"),
     "SERVICE_BUSY": (503, "服务繁忙，请稍后重试"),
     "INTERNAL_ERROR": (500, "请求未能完成"),

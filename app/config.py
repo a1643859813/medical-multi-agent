@@ -29,6 +29,11 @@ class AppSettings:
     rag_index_path: str | None = None
     rag_cache_path: str | None = None
     rag_cache_only: bool = False
+    rag_retrieval_mode: str = "dense"
+    rag_rrf_k: int = 60
+    task_state_enabled: bool = False
+    task_state_db_path: str | None = None
+    task_state_ttl_seconds: int = 1800
     icd10_data_path: str | None = None
     session_store_backend: str = "memory"
     session_db_path: str | None = None
@@ -81,6 +86,19 @@ class AppSettings:
             if not rag_cache_path:
                 raise SettingsError("RAG_CACHE_PATH must not be blank")
         rag_cache_only = _boolean(values, "RAG_CACHE_ONLY", False)
+        rag_retrieval_mode = values.get("RAG_RETRIEVAL_MODE", "dense").strip().lower()
+        if rag_retrieval_mode not in {"dense", "bm25", "hybrid"}:
+            raise SettingsError("RAG_RETRIEVAL_MODE must be 'dense', 'bm25', or 'hybrid'")
+        rag_rrf_k = _integer(values, "RAG_RRF_K", 60)
+        if rag_rrf_k <= 0:
+            raise SettingsError("RAG_RRF_K must be a positive integer")
+        task_state_enabled = _boolean(values, "TASK_STATE_ENABLED", False)
+        task_state_db_path = values.get("TASK_STATE_DB_PATH")
+        if task_state_db_path is not None:
+            task_state_db_path = task_state_db_path.strip() or None
+        task_state_ttl_seconds = _integer(values, "TASK_STATE_TTL_SECONDS", 1800)
+        if task_state_ttl_seconds <= 0:
+            raise SettingsError("TASK_STATE_TTL_SECONDS must be a positive integer")
         icd10_data_path = values.get("ICD10_DATA_PATH")
         if icd10_data_path is not None:
             icd10_data_path = icd10_data_path.strip()
@@ -134,6 +152,11 @@ class AppSettings:
             rag_index_path=rag_index_path,
             rag_cache_path=rag_cache_path,
             rag_cache_only=rag_cache_only,
+            rag_retrieval_mode=rag_retrieval_mode,
+            rag_rrf_k=rag_rrf_k,
+            task_state_enabled=task_state_enabled,
+            task_state_db_path=task_state_db_path,
+            task_state_ttl_seconds=task_state_ttl_seconds,
             icd10_data_path=icd10_data_path,
             session_store_backend=session_store_backend,
             session_db_path=session_db_path,
@@ -182,6 +205,8 @@ class RAGSettings:
     index_path: str | None = None
     cache_path: str | None = None
     cache_only: bool = False
+    retrieval_mode: str = "dense"
+    rrf_k: int = 60
     reranker_enabled: bool = False
     reranker_model_path: str | None = None
     reranker_candidate_k: int = 20
@@ -189,6 +214,15 @@ class RAGSettings:
     reranker_max_length: int | None = None
     reranker_device: str = "cpu"
     reranker_torch_threads: int | None = None
+
+
+@dataclass(frozen=True)
+class TaskStateSettings:
+    """Optional multi-turn task state machine configuration."""
+
+    enabled: bool = False
+    db_path: str | None = None
+    ttl_seconds: int = 1800
 
 
 @dataclass(frozen=True)
@@ -231,6 +265,7 @@ class Settings:
     model: ModelSettings = field(default_factory=ModelSettings)
     rag: RAGSettings = field(default_factory=RAGSettings)
     memory: MemorySettings = field(default_factory=MemorySettings)
+    task_state: TaskStateSettings = field(default_factory=TaskStateSettings)
     session: SessionSettings = field(default_factory=SessionSettings)
     icd10: ICD10Settings = field(default_factory=ICD10Settings)
     logging: LoggingSettings = field(default_factory=LoggingSettings)
@@ -270,6 +305,8 @@ class Settings:
                 index_path=settings.rag_index_path,
                 cache_path=settings.rag_cache_path,
                 cache_only=settings.rag_cache_only,
+                retrieval_mode=settings.rag_retrieval_mode,
+                rrf_k=settings.rag_rrf_k,
                 reranker_enabled=settings.reranker_enabled,
                 reranker_model_path=settings.reranker_model_path,
                 reranker_candidate_k=settings.reranker_candidate_k,
@@ -280,6 +317,11 @@ class Settings:
             ),
             memory=MemorySettings(
                 db_path_override=_safe_memory_db_path(memory_db_path_override)
+            ),
+            task_state=TaskStateSettings(
+                enabled=settings.task_state_enabled,
+                db_path=settings.task_state_db_path,
+                ttl_seconds=settings.task_state_ttl_seconds,
             ),
             session=SessionSettings(
                 backend=settings.session_store_backend,
