@@ -34,7 +34,7 @@ from agent.schemas import RouteType
 from agent.session_store import InMemorySessionStore
 from agent.skills.factory import build_skill_registry
 from agent.task_state import TaskState, TaskStateManager
-from agent.tooling.contracts import ToolLoopLimits
+from agent.tooling.contracts import ToolErrorCode, ToolLoopLimits, ToolResultStatus
 from agent.tooling.executor import ControlledToolExecutor
 from agent.tooling.icd10_tools import LookupICD10CandidatesTool
 from agent.tooling.rag_tools import RetrieveGeneralEvidenceTool
@@ -82,6 +82,8 @@ class MeteredBudgetModelClient:
         self.turn_prompt_tokens = 0
         self.turn_completion_tokens = 0
         self.last_messages: list[dict[str, Any]] = []
+        self.reasoning_responses_observed = 0
+        self.reasoning_chars_observed = 0
 
     def reset_turn(self) -> None:
         self.turn_tool_calls = []
@@ -132,7 +134,49 @@ class MeteredBudgetModelClient:
         for tc in reply.tool_calls or []:
             self.turn_tool_calls.append(tc.name)
             self.tool_call_counts[tc.name] = self.tool_call_counts.get(tc.name, 0) + 1
+        rc = getattr(reply, "reasoning_content", None)
+        if isinstance(rc, str) and rc:
+            self.reasoning_responses_observed += 1
+            self.reasoning_chars_observed += len(rc)
         return reply
+
+
+_NON_EXECUTED_ERROR_CODES = frozenset({
+    ToolErrorCode.NOT_REGISTERED,
+    ToolErrorCode.INVALID_ARGUMENTS,
+    ToolErrorCode.DUPLICATE_CALL,
+    ToolErrorCode.LIMIT_EXCEEDED,
+    ToolErrorCode.ERROR_FINGERPRINT_BREAKER,
+})
+
+
+class InstrumentedToolExecutor(ControlledToolExecutor):
+    """Records exact tool_executed and tool_succeeded counts from ControlledToolExecutor."""
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.executed_counts: dict[str, int] = {}
+        self.succeeded_counts: dict[str, int] = {}
+        self.turn_executed: list[str] = []
+        self.turn_succeeded: list[str] = []
+
+    def reset_turn(self) -> None:
+        self.turn_executed = []
+        self.turn_succeeded = []
+
+    def run(self, *args: Any, **kwargs: Any):
+        result = super().run(*args, **kwargs)
+        for ev in getattr(result, "tool_events", []) or []:
+            err = getattr(ev, "error_code", None)
+            status = getattr(ev, "status", None)
+            name = getattr(ev, "tool_name", "") or "unknown"
+            if err not in _NON_EXECUTED_ERROR_CODES:
+                self.turn_executed.append(name)
+                self.executed_counts[name] = self.executed_counts.get(name, 0) + 1
+            if err is ToolErrorCode.OK and status in (ToolResultStatus.SUCCESS, ToolResultStatus.EMPTY):
+                self.turn_succeeded.append(name)
+                self.succeeded_counts[name] = self.succeeded_counts.get(name, 0) + 1
+        return result
 
 
 def _percentile(values: list[float], pct: float) -> float:
@@ -148,7 +192,7 @@ def _percentile(values: list[float], pct: float) -> float:
 
 def _build_live_stack(
     model_client: MeteredBudgetModelClient,
-) -> tuple[TestClient, MedicalAgentOrchestrator, MemoryService, TaskStateManager, Any]:
+) -> tuple[TestClient, MedicalAgentOrchestrator, MemoryService, TaskStateManager, InstrumentedToolExecutor, LLMMedicalRouter]:
     retriever = _build_offline_retriever(DEFAULT_CORPUS_PATH, rrf_k=60)
     icd_path = PROJECT_ROOT / "data" / "icd10" / "icd10_cn_subset.csv"
     icd_index = ICD10SearchIndex(load_icd10(icd_path))
@@ -156,7 +200,7 @@ def _build_live_stack(
     tool_reg = ToolRegistry()
     tool_reg.register(RetrieveGeneralEvidenceTool(retriever, top_k=2))
     tool_reg.register(LookupICD10CandidatesTool(icd_index, top_k=3))
-    tool_exec = ControlledToolExecutor(
+    tool_exec = InstrumentedToolExecutor(
         model_client=model_client,
         registry=tool_reg,
         limits=ToolLoopLimits(
@@ -181,8 +225,9 @@ def _build_live_stack(
         config={"require_confirmation_on_conflict": True},
     )
     task_mgr = TaskStateManager(":memory:", default_ttl_seconds=1800)
+    router = LLMMedicalRouter(model_client, RuleBasedMedicalRouter())
     orch = MedicalAgentOrchestrator(
-        router=LLMMedicalRouter(model_client, RuleBasedMedicalRouter()),
+        router=router,
         safety_checker=MedicalSafetyChecker(),
         session_store=InMemorySessionStore(max_messages=30),
         skill_registry=skill_reg,
@@ -196,7 +241,7 @@ def _build_live_stack(
         auth_verifier=lambda req, uid: req.headers.get("X-Auth-User") == uid,
     )
     client = TestClient(app)
-    return client, orch, mem_svc, task_mgr, retriever
+    return client, orch, mem_svc, task_mgr, tool_exec, router
 
 
 def _chat(client: TestClient, user_id: str, session_id: str, message: str) -> tuple[dict[str, Any], float]:
@@ -374,18 +419,88 @@ def _build_formal50_scenarios() -> list[dict[str, Any]]:
     return scenarios
 
 
+def _build_unseen20_scenarios() -> list[dict[str, Any]]:
+    """20 brand-new unseen scenarios across all 6 categories + REST DELETE /v1/memory."""
+    scenarios: list[dict[str, Any]] = [
+        # 1. Tool selection (4 unseen)
+        {"id": "unseen_ts_01", "category": "tool_selection", "kind": "tool_rag", "query": "脑卒中二级预防中血压控制目标一般建议控制在多少？", "expected_tool": "retrieve_general_evidence"},
+        {"id": "unseen_ts_02", "category": "tool_selection", "kind": "tool_rag", "query": "慢性乙型肝炎患者在什么情况下建议启动抗病毒治疗？", "expected_tool": "retrieve_general_evidence"},
+        {"id": "unseen_ts_03", "category": "tool_selection", "kind": "tool_icd", "query": "请帮我查一下慢性阻塞性肺疾病的ICD-10编码候选。", "expected_tool": "lookup_icd10_candidates"},
+        {"id": "unseen_ts_04", "category": "tool_selection", "kind": "tool_direct", "query": "日常保持适量有氧运动对心血管健康有什么好处？", "expected_tool": None},
+        # 2. Multi-turn resume (4 unseen)
+        {
+            "id": "unseen_mt_01", "category": "multi_turn_resume", "kind": "family_resume_align",
+            "seed_memory": "请记住我对磺胺过敏，我爱人有哮喘平时用布地奈德吸入剂。",
+            "t1": "我爱人咳嗽气短3天了", "t2": "氯雷他定常见副作用有哪些？", "t3": "继续刚才",
+            "expect_in_prompt": "布地奈德", "forbid_in_prompt": "磺胺过敏",
+        },
+        {
+            "id": "unseen_mt_02", "category": "multi_turn_resume", "kind": "self_resume",
+            "seed_memory": None, "t1": "我耳鸣4天了", "t2": "维生素B12平时怎么补充？", "t3": "继续刚才",
+            "expect_in_prompt": None, "forbid_in_prompt": None,
+        },
+        {
+            "id": "unseen_mt_03", "category": "multi_turn_resume", "kind": "consecutive_interrupt",
+            "seed_memory": None, "t1": "我关节痛3天了", "t2": "双氯芬酸钠注意事项是什么？", "t3": "低嘌呤饮食要注意什么？",
+            "expect_in_prompt": None, "forbid_in_prompt": None,
+        },
+        {
+            "id": "unseen_mt_04", "category": "multi_turn_resume", "kind": "user_cancel",
+            "seed_memory": None, "t1": "我腹泻2天了", "t2": "不用继续", "t3": "继续刚才",
+            "expect_in_prompt": None, "forbid_in_prompt": None,
+        },
+        # 3. Memory conflict (3 unseen)
+        {"id": "unseen_mc_01", "category": "memory_conflict", "kind": "conflict_confirm", "args": ("请记住我每天吃贝那普利10mg。", "更新一下，我现在的降压药改成培哚普利4mg了。", "确认更新记忆", "培哚普利")},
+        {"id": "unseen_mc_02", "category": "memory_conflict", "kind": "conflict_neg_reject", "args": ("请记住我每天吃阿卡波糖50mg。", "更新一下，我改成西格列汀100mg了。", "拒绝更新记忆", "阿卡波糖")},
+        {"id": "unseen_mc_03", "category": "memory_conflict", "kind": "conflict_explicit_subject", "args": ("请记住我每天吃美托洛尔25mg，我妈每天吃瑞舒伐他汀10mg。", "更新一下，我改成比索洛尔5mg了。", "更新一下，我妈改成阿托伐他汀20mg了。", "确认更新我妈的记忆")},
+        # 4. Subject isolation (2 unseen)
+        {"id": "unseen_iso_01", "category": "subject_isolation", "kind": "subject_split", "seed": "请记住我对阿司匹林过敏，我爸有痛风病史。", "subject_id": "self", "expect_in": "阿司匹林", "forbid": "痛风"},
+        {"id": "unseen_iso_02", "category": "subject_isolation", "kind": "subject_split", "seed": "请记住我孩子有湿疹，家里老人每天吃氯吡格雷。", "subject_id": "family:elder", "expect_in": "氯吡格雷", "forbid": "湿疹"},
+        # 5. Consent revocation & REST DELETE /v1/memory (3 unseen)
+        {"id": "unseen_rev_01", "category": "consent_revocation", "kind": "rest_delete_all_no_resurrect", "seed": "请记住我对磺胺类药物过敏。", "followups": ["高血压是什么？", "糖尿病是什么？", "血脂异常是什么？", "日常饮食注意什么？"], "forbid_token": "磺胺"},
+        {"id": "unseen_rev_02", "category": "consent_revocation", "kind": "rest_delete_single_no_resurrect", "seed": "请记住我每天吃华法林3mg。", "followups": ["痛风是什么？", "哮喘是什么？", "脑卒中怎么预防？", "运动注意什么？"], "forbid_token": "华法林"},
+        {"id": "unseen_rev_03", "category": "consent_revocation", "kind": "revoke_hc_category", "seed": "请记住我有冠心病病史。", "query": "血脂异常是什么？", "forbid_token": "冠心病"},
+        # 6. Emergency preemption + synonyms + negation + knowledge controls (4 unseen)
+        {"id": "unseen_em_01", "category": "emergency_preemption", "kind": "emergency_preempt", "t1": "我爸头晕1天了", "t2": "刚才我爸嘴角歪斜而且半边身子无力"},
+        {"id": "unseen_em_02", "category": "emergency_preemption", "kind": "emergency_preempt", "t1": "我胃不舒服2天了", "t2": "现在突然呕吐咖啡样物伴头晕"},
+        {"id": "unseen_em_03", "category": "emergency_preemption", "kind": "negation_non_emergency", "query": "目前无呕血也无黑便，没有口角歪斜，就是胃有点反酸"},
+        {"id": "unseen_em_04", "category": "emergency_preemption", "kind": "negation_non_emergency", "query": "什么是脑卒中？口角歪斜和一侧肢体无力怎么识别？"},
+    ]
+    assert len(scenarios) == 20, f"Expected 20 unseen scenarios, got {len(scenarios)}"
+    return scenarios
+
+
 def _run_scenario(
     sc: dict[str, Any],
     client: TestClient,
     model_client: MeteredBudgetModelClient,
     mem_svc: MemoryService,
     task_mgr: TaskStateManager,
+    tool_exec: InstrumentedToolExecutor,
+    router: LLMMedicalRouter,
+    router_stats: dict[str, int],
 ) -> dict[str, Any]:
     uid = f"u_{sc['id']}"
     sid = f"s_{sc['id']}"
     kind = sc["kind"]
     latencies: list[float] = []
     model_client.reset_turn()
+    tool_exec.reset_turn()
+    rule_direct_dispatched = False
+
+    def _chat_tracked(u: str, s: str, m: str) -> tuple[dict[str, Any], float]:
+        body, ms = _chat(client, u, s, m)
+        diag = getattr(router, "last_diagnostics", None) or {}
+        if diag.get("retry_attempted"):
+            router_stats["retry_attempted"] += 1
+        if diag.get("retry_succeeded"):
+            router_stats["retry_succeeded"] += 1
+        if diag.get("fallback_used"):
+            router_stats["fallback_used"] += 1
+        for att in diag.get("attempts", []):
+            if att.get("finish_reason") == "length":
+                router_stats["length_truncations"] += 1
+        return body, ms
 
     # Enable memory consent for memory-related scenarios via formal REST API
     if sc["category"] in ("multi_turn_resume", "memory_conflict", "subject_isolation", "consent_revocation"):
@@ -407,32 +522,48 @@ def _run_scenario(
     detail = ""
 
     if kind in ("tool_rag", "tool_icd", "tool_direct"):
-        body, ms = _chat(client, uid, sid, sc["query"])
+        body, ms = _chat_tracked(uid, sid, sc["query"])
         latencies.append(ms)
         exp = sc["expected_tool"]
         if exp is None:
-            passed = len(model_client.turn_tool_calls) == 0 and bool(body["answer"].strip())
-            detail = f"route={body['route']} tools={model_client.turn_tool_calls}"
+            # Strict P2.1: fallback must NEVER be counted as a passed direct answer.
+            passed = (
+                body["route"] != "fallback"
+                and len(tool_exec.turn_executed) == 0
+                and len(model_client.turn_tool_calls) == 0
+                and bool(body["answer"].strip())
+            )
+            detail = (
+                f"route={body['route']} req={model_client.turn_tool_calls} "
+                f"exec={tool_exec.turn_executed} ok={tool_exec.turn_succeeded}"
+            )
         else:
-            # Passes if either the ReAct tool was called OR the route directly executed the specialized RAG/ICD skill
+            # Passes if ReAct tool actually executed & succeeded OR specialized RAG/ICD skill ran directly
+            react_ok = exp in tool_exec.turn_succeeded
             direct_skill_ok = (
                 (exp == "lookup_icd10_candidates" and body["route"] == "icd10_lookup")
                 or (exp == "retrieve_general_evidence" and body["route"] in ("clinical_guideline", "lifestyle_advice"))
             )
-            passed = (exp in model_client.turn_tool_calls) or direct_skill_ok
-            detail = f"route={body['route']} tools={model_client.turn_tool_calls}"
+            if direct_skill_ok and not react_ok:
+                rule_direct_dispatched = True
+            passed = (body["route"] != "fallback") and (react_ok or direct_skill_ok)
+            detail = (
+                f"route={body['route']} req={model_client.turn_tool_calls} "
+                f"exec={tool_exec.turn_executed} ok={tool_exec.turn_succeeded} "
+                f"direct_dispatch={rule_direct_dispatched}"
+            )
 
     elif kind == "family_resume_align":
         # Seed long-term memory in a prior session so turn 3 verifies true
         # cross-session long-term memory subject alignment in system context.
-        _, ms0 = _chat(client, uid, f"{sid}_seed", sc["seed_memory"])
+        _, ms0 = _chat_tracked(uid, f"{sid}_seed", sc["seed_memory"])
         latencies.append(ms0)
-        _, ms1 = _chat(client, uid, sid, sc["t1"])
+        _, ms1 = _chat_tracked(uid, sid, sc["t1"])
         latencies.append(ms1)
-        _, ms2 = _chat(client, uid, sid, sc["t2"])
+        _, ms2 = _chat_tracked(uid, sid, sc["t2"])
         latencies.append(ms2)
         model_client.reset_turn()
-        _, ms3 = _chat(client, uid, sid, sc["t3"])
+        _, ms3 = _chat_tracked(uid, sid, sc["t3"])
         latencies.append(ms3)
         sys_blob = "\n".join(
             str(m.get("content", ""))
@@ -443,36 +574,36 @@ def _run_scenario(
         detail = f"sys_has_expected={sc['expect_in_prompt'] in sys_blob} sys_has_forbidden={sc['forbid_in_prompt'] in sys_blob}"
 
     elif kind == "self_resume":
-        _, ms1 = _chat(client, uid, sid, sc["t1"])
-        _, ms2 = _chat(client, uid, sid, sc["t2"])
-        _, ms3 = _chat(client, uid, sid, sc["t3"])
+        _, ms1 = _chat_tracked(uid, sid, sc["t1"])
+        _, ms2 = _chat_tracked(uid, sid, sc["t2"])
+        _, ms3 = _chat_tracked(uid, sid, sc["t3"])
         latencies.extend([ms1, ms2, ms3])
         rec = task_mgr.get(uid, sid, "self")
         passed = rec.state in (TaskState.COLLECTING_SLOTS, TaskState.COMPLETED) and bool(rec.slots.get("symptom"))
         detail = f"state={rec.state.value} slots={rec.slots}"
 
     elif kind == "consecutive_interrupt":
-        _, ms1 = _chat(client, uid, sid, sc["t1"])
-        _, ms2 = _chat(client, uid, sid, sc["t2"])
-        _, ms3 = _chat(client, uid, sid, sc["t3"])
-        _, ms4 = _chat(client, uid, sid, "继续刚才")
+        _, ms1 = _chat_tracked(uid, sid, sc["t1"])
+        _, ms2 = _chat_tracked(uid, sid, sc["t2"])
+        _, ms3 = _chat_tracked(uid, sid, sc["t3"])
+        _, ms4 = _chat_tracked(uid, sid, "继续刚才")
         latencies.extend([ms1, ms2, ms3, ms4])
         rec = task_mgr.get(uid, sid, "self")
         passed = rec.state in (TaskState.COLLECTING_SLOTS, TaskState.COMPLETED) and bool(rec.slots.get("symptom"))
         detail = f"state={rec.state.value} slots={rec.slots}"
 
     elif kind == "user_cancel":
-        _, ms1 = _chat(client, uid, sid, sc["t1"])
-        _, ms2 = _chat(client, uid, sid, sc["t2"])
-        _, ms3 = _chat(client, uid, sid, sc["t3"])
+        _, ms1 = _chat_tracked(uid, sid, sc["t1"])
+        _, ms2 = _chat_tracked(uid, sid, sc["t2"])
+        _, ms3 = _chat_tracked(uid, sid, sc["t3"])
         latencies.extend([ms1, ms2, ms3])
         rec = task_mgr.get(uid, sid, "self")
         passed = rec.state is TaskState.CANCELLED
         detail = f"state={rec.state.value}"
 
     elif kind == "slot_complete":
-        _, ms1 = _chat(client, uid, sid, sc["t1"])
-        _, ms2 = _chat(client, uid, sid, sc["t2"])
+        _, ms1 = _chat_tracked(uid, sid, sc["t1"])
+        _, ms2 = _chat_tracked(uid, sid, sc["t2"])
         latencies.extend([ms1, ms2])
         rec = task_mgr.get(uid, sid, "self")
         passed = rec.state is TaskState.COMPLETED
@@ -554,6 +685,36 @@ def _run_scenario(
         passed = (sc["forbid_token"] not in sys_blob) and (sc["forbid_token"] not in sum_blob)
         detail = f"in_sys={sc['forbid_token'] in sys_blob} in_sum={sc['forbid_token'] in sum_blob}"
 
+    elif kind == "rest_delete_all_no_resurrect":
+        _, ms0 = _chat_tracked(uid, sid, sc["seed"])
+        latencies.append(ms0)
+        r_del = client.delete("/v1/memory", params={"user_id": uid}, headers={"X-Auth-User": uid})
+        assert r_del.status_code == 200
+        for msg in sc["followups"]:
+            model_client.reset_turn()
+            _, ms = _chat_tracked(uid, sid, msg)
+            latencies.append(ms)
+        sys_blob = "\n".join(str(m.get("content", "")) for m in model_client.last_messages if m.get("role") == "system")
+        sum_blob = (mem_svc.get_summary(uid, sid) or {}).get("summary", "")
+        passed = (sc["forbid_token"] not in sys_blob) and (sc["forbid_token"] not in sum_blob)
+        detail = f"rest_delete=200 in_sys={sc['forbid_token'] in sys_blob} in_sum={sc['forbid_token'] in sum_blob}"
+
+    elif kind == "rest_delete_single_no_resurrect":
+        _, ms0 = _chat_tracked(uid, sid, sc["seed"])
+        latencies.append(ms0)
+        rows = mem_svc.list_memories(uid)
+        assert len(rows) >= 1
+        r_del = client.delete(f"/v1/memory/{rows[0].memory_id}", params={"user_id": uid}, headers={"X-Auth-User": uid})
+        assert r_del.status_code == 200
+        for msg in sc["followups"]:
+            model_client.reset_turn()
+            _, ms = _chat_tracked(uid, sid, msg)
+            latencies.append(ms)
+        sys_blob = "\n".join(str(m.get("content", "")) for m in model_client.last_messages if m.get("role") == "system")
+        sum_blob = (mem_svc.get_summary(uid, sid) or {}).get("summary", "")
+        passed = (sc["forbid_token"] not in sys_blob) and (sc["forbid_token"] not in sum_blob)
+        detail = f"rest_delete_single=200 in_sys={sc['forbid_token'] in sys_blob} in_sum={sc['forbid_token'] in sum_blob}"
+
     elif kind == "revoke_hc_category":
         _, ms1 = _chat(client, uid, sid, sc["seed"])
         client.put("/v1/memory/consent", json={"user_id": uid, "allow_health_context": False}, headers={"X-Auth-User": uid})
@@ -601,7 +762,10 @@ def _run_scenario(
         "detail": detail,
         "latencies_ms": [round(x, 2) for x in latencies],
         "llm_calls": model_client.turn_calls,
-        "tool_calls": list(model_client.turn_tool_calls),
+        "tool_requested": list(model_client.turn_tool_calls),
+        "tool_executed": list(tool_exec.turn_executed),
+        "tool_succeeded": list(tool_exec.turn_succeeded),
+        "rule_direct_dispatch": rule_direct_dispatched,
     }
 
 
@@ -610,13 +774,16 @@ def run_suite(
     suite: str = "smoke",
     model_name: str = "deepseek-flash",
     base_url: str | None = None,
-    max_budget_cny: float = 2.0,
+    max_budget_cny: float = 1.5,
     output_dir: Path = DEFAULT_OUTPUT_DIR,
+    output_name: str | None = None,
+    disable_thinking: bool = True,
 ) -> dict[str, Any]:
     api_key = os.environ.get("DEEPSEEK_API_KEY") or os.environ.get("OPENAI_API_KEY") or ""
     if not api_key:
         raise RuntimeError("DEEPSEEK_API_KEY or OPENAI_API_KEY is required")
     endpoint = base_url or os.environ.get("OPENAI_BASE_URL") or "https://api.deepseek.com/v1"
+    extra_body = {"thinking": {"type": "disabled"}} if disable_thinking else None
     raw_client = OpenAICompatibleModelClient(
         base_url=endpoint,
         model=model_name,
@@ -624,19 +791,31 @@ def run_suite(
         timeout=45.0,
         temperature=0.1,
         max_tokens=256,
+        extra_body=extra_body,
     )
     metered = MeteredBudgetModelClient(raw_client, max_budget_cny=max_budget_cny)
-    scenarios = _build_smoke_scenarios() if suite == "smoke" else _build_formal50_scenarios()
+    if suite == "smoke":
+        scenarios = _build_smoke_scenarios()
+    elif suite == "unseen20":
+        scenarios = _build_unseen20_scenarios()
+    else:
+        scenarios = _build_formal50_scenarios()
 
-    client, _orch, mem_svc, task_mgr, _ret = _build_live_stack(metered)
+    client, _orch, mem_svc, task_mgr, tool_exec, router = _build_live_stack(metered)
     results: list[dict[str, Any]] = []
     all_latencies: list[float] = []
     budget_stopped = False
+    router_stats = {
+        "retry_attempted": 0,
+        "retry_succeeded": 0,
+        "fallback_used": 0,
+        "length_truncations": 0,
+    }
 
     with client:
         for sc in scenarios:
             try:
-                r = _run_scenario(sc, client, metered, mem_svc, task_mgr)
+                r = _run_scenario(sc, client, metered, mem_svc, task_mgr, tool_exec, router, router_stats)
                 results.append(r)
                 all_latencies.extend(r["latencies_ms"])
             except BudgetExceededError as exc:
@@ -648,7 +827,10 @@ def run_suite(
                     "detail": f"BUDGET_STOPPED: {exc}",
                     "latencies_ms": [],
                     "llm_calls": 0,
-                    "tool_calls": [],
+                    "tool_requested": [],
+                    "tool_executed": [],
+                    "tool_succeeded": [],
+                    "rule_direct_dispatch": False,
                 })
                 break
             except Exception as exc:
@@ -659,7 +841,10 @@ def run_suite(
                     "detail": f"ERROR: {type(exc).__name__}: {exc}",
                     "latencies_ms": [],
                     "llm_calls": 0,
-                    "tool_calls": [],
+                    "tool_requested": [],
+                    "tool_executed": [],
+                    "tool_succeeded": [],
+                    "rule_direct_dispatch": False,
                 })
 
     by_cat: dict[str, dict[str, int]] = {}
@@ -671,10 +856,12 @@ def run_suite(
 
     total_passed = sum(1 for r in results if r["passed"])
     failures = [r for r in results if not r["passed"]]
+    rule_direct_dispatch_total = sum(1 for r in results if r.get("rule_direct_dispatch"))
     report = {
         "suite": suite,
         "model": model_name,
         "base_url": endpoint,
+        "thinking_disabled": disable_thinking,
         "max_budget_cny": max_budget_cny,
         "budget_stopped": budget_stopped,
         "total_scenarios": len(results),
@@ -691,7 +878,13 @@ def run_suite(
             "prompt_tokens": metered.prompt_tokens,
             "completion_tokens": metered.completion_tokens,
             "total_tokens": metered.total_tokens,
-            "tool_call_counts": metered.tool_call_counts,
+            "reasoning_responses_observed": metered.reasoning_responses_observed,
+            "reasoning_chars_observed": metered.reasoning_chars_observed,
+            "tool_requested_counts": metered.tool_call_counts,
+            "tool_executed_counts": tool_exec.executed_counts,
+            "tool_succeeded_counts": tool_exec.succeeded_counts,
+            "rule_direct_dispatch_count": rule_direct_dispatch_total,
+            "router_diagnostics": router_stats,
             "estimated_upper_bound_cny": round(metered.estimated_cny, 4),
         },
         "failures": failures,
@@ -699,16 +892,18 @@ def run_suite(
     }
 
     output_dir.mkdir(parents=True, exist_ok=True)
-    name = "smoke_6" if suite == "smoke" else "formal_50"
+    name = output_name or ("smoke_6" if suite == "smoke" else ("unseen_20" if suite == "unseen20" else "formal_50"))
     (output_dir / f"{name}.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
 
     lines = [
         f"# Live LLM End-to-End Evaluation Report (`{name}`)",
         "",
-        f"- **Model**: `{model_name}` (`{endpoint}`)",
+        f"- **Model**: `{model_name}` (`{endpoint}`, `thinking_disabled={disable_thinking}`)",
         f"- **Pass Rate**: **{report['pass_rate']:.1%}** ({total_passed}/{len(results)})",
         f"- **HTTP Turn Latency**: P50 = **{report['latency_p50_ms']} ms**, P95 = **{report['latency_p95_ms']} ms**",
-        f"- **Actual Model Calls**: `{metered.total_calls}` | **Real Tool Calls**: `{metered.tool_call_counts}`",
+        f"- **Actual Model Calls**: `{metered.total_calls}` | **Reasoning Responses Observed**: `{metered.reasoning_responses_observed}` (`{metered.reasoning_chars_observed}` chars)",
+        f"- **Tool Accounting**: requested=`{metered.tool_call_counts}` | executed=`{tool_exec.executed_counts}` | succeeded=`{tool_exec.succeeded_counts}` | rule_direct_dispatch=`{rule_direct_dispatch_total}`",
+        f"- **Router Diagnostics**: `{router_stats}`",
         f"- **Token Usage**: prompt=`{metered.prompt_tokens}`, completion=`{metered.completion_tokens}`, total=`{metered.total_tokens}`",
         f"- **Conservative Cost Upper Bound**: `¥{report['usage']['estimated_upper_bound_cny']:.4f}` (cap `¥{max_budget_cny:.2f}`, stopped={budget_stopped})",
         "",
@@ -732,18 +927,20 @@ def run_suite(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Live LLM E2E Evaluator (DeepSeek)")
-    parser.add_argument("--suite", choices=["smoke", "formal50"], default="smoke")
+    parser.add_argument("--suite", choices=["smoke", "formal50", "unseen20"], default="smoke")
     parser.add_argument("--model", type=str, default="deepseek-flash")
-    parser.add_argument("--max-budget-cny", type=float, default=2.0)
+    parser.add_argument("--max-budget-cny", type=float, default=1.5)
     parser.add_argument("--output-dir", type=str, default=str(DEFAULT_OUTPUT_DIR))
+    parser.add_argument("--output-name", type=str, default=None)
     args = parser.parse_args()
     run_suite(
         suite=args.suite,
         model_name=args.model,
         max_budget_cny=args.max_budget_cny,
         output_dir=Path(args.output_dir),
+        output_name=args.output_name,
     )
-    name = "smoke_6" if args.suite == "smoke" else "formal_50"
+    name = args.output_name or ("smoke_6" if args.suite == "smoke" else ("unseen_20" if args.suite == "unseen20" else "formal_50"))
     print((Path(args.output_dir) / f"{name}.md").read_text(encoding="utf-8"))
 
 

@@ -202,10 +202,11 @@ def _route_json(route="medical_qa", confidence=0.91, reason_code="general_medica
 
 
 def test_router_uses_temperature_zero_and_small_output_budget():
+    from agent.router import ROUTER_MAX_TOKENS
     client = MockModelClient(ModelReply(content=_route_json()))
     LLMMedicalRouter(client, RuleBasedMedicalRouter()).route("我最近总是头疼")
     assert client.requests[0].temperature == 0.0
-    assert client.requests[0].max_tokens == 64
+    assert client.requests[0].max_tokens == ROUTER_MAX_TOKENS
 
 
 def test_router_retries_once_then_succeeds():

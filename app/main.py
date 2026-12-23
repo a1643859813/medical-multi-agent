@@ -410,6 +410,12 @@ def create_app(
             allow_episodes=bool(profile.allow_episodes),
         )
 
+    def _purge_orchestrator_session_context(request: Request, uid: str) -> None:
+        orch = getattr(request.app.state, "orchestrator", None)
+        purge = getattr(orch, "purge_user_session_context", None)
+        if callable(purge):
+            purge(uid)
+
     @application.put("/v1/memory/consent", response_model=MemoryConsentResponse)
     async def update_memory_consent(
         payload: MemoryConsentUpdateRequest,
@@ -428,6 +434,8 @@ def create_app(
             if v is not None
         }
         profile = svc.update_consent(payload.user_id, **updates)
+        if not profile.memory_enabled or not profile.allow_health_context:
+            _purge_orchestrator_session_context(request, payload.user_id)
         return MemoryConsentResponse(
             user_id=profile.user_id,
             memory_enabled=bool(profile.memory_enabled),
@@ -477,6 +485,9 @@ def create_app(
         uid = user_id.strip()
         svc = _require_memory_service(request, uid)
         deleted = bool(svc.delete(uid, memory_id))
+        if deleted:
+            svc.delete_summaries_for_user(uid)
+            _purge_orchestrator_session_context(request, uid)
         return MemoryDeleteResponse(user_id=uid, deleted=deleted)
 
     @application.delete("/v1/memory", response_model=MemoryDeleteResponse)
@@ -488,6 +499,7 @@ def create_app(
         svc = _require_memory_service(request, uid)
         svc.delete_all(uid)
         svc.delete_summaries_for_user(uid)
+        _purge_orchestrator_session_context(request, uid)
         return MemoryDeleteResponse(user_id=uid, deleted=True)
 
     return application

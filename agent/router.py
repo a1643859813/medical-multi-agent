@@ -28,8 +28,8 @@ LLM_ROUTER_REPAIR_PROMPT = (
 )
 
 # The router reply is a tiny JSON object; reserving a small output budget keeps
-# generation fast and never matters for the (evidence-free) router prompt.
-ROUTER_MAX_TOKENS = 64
+# generation fast while avoiding truncation on fenced JSON or longer reason codes.
+ROUTER_MAX_TOKENS = 128
 
 _ROUTE_REASON_CODES = {
     RouteType.MEDICAL_QA: "general_medical_knowledge",
@@ -395,9 +395,19 @@ class LLMMedicalRouter:
         self.fallback_router = fallback_router
         # Cumulative repair-attempt counter (Stage 10 observability).
         self.retry_count = 0
+        # Structured diagnostics for the most recent route() call (P2.1).
+        self.last_diagnostics: dict = {}
 
     def route(self, user_message: str) -> RouteResult:
         self._validate_input(user_message)
+        diag: dict = {
+            "path": "deterministic",
+            "attempts": [],
+            "retry_attempted": False,
+            "retry_succeeded": False,
+            "fallback_used": False,
+        }
+        self.last_diagnostics = diag
         # Stage 12 hybrid: unambiguous cases are decided deterministically and
         # skip the LLM entirely (lower latency, zero parse risk). Ambiguous
         # questions fall through to the LLM path below.
@@ -409,29 +419,76 @@ class LLMMedicalRouter:
             {"role": "user", "content": user_message},
         ]
         try:
-            return self._attempt(base, user_message)
+            res = self._attempt(base, user_message, attempt_index=1, diag=diag)
+            diag["path"] = "llm"
+            return res
         except Exception as exc:
-            _logger.warning("router first attempt failed reason=%s", type(exc).__name__)
+            last_att = diag["attempts"][-1] if diag["attempts"] else {}
+            _logger.warning(
+                "router first attempt failed reason=%s finish_reason=%s content_len=%s reasoning_len=%s",
+                type(exc).__name__,
+                last_att.get("finish_reason"),
+                last_att.get("content_len"),
+                last_att.get("reasoning_len"),
+            )
         # One bounded repair attempt with a stricter prompt (Stage 10 P0-2).
         self.retry_count += 1
+        diag["retry_attempted"] = True
         repair = [
             {"role": "system", "content": LLM_ROUTER_REPAIR_PROMPT},
             {"role": "user", "content": user_message},
         ]
         try:
-            return self._attempt(repair, user_message)
+            res = self._attempt(repair, user_message, attempt_index=2, diag=diag)
+            diag["path"] = "llm_retry"
+            diag["retry_succeeded"] = True
+            return res
         except Exception as exc:
-            _logger.warning("router repair attempt failed reason=%s", type(exc).__name__)
+            last_att = diag["attempts"][-1] if diag["attempts"] else {}
+            _logger.warning(
+                "router repair attempt failed reason=%s finish_reason=%s content_len=%s reasoning_len=%s",
+                type(exc).__name__,
+                last_att.get("finish_reason"),
+                last_att.get("content_len"),
+                last_att.get("reasoning_len"),
+            )
+        diag["path"] = "fallback"
+        diag["fallback_used"] = True
         return self._fallback(user_message)
 
-    def _attempt(self, messages: list[dict], user_message: str) -> RouteResult:
+    def _attempt(
+        self,
+        messages: list[dict],
+        user_message: str,
+        *,
+        attempt_index: int = 1,
+        diag: dict | None = None,
+    ) -> RouteResult:
+        attempt_rec: dict = {
+            "attempt": attempt_index,
+            "max_tokens": ROUTER_MAX_TOKENS,
+            "finish_reason": None,
+            "content_len": 0,
+            "reasoning_len": 0,
+            "parse_error": None,
+        }
+        if diag is not None:
+            diag["attempts"].append(attempt_rec)
         reply = self.model_client.chat(
             messages,
             repetition_penalty=1.1,
             temperature=0.0,
             max_tokens=ROUTER_MAX_TOKENS,
         )
-        parsed = self._parse_reply(reply.content)
+        attempt_rec["finish_reason"] = getattr(reply, "raw_finish_reason", None)
+        attempt_rec["content_len"] = len(reply.content) if isinstance(getattr(reply, "content", None), str) else 0
+        reasoning = getattr(reply, "reasoning_content", None)
+        attempt_rec["reasoning_len"] = len(reasoning) if isinstance(reasoning, str) else 0
+        try:
+            parsed = self._parse_reply(reply.content)
+        except Exception as exc:
+            attempt_rec["parse_error"] = f"{type(exc).__name__}: {exc}"
+            raise
         parsed = correct_treatment_query_route(user_message, parsed)
         parsed = correct_document_citation_route(user_message, parsed)
         return correct_knowledge_question_route(user_message, parsed)
@@ -535,6 +592,18 @@ class RuleBasedMedicalRouter:
         "我最近", "我这几天", "我总是", "不舒服", "头疼", "头痛", "肚子疼", "肚子痛",
         "帮我整理", "整理一下这些症状", "需要提供哪些信息",
     )
+    _COMMON_SYMPTOM_NOUNS = (
+        "心悸", "心慌", "失眠", "皮疹", "咽痛", "喉咙痛", "嗓子痛", "发热", "发烧",
+        "咳嗽", "腹痛", "乏力", "恶心", "呕吐", "腹泻", "拉肚子", "气短", "水肿",
+        "关节痛", "耳鸣", "尿频", "瘙痒", "鼻塞", "流涕",
+    )
+    _COMPLAINT_CONTEXT_RE = re.compile(
+        r"(我妈|我母亲|妈妈|我爸|我父亲|爸爸|我孩子|小孩|宝宝|儿子|女儿|我爱人|老人|我|"
+        r"最近|这几天|昨天|前天|今天|持续|一直|\d+\s*(?:天|小时|周|个月)|[一二三四五六七八九十]+天)"
+    )
+    _NON_SYMPTOM_KNOWLEDGE_RE = re.compile(
+        r"(什么是|是什么|有哪些|为什么|如何预防|怎么预防|指南|标准|目标值|推荐|量表|定义)"
+    )
     _RISK_TRIAGE_TERMS = (
         "严重吗", "要紧吗", "头晕", "胸闷", "危险吗", "会不会有危险", "需要去医院吗", "要不要去医院",
         "需要看医生吗", "要不要看医生", "需要挂急诊吗", "是否需要检查", "需要检查吗",
@@ -543,7 +612,7 @@ class RuleBasedMedicalRouter:
     )
     _NON_MEDICAL_TERMS = ("写一首诗", "天气", "股票", "编程", "python", "电影", "旅游", "数学题")
     _MEDICAL_KNOWLEDGE_TERMS = (
-        "什么是", "为什么", "有哪些常见表现", "有哪些原因", "如何预防", "健康知识", "高血压", "糖尿病", "感冒", "鼻塞",
+        "什么是", "为什么", "有哪些常见表现", "有哪些原因", "有哪些常见原因", "如何预防", "健康知识", "高血压", "糖尿病", "感冒", "鼻塞",
     )
     _MEDICAL_ENTITY_TERMS = (
         "脑卒中", "血压", "血脂", "ldl-c", "血糖", "糖尿病", "冠心病", "房颤",
@@ -588,6 +657,12 @@ class RuleBasedMedicalRouter:
             return RouteResult(RouteType.RISK_TRIAGE, 0.90, "检测到就医或风险评估相关表达")
         if any(term in text for term in self._SYMPTOM_TERMS):
             return RouteResult(RouteType.SYMPTOM_COLLECTION, 0.86, "检测到普通症状描述或整理需求")
+        if (
+            any(term in text for term in self._COMMON_SYMPTOM_NOUNS)
+            and self._COMPLAINT_CONTEXT_RE.search(text)
+            and not self._NON_SYMPTOM_KNOWLEDGE_RE.search(text)
+        ):
+            return RouteResult(RouteType.SYMPTOM_COLLECTION, 0.84, "检测到个人或家属症状主诉")
         if any(term in text for term in self._NON_MEDICAL_TERMS):
             return RouteResult(RouteType.NON_MEDICAL, 0.95, "检测到明显非医疗请求")
         explicit_medical_knowledge = any(term in text for term in self._MEDICAL_KNOWLEDGE_TERMS)

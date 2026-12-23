@@ -250,8 +250,9 @@ class OpenAICompatibleModelClientTests(unittest.TestCase):
         self.assertEqual(result.route.value, "medical_qa")
         payload = self.captured_payload()
         self.assertEqual(payload["repetition_penalty"], 1.1)
-        # Stage 10: router uses a small output budget and temperature 0.
-        self.assertEqual(payload["max_tokens"], 64)
+        from agent.router import ROUTER_MAX_TOKENS
+        # Stage 10 / P2.1: router uses a small output budget and temperature 0.
+        self.assertEqual(payload["max_tokens"], ROUTER_MAX_TOKENS)
         self.assertEqual(payload["temperature"], 0.0)
 
 

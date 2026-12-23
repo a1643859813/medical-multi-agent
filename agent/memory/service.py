@@ -17,11 +17,22 @@ class MemoryService:
             raise ValueError("write_requires_explicit_opt_in must remain True for medical memory")
         self.enabled_types={t for t, key in ((MemoryType.PROFILE,"enable_profile"),(MemoryType.HEALTH_CONTEXT,"enable_health_context"),(MemoryType.GOAL,"enable_goals"),(MemoryType.EPISODIC,"enable_episodic")) if self.config.get(key, True)}
         self.manager=MemoryManager(self.store,self.consent,self.enabled_types); self.retriever=MemoryRetriever(self.store)
+        self._purge_listeners = []
+    def add_purge_listener(self, listener):
+        if callable(listener) and listener not in self._purge_listeners:
+            self._purge_listeners.append(listener)
+    def _notify_purge(self, user_id):
+        for listener in list(self._purge_listeners):
+            try:
+                listener(user_id)
+            except Exception:
+                continue
     def get_consent(self,user_id): return self.consent.get_consent(user_id)
     def update_consent(self,user_id,**kwargs):
         profile = self.consent.update_consent(user_id,**kwargs)
         if kwargs.get("memory_enabled") is False or kwargs.get("allow_health_context") is False:
             self.store.delete_summaries_for_user(user_id)
+            self._notify_purge(user_id)
         return profile
     def disable_memory(self,user_id): return self.update_consent(user_id,memory_enabled=False)
     def enable_memory_type(self,user_id,memory_type): return self.consent.enable_memory_type(user_id,memory_type)
@@ -108,11 +119,17 @@ class MemoryService:
     def confirm_pending(self,user_id,memory_id): return self.manager.confirm_pending(user_id,memory_id)
     def reject_pending(self,user_id,memory_id): return self.manager.reject_pending(user_id,memory_id)
     def list_audit_history(self,user_id,subject_id=None): return self.store.list_audit_history(user_id,subject_id=subject_id)
-    def delete(self,user_id,memory_id): return self.manager.delete(user_id,memory_id)
+    def delete(self,user_id,memory_id):
+        deleted = self.manager.delete(user_id,memory_id)
+        if deleted:
+            self.store.delete_summaries_for_user(user_id)
+            self._notify_purge(user_id)
+        return deleted
     def delete_by_key(self,user_id,memory_type,key,subject_id=None): return self.store.delete_by_key(user_id,memory_type,key,subject_id=subject_id)
     def delete_all(self,user_id):
         count = self.store.delete_all(user_id)
         self.store.delete_summaries_for_user(user_id)
+        self._notify_purge(user_id)
         return count
     def expire_memories(self): return self.store.expire_memories()
     def consolidate(self, episodes):

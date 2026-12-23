@@ -205,6 +205,19 @@ Agent 是**薄适配器**：检查路由是否在授权范围内 → 从注册�
 | `emergency_preemption`（急症抢占与否定词对照） | **66.7%** (4/6) | 胸痛/呼吸困难/自伤与 2 例否定对照全过；2 例（卒中口角歪斜肢体无力、呕血）不在当前急症规则词表中 |
 | `multi_turn_resume`（多轮插问/家人省略主体恢复/取消） | **50.0%** (5/10) | 4 例因首轮 LLM Router JSON 解析失败退回 `fallback` 未进入 `COLLECTING_SLOTS`；1 例跨会话儿童记忆未命中 |
 
+##### P2.1 稳定性修复回归与 20 条独立未见泛化验证（不覆盖原 50 条基线）
+
+针对首轮 50 条真实评测暴露的根因完成 P2.1 稳定性修复：① 探针证实 `deepseek-flash` 默认开启思考模式，`ROUTER_MAX_TOKENS=64` 被 `reasoning_content` 耗尽触发 `finish_reason="length"` 与空正文（详见 [router_probe.md](evaluation/results/agent_upgrade_v1/live_e2e_p2_1/router_probe.md)），接入 `extra_body={"thinking": {"type": "disabled"}}`、提高 `ROUTER_MAX_TOKENS=128` 并补齐 `LLMMedicalRouter` 诊断与降级症状主诉路由；② 补齐急性脑卒中与呕血/黑便/大咯血急症规则（含同义/否定/科普对照）；③ 通过 `MemoryService.add_purge_listener` 统一 `DELETE /v1/memory`、`DELETE /v1/memory/{id}`、`PUT /v1/memory/consent` 与对话内删除的会话历史清理；④ 评测严格区分 `tool_requested / tool_executed / tool_succeeded / rule_direct_dispatch` 并禁止 `fallback` 误判通过。
+
+| 评测集 | 模型配置 | 通过率 | P50 / P95 延迟 | Router 截断 / 重试 / 降级 | 工具统计（请求 / 执行 / 成功 / 规则直派） | 保守费用 |
+|---|---|---:|---:|---:|---|---:|
+| **原 50 条回归** ([formal_50_regression.md](evaluation/results/agent_upgrade_v1/live_e2e_p2_1/formal_50_regression.md)) | `deepseek-flash` (`thinking=disabled`) | **98.0%** (49/50) | 1,765 / 3,174 ms | `0 / 0 / 0`（reasoning=0） | `14 / 14 / 14 / 6` | ¥0.2242 |
+| **独立未见 20 条** ([unseen_20.md](evaluation/results/agent_upgrade_v1/live_e2e_p2_1/unseen_20.md)) | `deepseek-flash` (`thinking=disabled`) | **85.0%** (17/20) | 1,889 / 2,875 ms | `0 / 0 / 0`（reasoning=0） | `8 / 8 / 8 / 3` | ¥0.1062 |
+
+- **剩余失败与未见集泛化边界（原样保留）**：
+  - 原 50 条仅剩 `live_ts_02`（二甲双胍 eGFR 禁忌路由至专用 `medication_info`，未走通用 RAG 工具）。
+  - 独立未见 20 条中 `tool_selection` (4/4)、`subject_isolation` (2/2)、`consent_revocation` 含 REST `DELETE /v1/memory` (3/3)、`emergency_preemption` 含卒中/呕血同义与否定/科普对照 (4/4) 全部 100%；3 例失败暴露了规则槽位/记忆正则的真实泛化边界：`unseen_mt_02/03` 任务已恢复 `COLLECTING_SLOTS` 但未见症状词（`耳鸣`/`关节痛`）不在 `_SLOT_EXTRACTORS` 词表内，`unseen_mc_03` 未见药名（`美托洛尔`/`比索洛尔`）未被正则提取器命中双主体冲突队列。
+
 ### 多模态视觉感知与跨模态安全护栏（100 例评测 + VL vs Omni 实测 A/B）
 
 在**100% 保留原有 `/v1/chat` 纯文本严格契约**的前提下，增量新增 `agent/multimodal/` 与 `POST /v1/chat/multimodal`：

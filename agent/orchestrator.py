@@ -134,6 +134,9 @@ class MedicalAgentOrchestrator:
         self.summary_threshold_turns = summary_threshold_turns
         self.task_state_manager = task_state_manager
         self._session_summaries: dict[tuple[str, str], str] = {}
+        add_purge = getattr(self.memory_service, "add_purge_listener", None)
+        if callable(add_purge):
+            add_purge(self.purge_user_session_context)
         if supervisor is not None and supervisor_legacy_medical_qa_skill is not None:
             try:
                 supervisor.legacy_medical_qa_skill = supervisor_legacy_medical_qa_skill
@@ -167,6 +170,14 @@ class MedicalAgentOrchestrator:
         self.supervisor_retriever = supervisor_retriever
         self.supervisor_icd10_index = supervisor_icd10_index
         self.supervisor_model_client_factory = supervisor_model_client_factory
+
+    def purge_user_session_context(self, user_id: str) -> None:
+        """Clear in-memory summaries and session history so deleted/revoked facts cannot resurrect."""
+        for key in [k for k in self._session_summaries if k[0] == user_id]:
+            self._session_summaries.pop(key, None)
+        clear_user = getattr(self.session_store, "clear_user", None)
+        if callable(clear_user):
+            clear_user(user_id)
 
     def handle(
         self,
@@ -235,14 +246,8 @@ class MedicalAgentOrchestrator:
                     memory_write_res.get("memory_disabled")
                     or memory_write_res.get("deleted")
                 ):
-                    for key in [k for k in self._session_summaries if k[0] == user_id]:
-                        self._session_summaries.pop(key, None)
+                    self.purge_user_session_context(user_id)
                     summary_context = None
-                    # Purge old session history so deleted/revoked health facts
-                    # cannot be re-summarized into future rolling summaries.
-                    clear_user = getattr(self.session_store, "clear_user", None)
-                    if callable(clear_user):
-                        clear_user(user_id)
                     history[:] = []
             except Exception:
                 trace.add_event("memory_write_failed")
@@ -594,7 +599,7 @@ class MedicalAgentOrchestrator:
         try:
             if self.memory_service is not None:
                 consent = self.memory_service.get_consent(user_id)
-                if not consent.memory_enabled or not consent.allow_health_context:
+                if not consent.memory_enabled:
                     return None
             user_turns = sum(1 for m in history if m.role is MessageRole.USER)
             if user_turns <= self.summary_threshold_turns:

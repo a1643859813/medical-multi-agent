@@ -1,0 +1,197 @@
+[
+  {
+    "config": "default_64",
+    "max_tokens": 64,
+    "extra_body": null,
+    "query": "我心悸3天了",
+    "finish_reason": "stop",
+    "content_len": 84,
+    "reasoning_len": 95,
+    "usage": {
+      "prompt_tokens": 199,
+      "completion_tokens": 59,
+      "total_tokens": 258
+    },
+    "parse_ok": true,
+    "route": "symptom_collection",
+    "parse_error": null,
+    "content_preview": "{\"route\":\"symptom_collection\",\"confidence\":0.92,\"reason_code\":\"symptom_description\"}",
+    "reasoning_preview": "用户描述症状：心悸3天。这是症状描述，应路由到 symptom_collection。reason_code 是 symptom_description。con"
+  },
+  {
+    "config": "default_64",
+    "max_tokens": 64,
+    "extra_body": null,
+    "query": "药物性肝损伤DILI因果评估推荐使用什么量表？",
+    "finish_reason": "length",
+    "content_len": 0,
+    "reasoning_len": 339,
+    "usage": {
+      "prompt_tokens": 208,
+      "completion_tokens": 64,
+      "total_tokens": 272
+    },
+    "parse_ok": false,
+    "route": null,
+    "parse_error": "ValueError: router reply must contain JSON text",
+    "content_preview": "",
+    "reasoning_preview": "We need answer classify. Query Chinese asks \"What scale is recommended for causa"
+  },
+  {
+    "config": "default_64",
+    "max_tokens": 64,
+    "extra_body": null,
+    "query": "慢性肾脏病患者每日食盐和钠摄入应该控制在多少？",
+    "finish_reason": "length",
+    "content_len": 0,
+    "reasoning_len": 315,
+    "usage": {
+      "prompt_tokens": 207,
+      "completion_tokens": 64,
+      "total_tokens": 271
+    },
+    "parse_ok": false,
+    "route": null,
+    "parse_error": "ValueError: router reply must contain JSON text",
+    "content_preview": "",
+    "reasoning_preview": "The user asks about dietary salt/sodium intake for CKD patients. This is a lifes"
+  },
+  {
+    "config": "thinking_disabled_64",
+    "max_tokens": 64,
+    "extra_body": {
+      "thinking": {
+        "type": "disabled"
+      }
+    },
+    "query": "我心悸3天了",
+    "finish_reason": "stop",
+    "content_len": 83,
+    "reasoning_len": 0,
+    "usage": {
+      "prompt_tokens": 174,
+      "completion_tokens": 23,
+      "total_tokens": 197
+    },
+    "parse_ok": true,
+    "route": "symptom_collection",
+    "parse_error": null,
+    "content_preview": "{\"route\":\"symptom_collection\",\"confidence\":0.9,\"reason_code\":\"symptom_description\"}",
+    "reasoning_preview": ""
+  },
+  {
+    "config": "thinking_disabled_64",
+    "max_tokens": 64,
+    "extra_body": {
+      "thinking": {
+        "type": "disabled"
+      }
+    },
+    "query": "药物性肝损伤DILI因果评估推荐使用什么量表？",
+    "finish_reason": "stop",
+    "content_len": 83,
+    "reasoning_len": 0,
+    "usage": {
+      "prompt_tokens": 183,
+      "completion_tokens": 22,
+      "total_tokens": 205
+    },
+    "parse_ok": true,
+    "route": "clinical_guideline",
+    "parse_error": null,
+    "content_preview": "{\"route\":\"clinical_guideline\",\"confidence\":0.93,\"reason_code\":\"guideline_question\"}",
+    "reasoning_preview": ""
+  },
+  {
+    "config": "thinking_disabled_64",
+    "max_tokens": 64,
+    "extra_body": {
+      "thinking": {
+        "type": "disabled"
+      }
+    },
+    "query": "慢性肾脏病患者每日食盐和钠摄入应该控制在多少？",
+    "finish_reason": "stop",
+    "content_len": 83,
+    "reasoning_len": 0,
+    "usage": {
+      "prompt_tokens": 182,
+      "completion_tokens": 22,
+      "total_tokens": 204
+    },
+    "parse_ok": true,
+    "route": "clinical_guideline",
+    "parse_error": null,
+    "content_preview": "{\"route\":\"clinical_guideline\",\"confidence\":0.86,\"reason_code\":\"guideline_question\"}",
+    "reasoning_preview": ""
+  },
+  {
+    "config": "thinking_disabled_160",
+    "max_tokens": 160,
+    "extra_body": {
+      "thinking": {
+        "type": "disabled"
+      }
+    },
+    "query": "我心悸3天了",
+    "finish_reason": "stop",
+    "content_len": 83,
+    "reasoning_len": 0,
+    "usage": {
+      "prompt_tokens": 174,
+      "completion_tokens": 23,
+      "total_tokens": 197
+    },
+    "parse_ok": true,
+    "route": "symptom_collection",
+    "parse_error": null,
+    "content_preview": "{\"route\":\"symptom_collection\",\"confidence\":0.9,\"reason_code\":\"symptom_description\"}",
+    "reasoning_preview": ""
+  },
+  {
+    "config": "thinking_disabled_160",
+    "max_tokens": 160,
+    "extra_body": {
+      "thinking": {
+        "type": "disabled"
+      }
+    },
+    "query": "药物性肝损伤DILI因果评估推荐使用什么量表？",
+    "finish_reason": "stop",
+    "content_len": 83,
+    "reasoning_len": 0,
+    "usage": {
+      "prompt_tokens": 183,
+      "completion_tokens": 22,
+      "total_tokens": 205
+    },
+    "parse_ok": true,
+    "route": "clinical_guideline",
+    "parse_error": null,
+    "content_preview": "{\"route\":\"clinical_guideline\",\"confidence\":0.93,\"reason_code\":\"guideline_question\"}",
+    "reasoning_preview": ""
+  },
+  {
+    "config": "thinking_disabled_160",
+    "max_tokens": 160,
+    "extra_body": {
+      "thinking": {
+        "type": "disabled"
+      }
+    },
+    "query": "慢性肾脏病患者每日食盐和钠摄入应该控制在多少？",
+    "finish_reason": "stop",
+    "content_len": 83,
+    "reasoning_len": 0,
+    "usage": {
+      "prompt_tokens": 182,
+      "completion_tokens": 22,
+      "total_tokens": 204
+    },
+    "parse_ok": true,
+    "route": "clinical_guideline",
+    "parse_error": null,
+    "content_preview": "{\"route\":\"clinical_guideline\",\"confidence\":0.86,\"reason_code\":\"guideline_question\"}",
+    "reasoning_preview": ""
+  }
+]

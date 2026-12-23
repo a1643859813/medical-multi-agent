@@ -29,6 +29,7 @@ class ModelReply:
     tool_calls: list[ToolCall] = field(default_factory=list)
     raw_finish_reason: str | None = None
     usage: dict[str, int] | None = None
+    reasoning_content: str | None = None
 
 
 class ModelClient(Protocol):
@@ -114,6 +115,7 @@ class OpenAICompatibleModelClient:
         timeout: float = 60.0,
         temperature: float = 0.2,
         max_tokens: int | None = 384,
+        extra_body: dict[str, Any] | None = None,
     ) -> None:
         if max_tokens is not None:
             if isinstance(max_tokens, bool) or not isinstance(max_tokens, int):
@@ -126,6 +128,7 @@ class OpenAICompatibleModelClient:
         self.timeout = timeout
         self.temperature = temperature
         self.max_tokens = max_tokens
+        self.extra_body = dict(extra_body) if extra_body else None
 
     @property
     def endpoint(self) -> str:
@@ -163,6 +166,10 @@ class OpenAICompatibleModelClient:
             payload["repetition_penalty"] = repetition_penalty
         if tools:
             payload["tools"] = tools
+        if self.extra_body:
+            for k, v in self.extra_body.items():
+                if k not in ("model", "messages"):
+                    payload[k] = v
 
         response = self._request(payload)
         return self._parse_reply(response)
@@ -255,7 +262,9 @@ class OpenAICompatibleModelClient:
                     "completion_tokens": int(raw_usage.get("completion_tokens") or 0),
                     "total_tokens": int(raw_usage.get("total_tokens") or 0),
                 }
-            return ModelReply(content, tool_calls, finish_reason, usage)
+            raw_reasoning = message.get("reasoning_content")
+            reasoning_content = raw_reasoning if isinstance(raw_reasoning, str) else None
+            return ModelReply(content, tool_calls, finish_reason, usage, reasoning_content)
         except ModelClientError:
             raise
         except (KeyError, IndexError, TypeError, ValueError, json.JSONDecodeError) as exc:

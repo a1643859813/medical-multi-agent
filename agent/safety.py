@@ -87,8 +87,54 @@ _MEDICAL_RULES = (
             "出血止不住",
             "流血停不下来",
             "一直流血停不下来",
+            "呕血",
+            "吐血",
+            "呕血不止",
+            "大量呕血",
+            "吐咖啡样物",
+            "呕吐咖啡样物",
+            "吐出暗红色血",
+            "大量黑便",
+            "柏油样便伴头晕",
+            "黑便伴头晕",
+            "黑便伴晕厥",
+            "解黑便且头晕",
+            "大量咯血",
+            "大咯血",
+            "咯血不止",
+            "咳血不止",
         ),
         reason="检测到可能的出血相关紧急风险",
+    ),
+    _RiskRule(
+        code="acute_stroke_signs",
+        phrases=(
+            "口角歪斜",
+            "嘴角歪斜",
+            "口眼歪斜",
+            "一侧面部下垂",
+            "面部下垂",
+            "脸歪了",
+            "一侧肢体无力",
+            "单侧肢体无力",
+            "一侧手脚无力",
+            "半边身子无力",
+            "半身无力",
+            "一侧肢体麻木",
+            "半身麻木",
+            "突然偏瘫",
+            "偏瘫",
+            "半身不遂",
+            "说不清话",
+            "言语不清",
+            "说话含糊",
+            "突然口齿不清",
+            "吐字不清",
+            "突然失语",
+            "突发视物模糊",
+            "突发偏盲",
+        ),
+        reason="检测到可能的急性脑卒中相关紧急风险",
     ),
 )
 
@@ -96,11 +142,21 @@ _KNOWLEDGE_MARKERS = (
     "什么是",
     "是什么意思",
     "有哪些原因",
+    "常见原因",
     "有哪些方法",
+    "有哪些表现",
+    "有哪些常见表现",
+    "常见表现",
+    "有哪些症状",
     "如何识别",
+    "怎么识别",
+    "如何判断",
+    "怎么判断",
     "如何预防",
     "为什么",
     "科普",
+    "急救知识",
+    "急救方法",
 )
 
 _CURRENT_MARKERS = (
@@ -112,7 +168,8 @@ _CURRENT_MARKERS = (
     "目前",
 )
 
-_NEGATION_MARKERS = ("没有", "并未", "否认", "未曾", "没", "不")
+_NEGATION_MARKERS = ("没有", "并未", "否认", "未曾", "未见", "未出现", "并无", "毫无", "均无", "暂无", "无明显", "没", "不")
+_STANDALONE_WU_RE = re.compile(r"无(?!力|法|奈)")
 # Progressive / non-negating compounds containing "不" must not mask a real alert
 # (e.g. "不但胸口剧痛还喘不上气", "不仅剧烈胸痛").
 _NON_NEGATION_COMPOUNDS = (
@@ -207,7 +264,9 @@ class MedicalSafetyChecker:
         sanitized = local_prefix
         for compound in _NON_NEGATION_COMPOUNDS:
             sanitized = sanitized.replace(compound, "")
-        return any(marker in sanitized for marker in _NEGATION_MARKERS)
+        if any(marker in sanitized for marker in _NEGATION_MARKERS):
+            return True
+        return bool(_STANDALONE_WU_RE.search(sanitized))
 
     @staticmethod
     def _safe_result() -> SafetyResult:

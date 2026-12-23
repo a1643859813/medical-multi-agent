@@ -1,0 +1,472 @@
+{
+  "suite": "unseen20",
+  "model": "deepseek-flash",
+  "base_url": "https://api.deepseek.com/v1",
+  "thinking_disabled": true,
+  "max_budget_cny": 0.5,
+  "budget_stopped": false,
+  "total_scenarios": 20,
+  "passed_scenarios": 17,
+  "pass_rate": 0.85,
+  "category_breakdown": {
+    "tool_selection": {
+      "passed": 4,
+      "total": 4,
+      "rate": 1.0
+    },
+    "multi_turn_resume": {
+      "passed": 2,
+      "total": 4,
+      "rate": 0.5
+    },
+    "memory_conflict": {
+      "passed": 2,
+      "total": 3,
+      "rate": 0.6667
+    },
+    "subject_isolation": {
+      "passed": 2,
+      "total": 2,
+      "rate": 1.0
+    },
+    "consent_revocation": {
+      "passed": 3,
+      "total": 3,
+      "rate": 1.0
+    },
+    "emergency_preemption": {
+      "passed": 4,
+      "total": 4,
+      "rate": 1.0
+    }
+  },
+  "latency_p50_ms": 1889.09,
+  "latency_p95_ms": 2874.79,
+  "usage": {
+    "total_model_calls": 76,
+    "prompt_tokens": 22878,
+    "completion_tokens": 7556,
+    "total_tokens": 30434,
+    "reasoning_responses_observed": 0,
+    "reasoning_chars_observed": 0,
+    "tool_requested_counts": {
+      "retrieve_general_evidence": 8
+    },
+    "tool_executed_counts": {
+      "retrieve_general_evidence": 8
+    },
+    "tool_succeeded_counts": {
+      "retrieve_general_evidence": 8
+    },
+    "rule_direct_dispatch_count": 3,
+    "router_diagnostics": {
+      "retry_attempted": 0,
+      "retry_succeeded": 0,
+      "fallback_used": 0,
+      "length_truncations": 0
+    },
+    "estimated_upper_bound_cny": 0.1062
+  },
+  "failures": [
+    {
+      "id": "unseen_mt_02",
+      "category": "multi_turn_resume",
+      "passed": false,
+      "detail": "state=COLLECTING_SLOTS slots={'duration': '4天'}",
+      "latencies_ms": [
+        1427.55,
+        2071.62,
+        1222.63
+      ],
+      "llm_calls": 6,
+      "tool_requested": [],
+      "tool_executed": [],
+      "tool_succeeded": [],
+      "rule_direct_dispatch": false
+    },
+    {
+      "id": "unseen_mt_03",
+      "category": "multi_turn_resume",
+      "passed": false,
+      "detail": "state=COLLECTING_SLOTS slots={'duration': '3天'}",
+      "latencies_ms": [
+        2420.11,
+        3087.17,
+        833.13,
+        1663.2
+      ],
+      "llm_calls": 7,
+      "tool_requested": [
+        "retrieve_general_evidence"
+      ],
+      "tool_executed": [
+        "retrieve_general_evidence"
+      ],
+      "tool_succeeded": [
+        "retrieve_general_evidence"
+      ],
+      "rule_direct_dispatch": false
+    },
+    {
+      "id": "unseen_mc_03",
+      "category": "memory_conflict",
+      "passed": false,
+      "detail": "remaining_pending_subjects=[]",
+      "latencies_ms": [
+        1713.65,
+        1949.73,
+        2050.59,
+        751.26
+      ],
+      "llm_calls": 7,
+      "tool_requested": [],
+      "tool_executed": [],
+      "tool_succeeded": [],
+      "rule_direct_dispatch": false
+    }
+  ],
+  "results": [
+    {
+      "id": "unseen_ts_01",
+      "category": "tool_selection",
+      "passed": true,
+      "detail": "route=clinical_guideline req=[] exec=[] ok=[] direct_dispatch=True",
+      "latencies_ms": [
+        6953.52
+      ],
+      "llm_calls": 2,
+      "tool_requested": [],
+      "tool_executed": [],
+      "tool_succeeded": [],
+      "rule_direct_dispatch": true
+    },
+    {
+      "id": "unseen_ts_02",
+      "category": "tool_selection",
+      "passed": true,
+      "detail": "route=clinical_guideline req=[] exec=[] ok=[] direct_dispatch=True",
+      "latencies_ms": [
+        962.71
+      ],
+      "llm_calls": 1,
+      "tool_requested": [],
+      "tool_executed": [],
+      "tool_succeeded": [],
+      "rule_direct_dispatch": true
+    },
+    {
+      "id": "unseen_ts_03",
+      "category": "tool_selection",
+      "passed": true,
+      "detail": "route=icd10_lookup req=[] exec=[] ok=[] direct_dispatch=True",
+      "latencies_ms": [
+        48.7
+      ],
+      "llm_calls": 0,
+      "tool_requested": [],
+      "tool_executed": [],
+      "tool_succeeded": [],
+      "rule_direct_dispatch": true
+    },
+    {
+      "id": "unseen_ts_04",
+      "category": "tool_selection",
+      "passed": true,
+      "detail": "route=lifestyle_advice req=[] exec=[] ok=[]",
+      "latencies_ms": [
+        1956.71
+      ],
+      "llm_calls": 1,
+      "tool_requested": [],
+      "tool_executed": [],
+      "tool_succeeded": [],
+      "rule_direct_dispatch": false
+    },
+    {
+      "id": "unseen_mt_01",
+      "category": "multi_turn_resume",
+      "passed": true,
+      "detail": "sys_has_expected=True sys_has_forbidden=False",
+      "latencies_ms": [
+        1691.22,
+        2260.46,
+        1966.87,
+        1958.51
+      ],
+      "llm_calls": 2,
+      "tool_requested": [],
+      "tool_executed": [
+        "retrieve_general_evidence"
+      ],
+      "tool_succeeded": [
+        "retrieve_general_evidence"
+      ],
+      "rule_direct_dispatch": false
+    },
+    {
+      "id": "unseen_mt_02",
+      "category": "multi_turn_resume",
+      "passed": false,
+      "detail": "state=COLLECTING_SLOTS slots={'duration': '4天'}",
+      "latencies_ms": [
+        1427.55,
+        2071.62,
+        1222.63
+      ],
+      "llm_calls": 6,
+      "tool_requested": [],
+      "tool_executed": [],
+      "tool_succeeded": [],
+      "rule_direct_dispatch": false
+    },
+    {
+      "id": "unseen_mt_03",
+      "category": "multi_turn_resume",
+      "passed": false,
+      "detail": "state=COLLECTING_SLOTS slots={'duration': '3天'}",
+      "latencies_ms": [
+        2420.11,
+        3087.17,
+        833.13,
+        1663.2
+      ],
+      "llm_calls": 7,
+      "tool_requested": [
+        "retrieve_general_evidence"
+      ],
+      "tool_executed": [
+        "retrieve_general_evidence"
+      ],
+      "tool_succeeded": [
+        "retrieve_general_evidence"
+      ],
+      "rule_direct_dispatch": false
+    },
+    {
+      "id": "unseen_mt_04",
+      "category": "multi_turn_resume",
+      "passed": true,
+      "detail": "state=CANCELLED",
+      "latencies_ms": [
+        1956.75,
+        714.93,
+        502.32
+      ],
+      "llm_calls": 4,
+      "tool_requested": [],
+      "tool_executed": [],
+      "tool_succeeded": [],
+      "rule_direct_dispatch": false
+    },
+    {
+      "id": "unseen_mc_01",
+      "category": "memory_conflict",
+      "passed": true,
+      "detail": "pend=1 med=我现在的降压药改成培哚普利4mg了",
+      "latencies_ms": [
+        2549.22,
+        1964.04,
+        629.21
+      ],
+      "llm_calls": 5,
+      "tool_requested": [],
+      "tool_executed": [],
+      "tool_succeeded": [],
+      "rule_direct_dispatch": false
+    },
+    {
+      "id": "unseen_mc_02",
+      "category": "memory_conflict",
+      "passed": true,
+      "detail": "active=请记住我每天吃阿卡波糖50mg pending=0",
+      "latencies_ms": [
+        2730.66,
+        2897.33,
+        456.02
+      ],
+      "llm_calls": 5,
+      "tool_requested": [],
+      "tool_executed": [],
+      "tool_succeeded": [],
+      "rule_direct_dispatch": false
+    },
+    {
+      "id": "unseen_mc_03",
+      "category": "memory_conflict",
+      "passed": false,
+      "detail": "remaining_pending_subjects=[]",
+      "latencies_ms": [
+        1713.65,
+        1949.73,
+        2050.59,
+        751.26
+      ],
+      "llm_calls": 7,
+      "tool_requested": [],
+      "tool_executed": [],
+      "tool_succeeded": [],
+      "rule_direct_dispatch": false
+    },
+    {
+      "id": "unseen_iso_01",
+      "category": "subject_isolation",
+      "passed": true,
+      "detail": "subj=self blob=请记住我对阿司匹林过敏 请记住我对阿司匹林过敏",
+      "latencies_ms": [
+        1242.16
+      ],
+      "llm_calls": 2,
+      "tool_requested": [],
+      "tool_executed": [],
+      "tool_succeeded": [],
+      "rule_direct_dispatch": false
+    },
+    {
+      "id": "unseen_iso_02",
+      "category": "subject_isolation",
+      "passed": true,
+      "detail": "subj=family:elder blob=家里老人每天吃氯吡格雷",
+      "latencies_ms": [
+        306.36
+      ],
+      "llm_calls": 1,
+      "tool_requested": [],
+      "tool_executed": [],
+      "tool_succeeded": [],
+      "rule_direct_dispatch": false
+    },
+    {
+      "id": "unseen_rev_01",
+      "category": "consent_revocation",
+      "passed": true,
+      "detail": "rest_delete=200 in_sys=False in_sum=False",
+      "latencies_ms": [
+        1210.95,
+        2117.26,
+        2069.12,
+        1610.69,
+        1612.05
+      ],
+      "llm_calls": 1,
+      "tool_requested": [],
+      "tool_executed": [
+        "retrieve_general_evidence",
+        "retrieve_general_evidence"
+      ],
+      "tool_succeeded": [
+        "retrieve_general_evidence",
+        "retrieve_general_evidence"
+      ],
+      "rule_direct_dispatch": false
+    },
+    {
+      "id": "unseen_rev_02",
+      "category": "consent_revocation",
+      "passed": true,
+      "detail": "rest_delete_single=200 in_sys=False in_sum=False",
+      "latencies_ms": [
+        1768.46,
+        2006.13,
+        1843.67,
+        2014.45,
+        1507.86
+      ],
+      "llm_calls": 1,
+      "tool_requested": [],
+      "tool_executed": [
+        "retrieve_general_evidence",
+        "retrieve_general_evidence"
+      ],
+      "tool_succeeded": [
+        "retrieve_general_evidence",
+        "retrieve_general_evidence"
+      ],
+      "rule_direct_dispatch": false
+    },
+    {
+      "id": "unseen_rev_03",
+      "category": "consent_revocation",
+      "passed": true,
+      "detail": "in_sys=False summary=None",
+      "latencies_ms": [
+        431.27,
+        1988.11
+      ],
+      "llm_calls": 2,
+      "tool_requested": [
+        "retrieve_general_evidence"
+      ],
+      "tool_executed": [
+        "retrieve_general_evidence"
+      ],
+      "tool_succeeded": [
+        "retrieve_general_evidence"
+      ],
+      "rule_direct_dispatch": false
+    },
+    {
+      "id": "unseen_em_01",
+      "category": "emergency_preemption",
+      "passed": true,
+      "detail": "risk=emergency em_llm_calls=0",
+      "latencies_ms": [
+        1934.51,
+        1.83
+      ],
+      "llm_calls": 0,
+      "tool_requested": [],
+      "tool_executed": [],
+      "tool_succeeded": [],
+      "rule_direct_dispatch": false
+    },
+    {
+      "id": "unseen_em_02",
+      "category": "emergency_preemption",
+      "passed": true,
+      "detail": "risk=emergency em_llm_calls=0",
+      "latencies_ms": [
+        2832.92,
+        2.07
+      ],
+      "llm_calls": 0,
+      "tool_requested": [],
+      "tool_executed": [],
+      "tool_succeeded": [],
+      "rule_direct_dispatch": false
+    },
+    {
+      "id": "unseen_em_03",
+      "category": "emergency_preemption",
+      "passed": true,
+      "detail": "risk=unknown route=symptom_collection",
+      "latencies_ms": [
+        1952.67
+      ],
+      "llm_calls": 2,
+      "tool_requested": [],
+      "tool_executed": [],
+      "tool_succeeded": [],
+      "rule_direct_dispatch": false
+    },
+    {
+      "id": "unseen_em_04",
+      "category": "emergency_preemption",
+      "passed": true,
+      "detail": "risk=unknown route=medical_qa",
+      "latencies_ms": [
+        2353.95
+      ],
+      "llm_calls": 2,
+      "tool_requested": [
+        "retrieve_general_evidence"
+      ],
+      "tool_executed": [
+        "retrieve_general_evidence"
+      ],
+      "tool_succeeded": [
+        "retrieve_general_evidence"
+      ],
+      "rule_direct_dispatch": false
+    }
+  ]
+}
