@@ -12,6 +12,7 @@ from __future__ import annotations
 import re
 
 from ..schemas import ChatMessage, MessageRole
+from ..task_state import detect_health_subject
 from .contracts import MemoryCandidate, MemoryType, RequestedAction, Sensitivity, SourceType
 from .summarizer import extract_clinical_facts
 
@@ -52,6 +53,7 @@ class CandidateExtractor:
     def extract(self, text: str) -> list[MemoryCandidate]:
         if not isinstance(text, str) or not text.strip():
             return []
+        subject_id = detect_health_subject(text)
 
         if _FORGET_ALL_RE.search(text):
             return [
@@ -80,6 +82,7 @@ class CandidateExtractor:
                         Sensitivity.HIGH,
                         0.9,
                         requested_action=RequestedAction.DELETE,
+                        subject_id=subject_id,
                     )
                 )
 
@@ -120,6 +123,7 @@ class CandidateExtractor:
                     Sensitivity.HIGH,
                     importance,
                     requested_action=action,
+                    subject_id=subject_id,
                 )
             )
 
@@ -136,6 +140,7 @@ class CandidateExtractor:
                     Sensitivity.HIGH,
                     0.8,
                     requested_action=action,
+                    subject_id=subject_id,
                 )
             )
 

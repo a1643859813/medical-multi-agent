@@ -40,6 +40,7 @@ def create_app(
     runtime_factory: Callable[[AppSettings | Settings], Any] = create_application_runtime,
     settings: AppSettings | Settings | None = None,
     vlm_client: Any | None = None,
+    memory_auth_verifier: Callable[[Request, str], bool] | None = None,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(application: FastAPI):
@@ -369,11 +370,14 @@ def create_app(
             },
         )
 
-    def _require_memory_service(request: Request):
+    def _require_memory_service(request: Request, target_user_id: str | None = None):
         orch = getattr(request.app.state, "orchestrator", None)
         svc = getattr(orch, "memory_service", None)
         if svc is None:
             raise APIServiceError(503, "MEMORY_DISABLED", "长期记忆服务尚未启用")
+        if memory_auth_verifier is not None and target_user_id is not None:
+            if not memory_auth_verifier(request, target_user_id):
+                raise APIServiceError(403, "MEMORY_FORBIDDEN", "无权访问该用户的长期记忆数据")
         return svc
 
     @application.get("/v1/memory/consent", response_model=MemoryConsentResponse)
@@ -381,8 +385,8 @@ def create_app(
         request: Request,
         user_id: str = Query(..., min_length=1, max_length=128),
     ) -> MemoryConsentResponse:
-        svc = _require_memory_service(request)
         uid = user_id.strip()
+        svc = _require_memory_service(request, uid)
         profile = svc.get_consent(uid)
         return MemoryConsentResponse(
             user_id=profile.user_id,
@@ -398,7 +402,7 @@ def create_app(
         payload: MemoryConsentUpdateRequest,
         request: Request,
     ) -> MemoryConsentResponse:
-        svc = _require_memory_service(request)
+        svc = _require_memory_service(request, payload.user_id)
         updates = {
             k: v
             for k, v in (
@@ -425,8 +429,8 @@ def create_app(
         request: Request,
         user_id: str = Query(..., min_length=1, max_length=128),
     ) -> MemoryListResponse:
-        svc = _require_memory_service(request)
         uid = user_id.strip()
+        svc = _require_memory_service(request, uid)
         profile = svc.get_consent(uid)
         if not profile.memory_enabled:
             return MemoryListResponse(user_id=uid, memory_enabled=False, records=[])
@@ -457,8 +461,8 @@ def create_app(
         request: Request,
         user_id: str = Query(..., min_length=1, max_length=128),
     ) -> MemoryDeleteResponse:
-        svc = _require_memory_service(request)
         uid = user_id.strip()
+        svc = _require_memory_service(request, uid)
         deleted = bool(svc.delete(uid, memory_id))
         return MemoryDeleteResponse(user_id=uid, deleted=deleted)
 
@@ -467,8 +471,8 @@ def create_app(
         request: Request,
         user_id: str = Query(..., min_length=1, max_length=128),
     ) -> MemoryDeleteResponse:
-        svc = _require_memory_service(request)
         uid = user_id.strip()
+        svc = _require_memory_service(request, uid)
         svc.delete_all(uid)
         svc.delete_summaries_for_user(uid)
         return MemoryDeleteResponse(user_id=uid, deleted=True)

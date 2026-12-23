@@ -18,8 +18,12 @@ class MemoryService:
         self.enabled_types={t for t, key in ((MemoryType.PROFILE,"enable_profile"),(MemoryType.HEALTH_CONTEXT,"enable_health_context"),(MemoryType.GOAL,"enable_goals"),(MemoryType.EPISODIC,"enable_episodic")) if self.config.get(key, True)}
         self.manager=MemoryManager(self.store,self.consent,self.enabled_types); self.retriever=MemoryRetriever(self.store)
     def get_consent(self,user_id): return self.consent.get_consent(user_id)
-    def update_consent(self,user_id,**kwargs): return self.consent.update_consent(user_id,**kwargs)
-    def disable_memory(self,user_id): return self.consent.update_consent(user_id,memory_enabled=False)
+    def update_consent(self,user_id,**kwargs):
+        profile = self.consent.update_consent(user_id,**kwargs)
+        if kwargs.get("memory_enabled") is False:
+            self.store.delete_summaries_for_user(user_id)
+        return profile
+    def disable_memory(self,user_id): return self.update_consent(user_id,memory_enabled=False)
     def enable_memory_type(self,user_id,memory_type): return self.consent.enable_memory_type(user_id,memory_type)
     def disable_memory_type(self,user_id,memory_type): return self.consent.disable_memory_type(user_id,memory_type)
     def extract_candidates(self,text): return self.extractor.extract(text)
@@ -43,26 +47,34 @@ class MemoryService:
         }
         return {t for t in self.enabled_types if consent_map.get(t, False)}
 
-    def retrieve_for_agent(self,user_id,agent_name,query=""):
-        # Opt-in & category consent gate: reading memories requires both global
-        # opt-in and per-category authorization to match MemoryPolicy on write.
+    def retrieve_for_agent(self,user_id,agent_name,query="",subject_id=None):
+        # Opt-in & category consent gate + subject isolation.
         allowed = self._allowed_types_for_user(user_id)
         if not allowed: return []
+        from ..task_state import detect_health_subject
+        active_subject = subject_id or detect_health_subject(query or "")
         views={"symptom_risk":(MemoryType.HEALTH_CONTEXT,MemoryType.EPISODIC),"health_consultation":(MemoryType.HEALTH_CONTEXT,MemoryType.GOAL,MemoryType.PROFILE,MemoryType.EPISODIC),"medical_research":(MemoryType.HEALTH_CONTEXT,),"supervisor":()}
         types=tuple(t for t in views.get(agent_name,()) if t in allowed)
-        rows=self.retriever.retrieve(user_id,query,types,int(self.config.get("max_retrieved_memories",5))) if types else []
+        rows=self.retriever.retrieve(user_id,query,types,int(self.config.get("max_retrieved_memories",5)),subject_id=active_subject) if types else []
         return rows
-    def build_context(self,user_id,agent_name,query=""):
-        rows=self.retrieve_for_agent(user_id,agent_name,query); return build_context(rows,int(self.config.get("max_retrieved_memories",5)),int(self.config.get("max_context_chars",1200)))
-    def list_memories(self,user_id): return self.store.list_memories(user_id)
-    def list_authorized_memories(self,user_id):
+    def build_context(self,user_id,agent_name,query="",subject_id=None):
+        rows=self.retrieve_for_agent(user_id,agent_name,query,subject_id=subject_id); return build_context(rows,int(self.config.get("max_retrieved_memories",5)),int(self.config.get("max_context_chars",1200)))
+    def list_memories(self,user_id,subject_id=None): return self.store.list_memories(user_id,subject_id=subject_id)
+    def list_authorized_memories(self,user_id,subject_id=None):
         allowed = self._allowed_types_for_user(user_id)
         if not allowed:
             return []
-        return [r for r in self.store.list_memories(user_id) if r.memory_type in allowed]
+        return [r for r in self.store.list_memories(user_id,subject_id=subject_id) if r.memory_type in allowed]
+    def list_pending_memories(self,user_id,subject_id=None): return self.store.list_pending(user_id,subject_id=subject_id)
+    def confirm_pending(self,user_id,memory_id): return self.manager.confirm_pending(user_id,memory_id)
+    def reject_pending(self,user_id,memory_id): return self.manager.reject_pending(user_id,memory_id)
+    def list_audit_history(self,user_id,subject_id=None): return self.store.list_audit_history(user_id,subject_id=subject_id)
     def delete(self,user_id,memory_id): return self.manager.delete(user_id,memory_id)
-    def delete_by_key(self,user_id,memory_type,key): return self.store.delete_by_key(user_id,memory_type,key)
-    def delete_all(self,user_id): return self.store.delete_all(user_id)
+    def delete_by_key(self,user_id,memory_type,key,subject_id=None): return self.store.delete_by_key(user_id,memory_type,key,subject_id=subject_id)
+    def delete_all(self,user_id):
+        count = self.store.delete_all(user_id)
+        self.store.delete_summaries_for_user(user_id)
+        return count
     def expire_memories(self): return self.store.expire_memories()
     def consolidate(self, episodes):
         if not self.config.get("enable_consolidation", False):
