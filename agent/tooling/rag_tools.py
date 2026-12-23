@@ -36,6 +36,19 @@ class RetrieveGeneralEvidenceTool:
 
     name = "retrieve_general_evidence"
     allowed_routes = frozenset({"medical_qa"})
+    idempotent = True
+    side_effect = "read_only"
+
+    @staticmethod
+    def validate_output(data: dict[str, Any]) -> tuple[bool, str]:
+        if not isinstance(data, dict):
+            return False, "data_not_dict"
+        chunks = data.get("chunks")
+        if chunks is not None and not isinstance(chunks, list):
+            return False, "chunks_not_list"
+        if isinstance(chunks, list) and any(not isinstance(c, dict) for c in chunks):
+            return False, "chunk_item_not_dict"
+        return True, "ok"
 
     def __init__(
         self,

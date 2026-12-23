@@ -107,6 +107,7 @@ class AgentGroupResult:
     timed_out: bool = False
     error: str | None = None
     elapsed_ms: float = 0.0
+    cancellation_kind: str = "none"
 
     @property
     def is_ok(self) -> bool:

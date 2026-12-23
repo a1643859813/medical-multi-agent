@@ -99,7 +99,11 @@ class ToolAssistedMedicalQASkill(BaseSkill):
             {"role": MessageRole.USER.value, "content": request.user_message}
         )
         try:
-            loop_result = self.executor.run(messages, request.route_result.route)
+            loop_result = self.executor.run(
+                messages,
+                request.route_result.route,
+                request_id=request.request_id,
+            )
         except Exception:
             return SkillResponse(
                 answer=self._safe_fallback_text(),
@@ -132,6 +136,9 @@ class ToolAssistedMedicalQASkill(BaseSkill):
                         if loop_result.error_code is not None
                         else "loop_override"
                     ),
+                    "stop_reason": loop_result.stop_reason.value,
+                    "run_id": loop_result.run_id,
+                    "cancellation_kind": loop_result.cancellation_kind.value,
                 },
             )
         rag_chunks = list(loop_result.rag_chunks or [])
@@ -159,6 +166,9 @@ class ToolAssistedMedicalQASkill(BaseSkill):
                 "retrieved_count": len(rag_chunks),
                 "icd_candidate_count": len(icd_candidates),
                 "loop_fallback": False,
+                "stop_reason": loop_result.stop_reason.value,
+                "run_id": loop_result.run_id,
+                "cancellation_kind": loop_result.cancellation_kind.value,
             },
         )
 

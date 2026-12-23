@@ -137,6 +137,7 @@ class SkillRequest:
     conversation_history: list[ChatMessage] = field(default_factory=list)
     safety_result: SafetyResult | None = None
     memory_context: str | None = None
+    request_id: str = ""
 
     def __post_init__(self) -> None:
         _require_non_blank(self.user_message, "user_message")

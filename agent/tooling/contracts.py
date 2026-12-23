@@ -13,8 +13,10 @@ never persisted or surfaced outside the secure SkillResponse metadata.
 from __future__ import annotations
 
 import json
+import threading
 from dataclasses import dataclass, field
 from enum import Enum
+from time import perf_counter
 from typing import Any, Protocol
 
 
@@ -46,7 +48,35 @@ class ToolErrorCode(str, Enum):
     NOT_REGISTERED = "not_registered"
     MISSING_DEPENDENCY = "missing_dependency"
     EXECUTION_ERROR = "execution_error"
+    INVALID_OUTPUT = "invalid_output"
+    ERROR_FINGERPRINT_BREAKER = "error_fingerprint_breaker"
     LOOP_OVERRIDE = "loop_override"
+
+
+class ToolStopReason(str, Enum):
+    """Explicit termination reason for a ControlledToolExecutor run."""
+
+    COMPLETED = "completed"
+    NO_TOOL_CALL = "no_tool_call"
+    NO_TOOLS_AVAILABLE = "no_tools_available"
+    MAX_TOOL_CALLS = "max_tool_calls"
+    DUPLICATE_CALL_BLOCKED = "duplicate_call_blocked"
+    ERROR_FINGERPRINT_BREAKER = "error_fingerprint_breaker"
+    BUDGET_EXHAUSTED = "budget_exhausted"
+    TIMEOUT_STOP_WAITING = "timeout_stop_waiting"
+    CANCELLED_BEFORE_START = "cancelled_before_start"
+    INVALID_OUTPUT = "invalid_output"
+    UNREGISTERED_TOOL = "unregistered_tool"
+    LOOP_OVERRIDE = "loop_override"
+    MODEL_ERROR = "model_error"
+
+
+class CancellationKind(str, Enum):
+    """Distinguishes pre-start cancellation from stopping wait on a running sync call."""
+
+    NONE = "none"
+    CANCELLED_BEFORE_START = "cancelled_before_start"
+    STOPPED_WAITING_DOWNSTREAM_RUNNING = "stopped_waiting_downstream_running"
 
 
 @dataclass(frozen=True)
@@ -61,6 +91,10 @@ class ToolLoopLimits:
     max_tool_calls: int = 2
     per_tool_timeout_seconds: float = 2.0
     total_timeout_seconds: float = 6.0
+    max_model_calls: int = 3
+    allow_arg_repair: bool = False
+    max_same_error_fingerprint: int = 2
+    max_transient_retries: int = 0
 
     def __post_init__(self) -> None:
         if not isinstance(self.max_tool_calls, int) or self.max_tool_calls <= 0:
@@ -75,6 +109,89 @@ class ToolLoopLimits:
             or self.total_timeout_seconds <= 0
         ):
             raise ValueError("total_timeout_seconds must be a positive number")
+        if not isinstance(self.max_model_calls, int) or self.max_model_calls <= 0:
+            raise ValueError("max_model_calls must be a positive integer")
+        if (
+            not isinstance(self.max_same_error_fingerprint, int)
+            or self.max_same_error_fingerprint <= 0
+        ):
+            raise ValueError("max_same_error_fingerprint must be a positive integer")
+        if (
+            not isinstance(self.max_transient_retries, int)
+            or self.max_transient_retries < 0
+        ):
+            raise ValueError("max_transient_retries must be a non-negative integer")
+
+
+class ExecutionBudget:
+    """Thread-safe global execution budget shared across serial or parallel workers."""
+
+    def __init__(
+        self,
+        *,
+        max_model_calls: int = 3,
+        max_tool_calls: int = 2,
+        total_timeout_seconds: float = 6.0,
+        started_monotonic: float | None = None,
+    ) -> None:
+        if max_model_calls <= 0 or max_tool_calls <= 0 or total_timeout_seconds <= 0:
+            raise ValueError("budget limits must be positive")
+        self._lock = threading.RLock()
+        self.max_model_calls = max_model_calls
+        self.max_tool_calls = max_tool_calls
+        self.total_timeout_seconds = float(total_timeout_seconds)
+        self.started_monotonic = (
+            started_monotonic if started_monotonic is not None else perf_counter()
+        )
+        self._model_calls_used = 0
+        self._tool_calls_used = 0
+        self._cancelled = threading.Event()
+
+    def try_consume_model_call(self) -> bool:
+        with self._lock:
+            if self._cancelled.is_set() or self._deadline_exceeded_unlocked():
+                return False
+            if self._model_calls_used >= self.max_model_calls:
+                return False
+            self._model_calls_used += 1
+            return True
+
+    def try_consume_tool_call(self) -> bool:
+        with self._lock:
+            if self._cancelled.is_set() or self._deadline_exceeded_unlocked():
+                return False
+            if self._tool_calls_used >= self.max_tool_calls:
+                return False
+            self._tool_calls_used += 1
+            return True
+
+    def cancel(self) -> None:
+        self._cancelled.set()
+
+    def is_cancelled(self) -> bool:
+        return self._cancelled.is_set()
+
+    def deadline_exceeded(self) -> bool:
+        with self._lock:
+            return self._deadline_exceeded_unlocked()
+
+    def remaining_seconds(self) -> float:
+        with self._lock:
+            return max(0.0, self.total_timeout_seconds - (perf_counter() - self.started_monotonic))
+
+    def _deadline_exceeded_unlocked(self) -> bool:
+        return (perf_counter() - self.started_monotonic) > self.total_timeout_seconds
+
+    def snapshot(self) -> dict[str, Any]:
+        with self._lock:
+            return {
+                "model_calls_used": self._model_calls_used,
+                "max_model_calls": self.max_model_calls,
+                "tool_calls_used": self._tool_calls_used,
+                "max_tool_calls": self.max_tool_calls,
+                "cancelled": self._cancelled.is_set(),
+                "deadline_exceeded": self._deadline_exceeded_unlocked(),
+            }
 
 
 DEFAULT_LOOP_LIMITS = ToolLoopLimits()
@@ -122,6 +239,8 @@ class ToolTraceEvent:
     status: ToolResultStatus
     elapsed_ms: float
     error_code: ToolErrorCode
+    cancellation_kind: CancellationKind = CancellationKind.NONE
+    retry_count: int = 0
 
 
 @dataclass
@@ -132,6 +251,7 @@ class ToolExecutionContext:
     request_id: str
     limits: ToolLoopLimits
     started_monotonic: float
+    run_id: str = ""
 
 
 class MedicalTool(Protocol):

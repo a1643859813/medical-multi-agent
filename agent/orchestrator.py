@@ -323,6 +323,7 @@ class MedicalAgentOrchestrator:
             user_message=user_message, user_id=user_id, session_id=session_id,
             route_result=route_result, conversation_history=history,
             safety_result=safety_result, memory_context=memory_context,
+            request_id=trace.request_id,
         )
         trace.skill_name = skill.name
         event_prefix = f"{route_result.route.value}_skill"

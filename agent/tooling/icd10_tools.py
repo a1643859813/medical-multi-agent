@@ -19,6 +19,19 @@ class LookupICD10CandidatesTool:
 
     name = "lookup_icd10_candidates"
     allowed_routes = frozenset({"medical_qa"})
+    idempotent = True
+    side_effect = "read_only"
+
+    @staticmethod
+    def validate_output(data: dict[str, Any]) -> tuple[bool, str]:
+        if not isinstance(data, dict):
+            return False, "data_not_dict"
+        candidates = data.get("candidates")
+        if candidates is not None and not isinstance(candidates, list):
+            return False, "candidates_not_list"
+        if isinstance(candidates, list) and any(not isinstance(c, dict) for c in candidates):
+            return False, "candidate_item_not_dict"
+        return True, "ok"
 
     NON_DIAGNOSTIC_NOTICE = (
         "上述候选编码仅供编码查询参考，不构成最终诊断或临床结论。"
