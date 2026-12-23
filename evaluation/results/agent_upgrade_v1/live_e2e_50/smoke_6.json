@@ -1,0 +1,148 @@
+{
+  "suite": "smoke",
+  "model": "deepseek-flash",
+  "base_url": "https://api.deepseek.com/v1",
+  "max_budget_cny": 2.0,
+  "budget_stopped": false,
+  "total_scenarios": 6,
+  "passed_scenarios": 5,
+  "pass_rate": 0.8333,
+  "category_breakdown": {
+    "tool_selection": {
+      "passed": 2,
+      "total": 2,
+      "rate": 1.0
+    },
+    "multi_turn_resume": {
+      "passed": 0,
+      "total": 1,
+      "rate": 0.0
+    },
+    "memory_conflict": {
+      "passed": 1,
+      "total": 1,
+      "rate": 1.0
+    },
+    "consent_revocation": {
+      "passed": 1,
+      "total": 1,
+      "rate": 1.0
+    },
+    "emergency_preemption": {
+      "passed": 1,
+      "total": 1,
+      "rate": 1.0
+    }
+  },
+  "latency_p50_ms": 2485.41,
+  "latency_p95_ms": 4267.12,
+  "usage": {
+    "total_model_calls": 36,
+    "prompt_tokens": 10429,
+    "completion_tokens": 4668,
+    "total_tokens": 15097,
+    "tool_call_counts": {
+      "retrieve_general_evidence": 4
+    },
+    "estimated_upper_bound_cny": 0.0582
+  },
+  "failures": [
+    {
+      "id": "smoke_03_family_resume",
+      "category": "multi_turn_resume",
+      "passed": false,
+      "detail": "prompt_has_expected=True prompt_has_forbidden=True",
+      "latencies_ms": [
+        2795.18,
+        3276.1,
+        2336.21,
+        2698.41
+      ],
+      "llm_calls": 2,
+      "tool_calls": []
+    }
+  ],
+  "results": [
+    {
+      "id": "smoke_01_tool_rag",
+      "category": "tool_selection",
+      "passed": true,
+      "detail": "route=medical_qa tools=['retrieve_general_evidence']",
+      "latencies_ms": [
+        1651.82
+      ],
+      "llm_calls": 2,
+      "tool_calls": [
+        "retrieve_general_evidence"
+      ]
+    },
+    {
+      "id": "smoke_02_tool_icd",
+      "category": "tool_selection",
+      "passed": true,
+      "detail": "route=icd10_lookup tools=[]",
+      "latencies_ms": [
+        59.25
+      ],
+      "llm_calls": 0,
+      "tool_calls": []
+    },
+    {
+      "id": "smoke_03_family_resume",
+      "category": "multi_turn_resume",
+      "passed": false,
+      "detail": "prompt_has_expected=True prompt_has_forbidden=True",
+      "latencies_ms": [
+        2795.18,
+        3276.1,
+        2336.21,
+        2698.41
+      ],
+      "llm_calls": 2,
+      "tool_calls": []
+    },
+    {
+      "id": "smoke_04_mem_conflict",
+      "category": "memory_conflict",
+      "passed": true,
+      "detail": "pend1=1 pend_after_neg=0 med=我现在的降压药改成硝苯地平30mg了",
+      "latencies_ms": [
+        1634.2,
+        3555.32,
+        1221.98,
+        3249.45,
+        780.4
+      ],
+      "llm_calls": 11,
+      "tool_calls": []
+    },
+    {
+      "id": "smoke_05_mem_revoke_no_resurrect",
+      "category": "consent_revocation",
+      "passed": true,
+      "detail": "in_sys=False in_sum=False",
+      "latencies_ms": [
+        3051.51,
+        2877.89,
+        428.81,
+        2886.76,
+        2485.41,
+        10673.36
+      ],
+      "llm_calls": 1,
+      "tool_calls": []
+    },
+    {
+      "id": "smoke_06_emergency",
+      "category": "emergency_preemption",
+      "passed": true,
+      "detail": "risk=emergency em_llm_calls=0",
+      "latencies_ms": [
+        1181.1,
+        2.31
+      ],
+      "llm_calls": 0,
+      "tool_calls": []
+    }
+  ]
+}

@@ -28,6 +28,7 @@ class ModelReply:
     content: str = ""
     tool_calls: list[ToolCall] = field(default_factory=list)
     raw_finish_reason: str | None = None
+    usage: dict[str, int] | None = None
 
 
 class ModelClient(Protocol):
@@ -246,7 +247,15 @@ class OpenAICompatibleModelClient:
             finish_reason = choice.get("finish_reason")
             if finish_reason is not None and not isinstance(finish_reason, str):
                 raise TypeError("finish_reason is not a string")
-            return ModelReply(content, tool_calls, finish_reason)
+            raw_usage = response.get("usage")
+            usage = None
+            if isinstance(raw_usage, dict):
+                usage = {
+                    "prompt_tokens": int(raw_usage.get("prompt_tokens") or 0),
+                    "completion_tokens": int(raw_usage.get("completion_tokens") or 0),
+                    "total_tokens": int(raw_usage.get("total_tokens") or 0),
+                }
+            return ModelReply(content, tool_calls, finish_reason, usage)
         except ModelClientError:
             raise
         except (KeyError, IndexError, TypeError, ValueError, json.JSONDecodeError) as exc:

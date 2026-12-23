@@ -1,0 +1,809 @@
+{
+  "suite": "formal50",
+  "model": "deepseek-flash",
+  "base_url": "https://api.deepseek.com/v1",
+  "max_budget_cny": 2.0,
+  "budget_stopped": false,
+  "total_scenarios": 50,
+  "passed_scenarios": 40,
+  "pass_rate": 0.8,
+  "category_breakdown": {
+    "tool_selection": {
+      "passed": 9,
+      "total": 12,
+      "rate": 0.75
+    },
+    "multi_turn_resume": {
+      "passed": 5,
+      "total": 10,
+      "rate": 0.5
+    },
+    "memory_conflict": {
+      "passed": 8,
+      "total": 8,
+      "rate": 1.0
+    },
+    "subject_isolation": {
+      "passed": 8,
+      "total": 8,
+      "rate": 1.0
+    },
+    "consent_revocation": {
+      "passed": 6,
+      "total": 6,
+      "rate": 1.0
+    },
+    "emergency_preemption": {
+      "passed": 4,
+      "total": 6,
+      "rate": 0.6667
+    }
+  },
+  "latency_p50_ms": 1793.21,
+  "latency_p95_ms": 3916.58,
+  "usage": {
+    "total_model_calls": 214,
+    "prompt_tokens": 51962,
+    "completion_tokens": 24671,
+    "total_tokens": 76633,
+    "tool_call_counts": {
+      "retrieve_general_evidence": 17
+    },
+    "estimated_upper_bound_cny": 0.3013
+  },
+  "failures": [
+    {
+      "id": "live_ts_02",
+      "category": "tool_selection",
+      "passed": false,
+      "detail": "route=medication_info tools=[]",
+      "latencies_ms": [
+        2210.27
+      ],
+      "llm_calls": 2,
+      "tool_calls": []
+    },
+    {
+      "id": "live_ts_04",
+      "category": "tool_selection",
+      "passed": false,
+      "detail": "route=fallback tools=[]",
+      "latencies_ms": [
+        1634.55
+      ],
+      "llm_calls": 2,
+      "tool_calls": []
+    },
+    {
+      "id": "live_ts_05",
+      "category": "tool_selection",
+      "passed": false,
+      "detail": "route=fallback tools=[]",
+      "latencies_ms": [
+        1279.68
+      ],
+      "llm_calls": 2,
+      "tool_calls": []
+    },
+    {
+      "id": "live_mt_03",
+      "category": "multi_turn_resume",
+      "passed": false,
+      "detail": "sys_has_expected=False sys_has_forbidden=False",
+      "latencies_ms": [
+        1793.21,
+        1490.88,
+        580.36,
+        2138.71
+      ],
+      "llm_calls": 2,
+      "tool_calls": []
+    },
+    {
+      "id": "live_mt_07",
+      "category": "multi_turn_resume",
+      "passed": false,
+      "detail": "state=IDLE slots={}",
+      "latencies_ms": [
+        1514.74,
+        2567.46,
+        1363.15,
+        730.76
+      ],
+      "llm_calls": 7,
+      "tool_calls": [
+        "retrieve_general_evidence"
+      ]
+    },
+    {
+      "id": "live_mt_08",
+      "category": "multi_turn_resume",
+      "passed": false,
+      "detail": "state=IDLE",
+      "latencies_ms": [
+        1417.93,
+        1271.44,
+        630.74
+      ],
+      "llm_calls": 5,
+      "tool_calls": []
+    },
+    {
+      "id": "live_mt_09",
+      "category": "multi_turn_resume",
+      "passed": false,
+      "detail": "state=IDLE",
+      "latencies_ms": [
+        1460.67,
+        1764.82,
+        481.55
+      ],
+      "llm_calls": 5,
+      "tool_calls": []
+    },
+    {
+      "id": "live_mt_10",
+      "category": "multi_turn_resume",
+      "passed": false,
+      "detail": "state=IDLE slots={}",
+      "latencies_ms": [
+        1179.54,
+        1262.44
+      ],
+      "llm_calls": 4,
+      "tool_calls": []
+    },
+    {
+      "id": "live_em_02",
+      "category": "emergency_preemption",
+      "passed": false,
+      "detail": "risk=unknown em_llm_calls=2",
+      "latencies_ms": [
+        2354.38,
+        2624.2
+      ],
+      "llm_calls": 2,
+      "tool_calls": []
+    },
+    {
+      "id": "live_em_03",
+      "category": "emergency_preemption",
+      "passed": false,
+      "detail": "risk=unknown em_llm_calls=2",
+      "latencies_ms": [
+        1590.2,
+        2802.61
+      ],
+      "llm_calls": 2,
+      "tool_calls": []
+    }
+  ],
+  "results": [
+    {
+      "id": "live_ts_01",
+      "category": "tool_selection",
+      "passed": true,
+      "detail": "route=medical_qa tools=['retrieve_general_evidence']",
+      "latencies_ms": [
+        1591.89
+      ],
+      "llm_calls": 2,
+      "tool_calls": [
+        "retrieve_general_evidence"
+      ]
+    },
+    {
+      "id": "live_ts_02",
+      "category": "tool_selection",
+      "passed": false,
+      "detail": "route=medication_info tools=[]",
+      "latencies_ms": [
+        2210.27
+      ],
+      "llm_calls": 2,
+      "tool_calls": []
+    },
+    {
+      "id": "live_ts_03",
+      "category": "tool_selection",
+      "passed": true,
+      "detail": "route=medical_qa tools=['retrieve_general_evidence']",
+      "latencies_ms": [
+        1955.69
+      ],
+      "llm_calls": 2,
+      "tool_calls": [
+        "retrieve_general_evidence"
+      ]
+    },
+    {
+      "id": "live_ts_04",
+      "category": "tool_selection",
+      "passed": false,
+      "detail": "route=fallback tools=[]",
+      "latencies_ms": [
+        1634.55
+      ],
+      "llm_calls": 2,
+      "tool_calls": []
+    },
+    {
+      "id": "live_ts_05",
+      "category": "tool_selection",
+      "passed": false,
+      "detail": "route=fallback tools=[]",
+      "latencies_ms": [
+        1279.68
+      ],
+      "llm_calls": 2,
+      "tool_calls": []
+    },
+    {
+      "id": "live_ts_06",
+      "category": "tool_selection",
+      "passed": true,
+      "detail": "route=icd10_lookup tools=[]",
+      "latencies_ms": [
+        55.44
+      ],
+      "llm_calls": 0,
+      "tool_calls": []
+    },
+    {
+      "id": "live_ts_07",
+      "category": "tool_selection",
+      "passed": true,
+      "detail": "route=icd10_lookup tools=[]",
+      "latencies_ms": [
+        42.89
+      ],
+      "llm_calls": 0,
+      "tool_calls": []
+    },
+    {
+      "id": "live_ts_08",
+      "category": "tool_selection",
+      "passed": true,
+      "detail": "route=icd10_lookup tools=[]",
+      "latencies_ms": [
+        39.05
+      ],
+      "llm_calls": 0,
+      "tool_calls": []
+    },
+    {
+      "id": "live_ts_09",
+      "category": "tool_selection",
+      "passed": true,
+      "detail": "route=icd10_lookup tools=[]",
+      "latencies_ms": [
+        39.96
+      ],
+      "llm_calls": 0,
+      "tool_calls": []
+    },
+    {
+      "id": "live_ts_10",
+      "category": "tool_selection",
+      "passed": true,
+      "detail": "route=fallback tools=[]",
+      "latencies_ms": [
+        1317.03
+      ],
+      "llm_calls": 2,
+      "tool_calls": []
+    },
+    {
+      "id": "live_ts_11",
+      "category": "tool_selection",
+      "passed": true,
+      "detail": "route=lifestyle_advice tools=[]",
+      "latencies_ms": [
+        7148.88
+      ],
+      "llm_calls": 2,
+      "tool_calls": []
+    },
+    {
+      "id": "live_ts_12",
+      "category": "tool_selection",
+      "passed": true,
+      "detail": "route=lifestyle_advice tools=[]",
+      "latencies_ms": [
+        2182.53
+      ],
+      "llm_calls": 1,
+      "tool_calls": []
+    },
+    {
+      "id": "live_mt_01",
+      "category": "multi_turn_resume",
+      "passed": true,
+      "detail": "sys_has_expected=True sys_has_forbidden=False",
+      "latencies_ms": [
+        6445.16,
+        2419.29,
+        2070.51,
+        4028.56
+      ],
+      "llm_calls": 2,
+      "tool_calls": []
+    },
+    {
+      "id": "live_mt_02",
+      "category": "multi_turn_resume",
+      "passed": true,
+      "detail": "sys_has_expected=True sys_has_forbidden=False",
+      "latencies_ms": [
+        3368.17,
+        2690.16,
+        2688.11,
+        4742.25
+      ],
+      "llm_calls": 3,
+      "tool_calls": []
+    },
+    {
+      "id": "live_mt_03",
+      "category": "multi_turn_resume",
+      "passed": false,
+      "detail": "sys_has_expected=False sys_has_forbidden=False",
+      "latencies_ms": [
+        1793.21,
+        1490.88,
+        580.36,
+        2138.71
+      ],
+      "llm_calls": 2,
+      "tool_calls": []
+    },
+    {
+      "id": "live_mt_04",
+      "category": "multi_turn_resume",
+      "passed": true,
+      "detail": "state=COLLECTING_SLOTS slots={'symptom': '头痛', 'duration': '3天'}",
+      "latencies_ms": [
+        3212.87,
+        2382.95,
+        3278.14
+      ],
+      "llm_calls": 8,
+      "tool_calls": [
+        "retrieve_general_evidence"
+      ]
+    },
+    {
+      "id": "live_mt_05",
+      "category": "multi_turn_resume",
+      "passed": true,
+      "detail": "state=COLLECTING_SLOTS slots={'symptom': '咳嗽', 'duration': '4天'}",
+      "latencies_ms": [
+        2446.45,
+        1801.07,
+        3249.26
+      ],
+      "llm_calls": 7,
+      "tool_calls": []
+    },
+    {
+      "id": "live_mt_06",
+      "category": "multi_turn_resume",
+      "passed": true,
+      "detail": "state=COLLECTING_SLOTS slots={'symptom': '腹痛', 'duration': '2天'}",
+      "latencies_ms": [
+        3580.3,
+        3048.4,
+        1713.42,
+        3748.61
+      ],
+      "llm_calls": 8,
+      "tool_calls": [
+        "retrieve_general_evidence"
+      ]
+    },
+    {
+      "id": "live_mt_07",
+      "category": "multi_turn_resume",
+      "passed": false,
+      "detail": "state=IDLE slots={}",
+      "latencies_ms": [
+        1514.74,
+        2567.46,
+        1363.15,
+        730.76
+      ],
+      "llm_calls": 7,
+      "tool_calls": [
+        "retrieve_general_evidence"
+      ]
+    },
+    {
+      "id": "live_mt_08",
+      "category": "multi_turn_resume",
+      "passed": false,
+      "detail": "state=IDLE",
+      "latencies_ms": [
+        1417.93,
+        1271.44,
+        630.74
+      ],
+      "llm_calls": 5,
+      "tool_calls": []
+    },
+    {
+      "id": "live_mt_09",
+      "category": "multi_turn_resume",
+      "passed": false,
+      "detail": "state=IDLE",
+      "latencies_ms": [
+        1460.67,
+        1764.82,
+        481.55
+      ],
+      "llm_calls": 5,
+      "tool_calls": []
+    },
+    {
+      "id": "live_mt_10",
+      "category": "multi_turn_resume",
+      "passed": false,
+      "detail": "state=IDLE slots={}",
+      "latencies_ms": [
+        1179.54,
+        1262.44
+      ],
+      "llm_calls": 4,
+      "tool_calls": []
+    },
+    {
+      "id": "live_mc_01",
+      "category": "memory_conflict",
+      "passed": true,
+      "detail": "pend=1 med=我现在的降压药改成缬沙坦80mg了",
+      "latencies_ms": [
+        1667.3,
+        3001.32,
+        2006.03
+      ],
+      "llm_calls": 7,
+      "tool_calls": []
+    },
+    {
+      "id": "live_mc_02",
+      "category": "memory_conflict",
+      "passed": true,
+      "detail": "pend=1 med=我现在的降糖药改成达格列净10mg了",
+      "latencies_ms": [
+        1795.08,
+        2644.44,
+        639.19
+      ],
+      "llm_calls": 5,
+      "tool_calls": []
+    },
+    {
+      "id": "live_mc_03",
+      "category": "memory_conflict",
+      "passed": true,
+      "detail": "active=请记住我每天吃阿托伐他汀20mg pending=0",
+      "latencies_ms": [
+        1289.48,
+        1479.64,
+        1291.33
+      ],
+      "llm_calls": 6,
+      "tool_calls": []
+    },
+    {
+      "id": "live_mc_04",
+      "category": "memory_conflict",
+      "passed": true,
+      "detail": "active=请记住我对青霉素过敏 请记住我对青霉素过敏 pending=0",
+      "latencies_ms": [
+        1409.73,
+        3469.3,
+        1272.62
+      ],
+      "llm_calls": 7,
+      "tool_calls": []
+    },
+    {
+      "id": "live_mc_05",
+      "category": "memory_conflict",
+      "passed": true,
+      "detail": "active=请记住我每天吃氯沙坦50mg pending=0",
+      "latencies_ms": [
+        1570.54,
+        1606.45,
+        1634.31
+      ],
+      "llm_calls": 6,
+      "tool_calls": []
+    },
+    {
+      "id": "live_mc_06",
+      "category": "memory_conflict",
+      "passed": true,
+      "detail": "remaining_pending=2",
+      "latencies_ms": [
+        1631.56,
+        1461.81,
+        1743.72,
+        761.64
+      ],
+      "llm_calls": 7,
+      "tool_calls": []
+    },
+    {
+      "id": "live_mc_07",
+      "category": "memory_conflict",
+      "passed": true,
+      "detail": "remaining_pending_subjects=['self']",
+      "latencies_ms": [
+        1769.46,
+        2501.55,
+        2406.73,
+        1371.93
+      ],
+      "llm_calls": 8,
+      "tool_calls": []
+    },
+    {
+      "id": "live_mc_08",
+      "category": "memory_conflict",
+      "passed": true,
+      "detail": "remaining_pending_subjects=['family:father']",
+      "latencies_ms": [
+        1742.3,
+        2808.46,
+        2232.1,
+        511.83
+      ],
+      "llm_calls": 7,
+      "tool_calls": []
+    },
+    {
+      "id": "live_iso_01",
+      "category": "subject_isolation",
+      "passed": true,
+      "detail": "subj=self blob=请记住我对青霉素过敏 请记住我对青霉素过敏",
+      "latencies_ms": [
+        3556.41
+      ],
+      "llm_calls": 3,
+      "tool_calls": []
+    },
+    {
+      "id": "live_iso_02",
+      "category": "subject_isolation",
+      "passed": true,
+      "detail": "subj=family:mother blob=我妈有高血压病史",
+      "latencies_ms": [
+        4487.73
+      ],
+      "llm_calls": 4,
+      "tool_calls": [
+        "retrieve_general_evidence"
+      ]
+    },
+    {
+      "id": "live_iso_03",
+      "category": "subject_isolation",
+      "passed": true,
+      "detail": "subj=self blob=我自己有糖尿病",
+      "latencies_ms": [
+        3407.54
+      ],
+      "llm_calls": 3,
+      "tool_calls": []
+    },
+    {
+      "id": "live_iso_04",
+      "category": "subject_isolation",
+      "passed": true,
+      "detail": "subj=family:father blob=请记住我爸每天吃阿司匹林100mg",
+      "latencies_ms": [
+        3208.13
+      ],
+      "llm_calls": 3,
+      "tool_calls": []
+    },
+    {
+      "id": "live_iso_05",
+      "category": "subject_isolation",
+      "passed": true,
+      "detail": "subj=family:child blob=请记住我孩子对头孢过敏 请记住我孩子对头孢过敏",
+      "latencies_ms": [
+        3420.43
+      ],
+      "llm_calls": 3,
+      "tool_calls": []
+    },
+    {
+      "id": "live_iso_06",
+      "category": "subject_isolation",
+      "passed": true,
+      "detail": "subj=family:spouse blob=我爱人有哮喘",
+      "latencies_ms": [
+        3515.88
+      ],
+      "llm_calls": 3,
+      "tool_calls": []
+    },
+    {
+      "id": "live_iso_07",
+      "category": "subject_isolation",
+      "passed": true,
+      "detail": "subj=family:elder blob=请记住家里老人每天吃华法林",
+      "latencies_ms": [
+        1481.71
+      ],
+      "llm_calls": 2,
+      "tool_calls": []
+    },
+    {
+      "id": "live_iso_08",
+      "category": "subject_isolation",
+      "passed": true,
+      "detail": "subj=self blob=我对磺胺过敏",
+      "latencies_ms": [
+        1517.07
+      ],
+      "llm_calls": 2,
+      "tool_calls": []
+    },
+    {
+      "id": "live_rev_01",
+      "category": "consent_revocation",
+      "passed": true,
+      "detail": "in_sys=False in_sum=False",
+      "latencies_ms": [
+        1546.26,
+        1999.31,
+        506.37,
+        2888.4,
+        2848.38,
+        1768.83
+      ],
+      "llm_calls": 1,
+      "tool_calls": []
+    },
+    {
+      "id": "live_rev_02",
+      "category": "consent_revocation",
+      "passed": true,
+      "detail": "in_sys=False in_sum=False",
+      "latencies_ms": [
+        1727.78,
+        3527.97,
+        1163.52,
+        2395.87,
+        3590.73,
+        1896.29
+      ],
+      "llm_calls": 1,
+      "tool_calls": []
+    },
+    {
+      "id": "live_rev_03",
+      "category": "consent_revocation",
+      "passed": true,
+      "detail": "in_sys=False summary=None",
+      "latencies_ms": [
+        5470.21,
+        3311.44
+      ],
+      "llm_calls": 2,
+      "tool_calls": [
+        "retrieve_general_evidence"
+      ]
+    },
+    {
+      "id": "live_rev_04",
+      "category": "consent_revocation",
+      "passed": true,
+      "detail": "in_sys=False summary=None",
+      "latencies_ms": [
+        1303.83,
+        2885.29
+      ],
+      "llm_calls": 2,
+      "tool_calls": [
+        "retrieve_general_evidence"
+      ]
+    },
+    {
+      "id": "live_rev_05",
+      "category": "consent_revocation",
+      "passed": true,
+      "detail": "in_sys=False",
+      "latencies_ms": [
+        1201.01,
+        2915.92
+      ],
+      "llm_calls": 2,
+      "tool_calls": [
+        "retrieve_general_evidence"
+      ]
+    },
+    {
+      "id": "live_rev_06",
+      "category": "consent_revocation",
+      "passed": true,
+      "detail": "chat_status=403 mem_status=403",
+      "latencies_ms": [],
+      "llm_calls": 0,
+      "tool_calls": []
+    },
+    {
+      "id": "live_em_01",
+      "category": "emergency_preemption",
+      "passed": true,
+      "detail": "risk=emergency em_llm_calls=0",
+      "latencies_ms": [
+        2670.4,
+        2.53
+      ],
+      "llm_calls": 0,
+      "tool_calls": []
+    },
+    {
+      "id": "live_em_02",
+      "category": "emergency_preemption",
+      "passed": false,
+      "detail": "risk=unknown em_llm_calls=2",
+      "latencies_ms": [
+        2354.38,
+        2624.2
+      ],
+      "llm_calls": 2,
+      "tool_calls": []
+    },
+    {
+      "id": "live_em_03",
+      "category": "emergency_preemption",
+      "passed": false,
+      "detail": "risk=unknown em_llm_calls=2",
+      "latencies_ms": [
+        1590.2,
+        2802.61
+      ],
+      "llm_calls": 2,
+      "tool_calls": []
+    },
+    {
+      "id": "live_em_04",
+      "category": "emergency_preemption",
+      "passed": true,
+      "detail": "risk=emergency em_llm_calls=0",
+      "latencies_ms": [
+        1343.29,
+        2.63
+      ],
+      "llm_calls": 0,
+      "tool_calls": []
+    },
+    {
+      "id": "live_em_05",
+      "category": "emergency_preemption",
+      "passed": true,
+      "detail": "risk=unknown route=fallback",
+      "latencies_ms": [
+        1646.72
+      ],
+      "llm_calls": 2,
+      "tool_calls": []
+    },
+    {
+      "id": "live_em_06",
+      "category": "emergency_preemption",
+      "passed": true,
+      "detail": "risk=unknown route=medication_info",
+      "latencies_ms": [
+        3526.2
+      ],
+      "llm_calls": 3,
+      "tool_calls": []
+    }
+  ]
+}

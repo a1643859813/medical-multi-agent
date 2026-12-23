@@ -188,6 +188,23 @@ Agent 是**薄适配器**：检查路由是否在授权范围内 → 从注册�
 | 跨主体错误召回率 (`cross_subject_leakage_rate`) | **0.0%** (0/12) | 12 | 0 |
 | 授权撤销后残留召回率 (`post_revocation_residual_recall_rate`) | **0.0%** (0/12) | 12 | 0 |
 
+#### 真实 LLM 端到端评测（`deepseek-flash` 非思考模式，50 条独立合成场景，经正式 FastAPI 入口）
+
+> **严格区分口径**：上表为确定性 Mock 工程回归；下表为接入真实云端模型 `deepseek-flash`（同时启用 Hybrid RAG + ReAct Tool Loop + TaskStateManager + MemoryService + 统一归属鉴权，经正式 `POST /v1/chat` 与 `/v1/memory/*` 入口跑批，**未针对测试集调参，完整保留全部 10 条失败案例**，详细报告见 [formal_50.md](evaluation/results/agent_upgrade_v1/live_e2e_50/formal_50.md) 与 6 条预跑 [smoke_6.md](evaluation/results/agent_upgrade_v1/live_e2e_50/smoke_6.md)）。
+
+- **综合通过率**：**80.0%**（`40 / 50`）
+- **端到端 HTTP 轮次延迟**：P50 = **1,793.21 ms**，P95 = **3,916.58 ms**
+- **真实调用与消耗**：模型调用 **214 次**、真实 ReAct 工具调用 `retrieve_general_evidence` **17 次**、服务端实报 Token **76,633**（prompt `51,962` / completion `24,671`）、保守费用上限 **¥0.3013**（远低于 ¥2 预算上限）。
+
+| 场景类别 | 真实端到端通过率 | 失败案例归因（不隐藏负结果） |
+|---|---:|---|
+| `memory_conflict`（冲突待确认/否定拦截/多主体歧义） | **100.0%** (8/8) | 无失败 |
+| `subject_isolation`（同句多主体拆分与跨主体隔离） | **100.0%** (8/8) | 无失败 |
+| `consent_revocation`（分类/全局撤销、自然语言清空、鉴权 403） | **100.0%** (6/6) | 无失败 |
+| `tool_selection`（真实工具选择与分派） | **75.0%** (9/12) | 1 例路由至专用药学技能无工具；2 例 LLM Router JSON 解析失败退化至 `fallback` |
+| `emergency_preemption`（急症抢占与否定词对照） | **66.7%** (4/6) | 胸痛/呼吸困难/自伤与 2 例否定对照全过；2 例（卒中口角歪斜肢体无力、呕血）不在当前急症规则词表中 |
+| `multi_turn_resume`（多轮插问/家人省略主体恢复/取消） | **50.0%** (5/10) | 4 例因首轮 LLM Router JSON 解析失败退回 `fallback` 未进入 `COLLECTING_SLOTS`；1 例跨会话儿童记忆未命中 |
+
 ### 多模态视觉感知与跨模态安全护栏（100 例评测 + VL vs Omni 实测 A/B）
 
 在**100% 保留原有 `/v1/chat` 纯文本严格契约**的前提下，增量新增 `agent/multimodal/` 与 `POST /v1/chat/multimodal`：
