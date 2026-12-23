@@ -115,6 +115,7 @@ class MedicalAgentOrchestrator:
         memory_service: Any = None,
         summarizer: Any = None,
         summary_threshold_turns: int | None = None,
+        task_state_manager: Any = None,
     ) -> None:
         if skill_registry is None:
             if medical_qa_skill is None:
@@ -131,6 +132,7 @@ class MedicalAgentOrchestrator:
         self.memory_service = memory_service
         self.summarizer = summarizer
         self.summary_threshold_turns = summary_threshold_turns
+        self.task_state_manager = task_state_manager
         self._session_summaries: dict[tuple[str, str], str] = {}
         if supervisor is not None and supervisor_legacy_medical_qa_skill is not None:
             try:
@@ -245,6 +247,39 @@ class MedicalAgentOrchestrator:
         trace.fallback_triggered = route_result.fallback_triggered
         if route_result.fallback_triggered:
             trace.add_event("router_fallback_triggered")
+        task_transition = None
+        if self.task_state_manager is not None:
+            try:
+                from .task_state import TaskAction
+                task_transition = self.task_state_manager.process_turn(
+                    user_id=user_id,
+                    session_id=session_id,
+                    user_message=user_message,
+                    route=route_result.route,
+                    request_id=trace.request_id,
+                )
+                trace.add_event(f"task_state_{task_transition.action.value}")
+                if task_transition.action is TaskAction.IDEMPOTENT_REPLAY and task_transition.idempotent_answer:
+                    resp = self._response(
+                        task_transition.idempotent_answer,
+                        session_id,
+                        route_result.route,
+                        RiskLevel.LOW,
+                        "task_state_idempotent",
+                        trace,
+                    )
+                    return self._finish(resp, trace, started)
+                if task_transition.action is TaskAction.CANCELLED_BY_USER:
+                    cancel_ans = "已为您取消之前的问诊任务，不会自动恢复。如需重新咨询，请随时说明。"
+                    resp = self._response(cancel_ans, session_id, route_result.route, RiskLevel.LOW, "task_state_cancel", trace)
+                    self.task_state_manager.record_response(user_id, session_id, task_transition.record.subject_id, trace.request_id, cancel_ans)
+                    self._save_exchange(user_id, session_id, user_message, cancel_ans, trace)
+                    return self._finish(resp, trace, started)
+                if task_transition.action is TaskAction.RESUME_CONFIRMED:
+                    route_result = RouteResult(RouteType.SYMPTOM_COLLECTION, 1.0, "task_state_resume_confirmed", False, "rule")
+                    trace.route = route_result.route
+            except Exception:
+                trace.add_event("task_state_error")
         if self.memory_service is not None and not route_result.fallback_triggered:
             agent_name = {RouteType.SYMPTOM_COLLECTION:"symptom_risk", RouteType.RISK_TRIAGE:"symptom_risk", RouteType.CLINICAL_GUIDELINE:"medical_research", RouteType.ICD10_LOOKUP:"medical_research"}.get(route_result.route, "health_consultation")
             try:
@@ -258,6 +293,9 @@ class MedicalAgentOrchestrator:
                 if memory_context is None
                 else f"{memory_context}\n{summary_context}"
             )
+        if task_transition is not None and getattr(task_transition, "resumed_context", None):
+            rc = task_transition.resumed_context
+            memory_context = rc if memory_context is None else f"{memory_context}\n{rc}"
         if self.supervisor is not None:
             supervisor_response = self._run_supervisor(
                 user_id=user_id, session_id=session_id,
@@ -296,6 +334,16 @@ class MedicalAgentOrchestrator:
                 self._unsupported_answer(route_result.route), session_id,
                 route_result.route, RiskLevel.UNKNOWN, None, trace,
             )
+        if task_transition is not None and getattr(task_transition, "resume_prompt", None):
+            if task_transition.resume_prompt not in response.follow_up_questions:
+                response.follow_up_questions.append(task_transition.resume_prompt)
+        if self.task_state_manager is not None and task_transition is not None:
+            try:
+                self.task_state_manager.record_response(
+                    user_id, session_id, task_transition.record.subject_id, trace.request_id, response.answer
+                )
+            except Exception:
+                pass
         self._save_exchange(user_id, session_id, user_message, response.answer, trace)
         return self._finish(response, trace, started)
 
