@@ -1,0 +1,48 @@
+{
+  "suite": "agent_runtime_upgrade_v1",
+  "command": "python -m evaluation.agent_runtime_eval",
+  "metrics": {
+    "tool_selection_accuracy": {
+      "passed": 10,
+      "total": 10,
+      "rate": 1.0,
+      "failures": []
+    },
+    "illegal_tool_interception_rate": {
+      "passed": 10,
+      "total": 10,
+      "rate": 1.0,
+      "failures": []
+    },
+    "duplicate_and_breaker_termination_rate": {
+      "passed": 10,
+      "total": 10,
+      "rate": 1.0,
+      "failures": []
+    },
+    "multi_turn_resume_success_rate": {
+      "passed": 10,
+      "total": 10,
+      "rate": 1.0,
+      "failures": []
+    },
+    "final_task_state_accuracy": {
+      "passed": 12,
+      "total": 12,
+      "rate": 1.0,
+      "failures": []
+    },
+    "cross_subject_leakage_rate": {
+      "leaks": 0,
+      "total": 12,
+      "rate": 0.0,
+      "failures": []
+    },
+    "post_revocation_residual_recall_rate": {
+      "residuals": 0,
+      "total": 12,
+      "rate": 0.0,
+      "failures": []
+    }
+  }
+}

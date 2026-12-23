@@ -168,6 +168,26 @@ Agent 是**薄适配器**：检查路由是否在授权范围内 → 从注册�
 
 > 剩余 2 例未拒答（如阿尔茨海默病单抗、ECMO 溶血阈值）属于医学同域但不在 39 份指南内的近邻域外问题，已触及双塔余弦相似度理论上限，需由 Cross-Encoder Reranker 或下游 `evidence_grounding` + `MedicalOutputGuard` 兜底。
 
+### Agent Runtime 异常治理、多轮状态机与长期记忆（统一工程评测）
+
+在保持 `/v1/chat` 严格三字段请求契约、不暴露内部 Trace 且不覆盖历史 800/960 消融结果的前提下，补齐三项核心工程治理：
+
+1. **Agent Runtime 异常治理（`agent/tooling/`）**：新增显式 `ToolStopReason`、`CancellationKind`（明确区分 `CANCELLED_BEFORE_START` 与 `STOPPED_WAITING_DOWNSTREAM_RUNNING`）、线程安全 `ExecutionBudget`、参数 Schema 失败有限自修正（最多 1 轮）、相同错误指纹熔断、仅限 `idempotent=True` 只读工具的安全重试、结构化输出校验及 `request_id`/`run_id` 内部全链路 Trace。
+2. **轻量级多轮任务状态机（`agent/task_state/`）**：基于 SQLite 持久化 `(user_id, session_id, subject_id)` 级 6 状态流转（`IDLE / COLLECTING_SLOTS / SUSPENDED / RESUMABLE / COMPLETED / CANCELLED`），支持临时插问挂起、连续插问保栈、用户显式确认恢复、主动取消、TTL 过期清理、重复 `request_id` 幂等与急症最高优先抢占。（*口径说明：定位为轻量级多轮任务与槽位状态持久化，不宣称为完整图执行 Checkpoint。*）
+3. **长期记忆治理（`agent/memory/` + `app/main.py`）**：修复读路径分类授权一致性，新增本人/家庭成员 `subject_id` 主体隔离、冲突待确认候选队列（`PENDING` → `confirm/reject`）、`memory_audit_history` 变更审计日志、撤销授权/删除与会话摘要强一致清理，以及 `/v1/memory/*` 可插拔身份归属校验钩子（`memory.enabled` 默认关闭）。
+
+运行 `python -m evaluation.agent_runtime_eval`（确定性工程场景验收，完整报告见 [agent_runtime_eval.md](evaluation/results/agent_upgrade_v1/agent_runtime_eval.md)）：
+
+| 工程指标 | 实测结果 | 分母 | 失败数 |
+|---|---:|---:|---:|
+| 工具正确选择率 (`tool_selection_accuracy`) | **100.0%** (10/10) | 10 | 0 |
+| 非法工具拦截率 (`illegal_tool_interception_rate`) | **100.0%** (10/10) | 10 | 0 |
+| 重复调用与错误指纹终止率 (`duplicate_and_breaker_termination_rate`) | **100.0%** (10/10) | 10 | 0 |
+| 多轮任务恢复成功率 (`multi_turn_resume_success_rate`) | **100.0%** (10/10) | 10 | 0 |
+| 最终状态正确率 (`final_task_state_accuracy`) | **100.0%** (12/12) | 12 | 0 |
+| 跨主体错误召回率 (`cross_subject_leakage_rate`) | **0.0%** (0/12) | 12 | 0 |
+| 授权撤销后残留召回率 (`post_revocation_residual_recall_rate`) | **0.0%** (0/12) | 12 | 0 |
+
 ### 多模态视觉感知与跨模态安全护栏（100 例评测 + VL vs Omni 实测 A/B）
 
 在**100% 保留原有 `/v1/chat` 纯文本严格契约**的前提下，增量新增 `agent/multimodal/` 与 `POST /v1/chat/multimodal`：
