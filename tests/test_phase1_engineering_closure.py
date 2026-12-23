@@ -210,6 +210,108 @@ class Phase1EngineeringClosureTests(unittest.TestCase):
             r_closed = client.get("/v1/memory", params={"user_id": "alice"})
             self.assertEqual(r_closed.status_code, 403)
 
+    def test_07_negated_confirmation_and_multi_subject_pending_isolation(self) -> None:
+        svc = MemoryService(db_path=":memory:", config={"require_confirmation_on_conflict": True})
+        svc.update_consent("u_neg", memory_enabled=True, allow_health_context=True)
+
+        svc.process_write_intent("u_neg", "请记住我每天吃氨氯地平5mg，我妈每天吃二甲双胍0.5g。")
+        # Trigger pending conflicts for BOTH self and mother
+        svc.process_write_intent("u_neg", "更新一下，我改成缬沙坦80mg了。")
+        svc.process_write_intent("u_neg", "更新一下，我妈改成达格列净10mg了。")
+        self.assertEqual(len(svc.list_pending_memories("u_neg")), 2)
+
+        # Negated confirmation MUST NOT confirm!
+        res_neg = svc.process_write_intent("u_neg", "不要确认更新我自己的记忆")
+        self.assertFalse(res_neg["written"])
+        self.assertEqual(len(svc.list_pending_memories("u_neg", subject_id="self")), 0)
+        # Mother's pending item remains untouched!
+        self.assertEqual(len(svc.list_pending_memories("u_neg", subject_id="family:mother")), 1)
+
+        # Re-add self pending so BOTH subjects are pending again; generic "确认更新" must NOT bulk-confirm both!
+        svc.process_write_intent("u_neg", "更新一下，我改成硝苯地平30mg了。")
+        res_ambig = svc.process_write_intent("u_neg", "确认更新记忆")
+        self.assertFalse(res_ambig["written"])
+        self.assertEqual(res_ambig.get("ambiguous_subjects"), ["family:mother", "self"])
+        self.assertEqual(len(svc.list_pending_memories("u_neg")), 2)
+
+        # Explicit subject confirmation confirms ONLY mother!
+        res_mom = svc.process_write_intent("u_neg", "确认更新我妈的记忆")
+        self.assertTrue(res_mom["written"])
+        self.assertEqual(len(svc.list_pending_memories("u_neg", subject_id="family:mother")), 0)
+        self.assertEqual(len(svc.list_pending_memories("u_neg", subject_id="self")), 1)
+
+    def test_08_family_task_resume_aligns_memory_retrieval_subject(self) -> None:
+        svc = MemoryService(db_path=":memory:")
+        svc.update_consent("u_align", memory_enabled=True, allow_health_context=True)
+        svc.process_write_intent("u_align", "请记住我对青霉素过敏，我妈有高血压每天吃氨氯地平5mg。")
+
+        captured: list[list[dict[str, str]]] = []
+
+        class _CaptureClient:
+            def chat(self, messages, tools=None):
+                captured.append(list(messages))
+                return ModelReply(content="已记录症状并整理。")
+
+        mgr = TaskStateManager(":memory:")
+        orch = MedicalAgentOrchestrator(
+            router=RuleBasedMedicalRouter(),
+            safety_checker=MedicalSafetyChecker(),
+            session_store=InMemorySessionStore(max_messages=20),
+            skill_registry=build_skill_registry(_CaptureClient()),
+            memory_service=svc,
+            task_state_manager=mgr,
+        )
+        orch.handle("u_align", "s1", "我妈头晕3天了", request_id="r1")
+        orch.handle("u_align", "s1", "布洛芬副作用是什么？", request_id="r2")
+        orch.handle("u_align", "s1", "继续刚才", request_id="r3")
+
+        # Resumed turn prompt MUST contain mother's memory and MUST NOT contain self's penicillin allergy!
+        resumed_prompt = "\n".join(m["content"] for m in captured[-1])
+        self.assertIn("氨氯地平", resumed_prompt)
+        self.assertNotIn("青霉素过敏", resumed_prompt)
+
+    def test_09_deleted_or_revoked_facts_never_resurrect_in_subsequent_rolling_summary(self) -> None:
+        svc = MemoryService(db_path=":memory:")
+        svc.update_consent("u_resurrect", memory_enabled=True, allow_health_context=True)
+        captured: list[list[dict[str, str]]] = []
+
+        class _CaptureClient:
+            def chat(self, messages, tools=None):
+                captured.append(list(messages))
+                return ModelReply(content="一般健康知识参考。")
+
+        orch = MedicalAgentOrchestrator(
+            router=RuleBasedMedicalRouter(),
+            safety_checker=MedicalSafetyChecker(),
+            session_store=InMemorySessionStore(max_messages=30),
+            skill_registry=build_skill_registry(_CaptureClient()),
+            memory_service=svc,
+            summarizer=ConversationSummarizer(recent_turns=2),
+            summary_threshold_turns=2,
+        )
+        # Seed allergy + enough turns to trigger summarization
+        orch.handle("u_resurrect", "s1", "请记住我对青霉素过敏。")
+        orch.handle("u_resurrect", "s1", "高血压是什么？")
+        orch.handle("u_resurrect", "s1", "请清空所有记忆")
+        # Next turns exceed threshold again -> must NOT resurrect penicillin allergy!
+        orch.handle("u_resurrect", "s1", "糖尿病是什么？")
+        orch.handle("u_resurrect", "s1", "血脂异常是什么？")
+        orch.handle("u_resurrect", "s1", "饮食怎么注意？")
+        last_prompt = "\n".join(m["content"] for m in captured[-1])
+        self.assertNotIn("青霉素", last_prompt)
+        post_del_summary = (svc.get_summary("u_resurrect", "s1") or {}).get("summary", "")
+        self.assertNotIn("青霉素", post_del_summary)
+
+        # Category revocation test: add allergy, revoke allow_health_context -> next turn must NOT regenerate summary!
+        orch.handle("u_resurrect", "s2", "请记住我对头孢过敏。")
+        orch.handle("u_resurrect", "s2", "高血压是什么？")
+        orch.handle("u_resurrect", "s2", "糖尿病是什么？")
+        svc.update_consent("u_resurrect", allow_health_context=False)
+        orch.handle("u_resurrect", "s2", "血脂异常是什么？")
+        self.assertIsNone(svc.get_summary("u_resurrect", "s2"))
+        system_prompt2 = "\n".join(m["content"] for m in captured[-1] if m["role"] == "system")
+        self.assertNotIn("头孢过敏", system_prompt2)
+
 
 if __name__ == "__main__":
     unittest.main()

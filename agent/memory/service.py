@@ -31,15 +31,42 @@ class MemoryService:
         if isinstance(text, str) and any(x in text for x in ("\u4ee5\u540e\u4e0d\u8981\u4fdd\u5b58", "\u4e0d\u8981\u4fdd\u5b58\u6211\u7684\u4fe1\u606f", "\u5173\u95ed\u957f\u671f\u8bb0\u5fc6", "\u4e0d\u8981\u8bb0\u4f4f")):
             self.disable_memory(user_id)
             return {"written": False, "results": [], "candidate_count": 0, "memory_disabled": True, "deleted": False, "pending_count": 0}
-        if isinstance(text, str) and any(x in text for x in ("确认更新记忆", "确认保存记忆", "确认更新")):
-            pending = self.list_pending_memories(user_id)
-            confirmed = [self.confirm_pending(user_id, p.memory_id) for p in pending]
-            confirmed_ids = [r.memory_id for r in confirmed if r is not None]
-            return {"written": bool(confirmed_ids), "results": [{"status": "confirmed_pending", "memory_id": mid} for mid in confirmed_ids], "candidate_count": len(pending), "confirmed_pending": confirmed_ids, "deleted": False, "pending_count": 0}
-        if isinstance(text, str) and any(x in text for x in ("取消更新记忆", "拒绝更新记忆", "拒绝更新")):
-            pending = self.list_pending_memories(user_id)
-            rejected = [p.memory_id for p in pending if self.reject_pending(user_id, p.memory_id)]
-            return {"written": False, "results": [{"status": "rejected_pending", "memory_id": mid} for mid in rejected], "candidate_count": len(pending), "rejected_pending": rejected, "deleted": False, "pending_count": 0}
+        if isinstance(text, str):
+            from ..task_state.manager import detect_health_subject, has_explicit_subject_mention
+            negated_confirm = any(
+                x in text
+                for x in ("不确认", "不要确认", "别确认", "暂不确认", "取消更新", "拒绝更新", "不用更新", "不要保存更新")
+            )
+            if negated_confirm:
+                pending = self.list_pending_memories(user_id)
+                if has_explicit_subject_mention(text):
+                    subj = detect_health_subject(text)
+                    pending = [p for p in pending if p.subject_id == subj]
+                rejected = [p.memory_id for p in pending if self.reject_pending(user_id, p.memory_id)]
+                return {"written": False, "results": [{"status": "rejected_pending", "memory_id": mid} for mid in rejected], "candidate_count": len(pending), "rejected_pending": rejected, "deleted": False, "pending_count": len(self.list_pending_memories(user_id))}
+            if any(x in text for x in ("确认更新记忆", "确认保存记忆", "确认更新")):
+                pending = self.list_pending_memories(user_id)
+                if not pending:
+                    return {"written": False, "results": [], "candidate_count": 0, "confirmed_pending": [], "deleted": False, "pending_count": 0}
+                if has_explicit_subject_mention(text):
+                    target_subj = detect_health_subject(text)
+                    target_pending = [p for p in pending if p.subject_id == target_subj]
+                else:
+                    subjects = sorted({p.subject_id for p in pending})
+                    if len(subjects) > 1:
+                        return {
+                            "written": False,
+                            "results": [],
+                            "candidate_count": len(pending),
+                            "confirmed_pending": [],
+                            "ambiguous_subjects": subjects,
+                            "deleted": False,
+                            "pending_count": len(pending),
+                        }
+                    target_pending = pending
+                confirmed = [self.confirm_pending(user_id, p.memory_id) for p in target_pending]
+                confirmed_ids = [r.memory_id for r in confirmed if r is not None]
+                return {"written": bool(confirmed_ids), "results": [{"status": "confirmed_pending", "memory_id": mid} for mid in confirmed_ids], "candidate_count": len(target_pending), "confirmed_pending": confirmed_ids, "deleted": False, "pending_count": len(self.list_pending_memories(user_id))}
         require_confirm = bool(self.config.get("require_confirmation_on_conflict", False))
         candidates=[c for c in self.extract_candidates(text) if c.memory_type in self.enabled_types]; results=[]
         for c in candidates:

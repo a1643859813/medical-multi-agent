@@ -238,6 +238,12 @@ class MedicalAgentOrchestrator:
                     for key in [k for k in self._session_summaries if k[0] == user_id]:
                         self._session_summaries.pop(key, None)
                     summary_context = None
+                    # Purge old session history so deleted/revoked health facts
+                    # cannot be re-summarized into future rolling summaries.
+                    clear_user = getattr(self.session_store, "clear_user", None)
+                    if callable(clear_user):
+                        clear_user(user_id)
+                    history[:] = []
             except Exception:
                 trace.add_event("memory_write_failed")
         memory_context = None
@@ -290,8 +296,23 @@ class MedicalAgentOrchestrator:
                 trace.add_event("task_state_error")
         if self.memory_service is not None and not route_result.fallback_triggered:
             agent_name = {RouteType.SYMPTOM_COLLECTION:"symptom_risk", RouteType.RISK_TRIAGE:"symptom_risk", RouteType.CLINICAL_GUIDELINE:"medical_research", RouteType.ICD10_LOOKUP:"medical_research"}.get(route_result.route, "health_consultation")
+            active_subject = None
+            if task_transition is not None and getattr(task_transition.action, "value", "") in (
+                "start_or_update",
+                "resume_confirmed",
+                "interrupt_suspend",
+                "completed",
+            ):
+                active_subject = task_transition.record.subject_id
             try:
-                memory_context = self.memory_service.build_context(user_id, agent_name, user_message) or None
+                if active_subject is not None:
+                    memory_context = self.memory_service.build_context(
+                        user_id, agent_name, user_message, subject_id=active_subject
+                    ) or None
+                else:
+                    memory_context = self.memory_service.build_context(
+                        user_id, agent_name, user_message
+                    ) or None
                 trace.add_event("memory_lookup_completed")
             except Exception:
                 trace.add_event("memory_lookup_failed")
@@ -571,6 +592,10 @@ class MedicalAgentOrchestrator:
         ):
             return None
         try:
+            if self.memory_service is not None:
+                consent = self.memory_service.get_consent(user_id)
+                if not consent.memory_enabled or not consent.allow_health_context:
+                    return None
             user_turns = sum(1 for m in history if m.role is MessageRole.USER)
             if user_turns <= self.summary_threshold_turns:
                 return None
